@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מנגנים! גיטרה ואורגן</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fdf3e1;--card:#fff;--ink:#3a2340;--acc:#d9480f;--ok:#2e9e5b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1626;--card:#2d2238;--ink:#f6ecff;--acc:#ff8a4c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Heebo","Segoe UI",Arial,sans-serif;text-align:center}
+main{max-width:980px;margin:0 auto;padding:12px}
+h1{margin:6px 0}h2{margin:8px 0}
+button{font:inherit;border:0;border-radius:12px;padding:8px 16px;background:var(--acc);color:#fff;cursor:pointer;margin:3px}
+button.alt{background:var(--card);color:var(--ink);border:2px solid var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+a.home{color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card);border-radius:10px;padding:5px 12px;text-decoration:none;color:var(--ink)}
+.tabs{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.tabs button{font-size:18px;padding:10px 22px}
+.tabs button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--acc)}
+.sec{text-align:right;margin:14px 0 4px;font-size:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.cd{background:var(--card);border-radius:16px;padding:12px;cursor:pointer;box-shadow:0 2px 8px #0002;text-align:center;border:0;color:var(--ink);margin:0}
+.cd b{display:block;font-size:34px}.cd small{display:block;opacity:.8;margin-top:2px}
+#play{display:none}
+#prompt{font-size:26px;min-height:40px;margin:6px 0}
+#sub{font-size:15px;opacity:.85;max-width:700px;margin:0 auto 8px;min-height:20px}
+#strip{display:flex;gap:6px;overflow-x:auto;padding:8px 4px;direction:ltr;scroll-behavior:smooth}
+.nb{flex:none;min-width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;opacity:.55;padding:0 6px}
+.nb.cur{opacity:1;transform:scale(1.25);box-shadow:0 0 0 3px #fff,0 0 12px #000a}.nb.ok{opacity:.25}
+.ctl{margin:6px 0}
+/* אורגן */
+#org{background:linear-gradient(#6b1d2a,#3d0f18);border-radius:18px;padding:12px 10px 10px;box-shadow:0 6px 18px #0005}
+.dbars{display:flex;gap:5px;justify-content:center;margin-bottom:10px;direction:ltr}
+.dbars i{width:14px;height:34px;border-radius:3px 3px 6px 6px;display:block;box-shadow:inset 0 -6px 0 #0004}
+#kbw{overflow-x:auto;border-radius:8px;direction:ltr}
+#kb{position:relative;height:210px;direction:ltr;user-select:none;-webkit-user-select:none;touch-action:none}
+.wk,.bk{position:absolute;top:0;cursor:pointer}
+.wk{bottom:0;background:linear-gradient(#fff,#ececec);border:1px solid #333;border-radius:0 0 8px 8px}
+.bk{height:60%;background:linear-gradient(#444,#000);border-radius:0 0 6px 6px;z-index:2;border:1px solid #000}
+.wk.on{background:linear-gradient(#ffe58a,#ffd23f)}.bk.on{background:linear-gradient(#b8860b,#6b4e00)}
+.tgt{animation:pl .8s ease-in-out infinite}
+@keyframes pl{50%{filter:brightness(.75) drop-shadow(0 0 6px #ff0)}}
+.wk.tgt{background:linear-gradient(#fff,var(--tc))}.bk.tgt{background:linear-gradient(#000,var(--tc))}
+.lb{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.bk .lb{width:22px;height:22px;font-size:9px;bottom:6px}
+.ky{position:absolute;bottom:40px;left:0;right:0;font-size:10px;color:#999;pointer-events:none}
+.bk .ky{bottom:32px;color:#bbb}
+@media (pointer:coarse){.ky{display:none}}
+/* גיטרה */
+#gtr{direction:ltr}
+#gh{display:grid;grid-template-columns:64px repeat(5,1fr);font-size:12px;opacity:.7;margin-bottom:2px}
+#gb{display:grid;grid-template-columns:64px repeat(5,1fr);background:linear-gradient(90deg,#5a3418,#7a4a26,#5a3418);border-radius:12px;overflow:hidden;box-shadow:0 6px 18px #0005;user-select:none;-webkit-user-select:none;touch-action:none}
+.ce{position:relative;height:46px;cursor:pointer;border-right:3px solid #c9c9c9}
+.ce.nut{background:#efe6cf;border-right:7px solid #fffbe8;color:#5a3418;font-size:12px;font-weight:700}
+.ce::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--th);background:linear-gradient(#fff,#b9a47a);transform:translateY(-50%)}
+.ce.nut::before{opacity:.5}
+.ce span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
+.dt{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}
+.ce .nm{font-size:10px;color:#fff;opacity:.85;background:#0006;border-radius:6px;padding:0 4px}
+.ce.nut .nm{background:none;color:#5a3418;opacity:1;font-size:12px}
+.ce.hit{background:#ffd23f66}
+.ce.tg .dt{background:#f5b700;box-shadow:0 0 0 3px #fff;animation:pl .8s ease-in-out infinite}
+.ce.hd .dt{background:#2ecc71;box-shadow:0 0 0 3px #fff}
+.ce.mu .dt{background:none;color:#c0392b;font-size:22px}
+.inl{position:absolute;width:12px;height:12px;border-radius:50%;background:#f6e7c6aa;left:50%;bottom:-6px;transform:translateX(-50%);z-index:1}
+#chs{margin:8px 0}
+#chs button{min-width:56px;font-size:17px}
+#chs button.on{background:var(--ok)}
+#strum{font-size:22px;padding:12px 30px}
+#modeT button{font-size:15px;padding:7px 16px}
+#micbar{display:none;align-items:center;justify-content:center;gap:12px;background:var(--card);border-radius:12px;padding:6px 14px;margin:4px auto 8px;max-width:460px;flex-wrap:wrap}
+.lvl{width:120px;height:10px;background:#8884;border-radius:5px;overflow:hidden;direction:ltr}.lvl i{display:block;height:100%;width:0;background:#2ecc71;transition:width .05s}
+.wk.hr{background:linear-gradient(#fff,#8ce99a)!important}.bk.hr{background:linear-gradient(#2b8a3e,#0b4d1e)!important}
+body.mic .ky{display:none}
+#beats{display:flex;gap:4px;justify-content:center;margin:6px 0;direction:ltr;flex-wrap:wrap}
+#beats i{width:22px;height:22px;border-radius:50%;background:#8884;display:block}
+#beats i.now{background:#f5b700;transform:scale(1.2)}#beats i.ok{background:#2ecc71}#beats i.no{background:#c0392b}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+.modal.on{display:flex}
+.box{background:var(--card);border-radius:18px;padding:18px;max-width:420px;width:100%}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a class="chip" href="../">🏠 דף הבית</a><h1>🎵 מנגנים!</h1><span class="chip" id="tot">⭐ 0</span></div>
+<div class="tabs"><button id="tO" class="on">🎹 אורגן</button><button id="tG" class="alt">🎸 גיטרה</button></div>
+<div class="tabs" id="modeT"><button id="mScr" class="on">🖱️ מנגנים על המסך</button><button id="mMic" class="alt">🎤 מנגנים על כלי אמיתי</button></div>
+<div id="micbar"><span>🎤 המשחק מקשיב לכלי שלכם</span><span class="lvl"><i id="micL"></i></span><b id="micN">...</b></div>
+<div id="menu"></div>
+<div id="play">
+ <div class="ctl"><button class="alt" id="back">→ חזרה</button><button class="alt" id="listen">🔊 שמעו את השיר</button><button class="alt" id="lbl">🏷️ שמות התווים</button><button class="alt" id="again">🔄 מההתחלה</button></div>
+ <h2 id="ttl"></h2><div id="prompt"></div><div id="sub"></div><div id="strip"></div><div id="beats"></div>
+ <div id="org"><div class="dbars" id="dbars"></div><div id="kbw"><div id="kb"></div></div></div>
+ <div id="gtr"><div id="gh"></div><div id="gb"></div><div id="chs"></div><button id="strum">🎸 פרטו</button></div>
+</div>
+</main>
+<div class="modal" id="win"><div class="box" id="winB"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const NN=['דו','דו#','רה','רה#','מי','פה','פה#','סול','סול#','לה','לה#','סי'],LL=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const COL=['#e03131','#c92a2a','#f76707','#d9480f','#f5b700','#2f9e44','#2b8a3e','#0ca678','#099268','#1c7ed6','#1864ab','#7048e8'];
+const nm=m=>NN[m%12],mid=s=>{const t=s.match(/^([A-G]#?)(\d)$/);return LL.indexOf(t[1])+(+t[2]+1)*12};
+const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
+
+/* ---- צליל ---- */
+let ac=null,master;
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.6;const c=ac.createDynamicsCompressor();master.connect(c);c.connect(ac.destination)}if(ac.state=='suspended')ac.resume();return ac}
+const hz=m=>440*Math.pow(2,(m-69)/12),V={};
+let micMode=false,mic=null,muteUntil=0;
+function orgOn(m){audio();muteUntil=1e15;if(V[m])return;const t=ac.currentTime,g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.025);g.connect(master);
+ const lfo=ac.createOscillator();lfo.frequency.value=5.6;lfo.start();
+ const os=[[1,1],[2,.55],[3,.3],[4,.2],[.5,.4],[6,.08]].map(([h,a])=>{const o=ac.createOscillator(),og=ac.createGain(),lg=ac.createGain();o.frequency.value=hz(m)*h;lg.gain.value=hz(m)*h*.004;lfo.connect(lg);lg.connect(o.frequency);og.gain.value=a*.33;o.connect(og);og.connect(g);o.start();return o});
+ V[m]={g,os:os.concat(lfo)}}
+function orgOff(m){const v=V[m];if(!v)return;delete V[m];if(!Object.keys(V).length)muteUntil=performance.now()+450;const t=ac.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+.12);v.os.forEach(o=>o.stop(t+.15))}
+const KB={};
+function ksBuf(m){if(KB[m])return KB[m];const sr=ac.sampleRate,N=Math.floor(sr*2.4),b=ac.createBuffer(1,N,sr),d=b.getChannelData(0),p=Math.max(2,Math.round(sr/hz(m)));let l=0;
+ for(let i=0;i<p;i++){l=l*.55+(Math.random()*2-1)*.45;d[i]=l}const k=m<50?.997:m<60?.996:.995;for(let i=p;i<N;i++)d[i]=k*.5*(d[i-p]+d[i-p+1]);let mx=0;for(let i=0;i<p*4;i++)mx=Math.max(mx,Math.abs(d[i]));for(let i=0;i<N;i++)d[i]/=mx*2;return KB[m]=b}
+function pluck(m,dl){audio();muteUntil=Math.max(muteUntil<1e14?muteUntil:0,performance.now()+(dl||0)*1000+900);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ksBuf(m);g.gain.value=.75;s.connect(g);g.connect(master);s.start(ac.currentTime+(dl||0))}
+function click(hi){audio();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g);g.connect(master);o.start(t);o.stop(t+.07)}
+
+/* ---- תוכן ---- */
+const OPEN=[40,45,50,55,59,64],SNAME=['מי (העבה)','לה','רה','סול','סי','מי (הדקה)'];
+const CH={C:[-1,3,2,0,1,0],G:[3,2,0,0,0,3],D:[-1,-1,0,2,3,2],Am:[-1,0,2,2,1,0],Em:[0,2,2,0,0,0],E:[0,2,2,1,0,0],A:[-1,0,2,2,2,0],Dm:[-1,-1,0,2,3,1]};
+const SONGS=[
+ {n:'כוכב קטן',e:'⭐',s:'C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2'},
+ {n:'יונתן הקטן',e:'🌳',s:'G4:1 E4:1 E4:2 F4:1 D4:1 D4:2 C4:1 D4:1 E4:1 F4:1 G4:1 G4:1 G4:2 G4:1 E4:1 E4:2 F4:1 D4:1 D4:2 C4:1 E4:1 G4:1 G4:1 C4:4'},
+ {n:'הכבשה של מרי',e:'🐑',s:'E4:1 D4:1 C4:1 D4:1 E4:1 E4:1 E4:2 D4:1 D4:1 D4:2 E4:1 G4:1 G4:2 E4:1 D4:1 C4:1 D4:1 E4:1 E4:1 E4:1 E4:1 D4:1 D4:1 E4:1 D4:1 C4:4'},
+ {n:'שיר השמחה',e:'🎉',s:'E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 E4:1.5 D4:.5 D4:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:.5 C4:2'},
+ {n:'יום הולדת שמח',e:'🎂',s:'G4:.75 G4:.25 A4:1 G4:1 C5:1 B4:2 G4:.75 G4:.25 A4:1 G4:1 D5:1 C5:2 G4:.75 G4:.25 G5:1 E5:1 C5:1 B4:1 A4:2 F5:.75 F5:.25 E5:1 C5:1 D5:1 C5:2',gt:-12}];
+const LES={
+ o:[{n:'דו רה מי',e:'🐣',d:'שלושת התווים הראשונים. דו הוא הקליד הלבן שמשמאל לזוג הקלידים השחורים.',t:'quiz',p:'C4 D4 E4',q:8},
+  {n:'פה סול לה סי',e:'🐥',d:'ממשיכים ימינה. פה הוא הקליד הלבן שמשמאל לשלישיית הקלידים השחורים.',t:'quiz',p:'F4 G4 A4 B4',q:8},
+  {n:'כל התווים',e:'🦉',d:'כל שבעת התווים: דו, רה, מי, פה, סול, לה, סי. אפשר ללחוץ בכל אוקטבה.',t:'quiz',p:'C4 D4 E4 F4 G4 A4 B4',q:10},
+  {n:'הקלידים השחורים',e:'🐧',d:'קליד שחור גבוה בחצי טון מהקליד הלבן שמשמאלו. לכן השחור שאחרי דו נקרא דו דיאז (דו#).',t:'quiz',p:'C#4 D#4 F#4 G#4 A#4',q:8},
+  {n:'חזרו אחריי',e:'🦜',d:'הקשיבו למנגינה קצרה ונגנו אותה בחזרה. הקלידים מאירים כשהמחשב מנגן.',t:'simon'}],
+ g:[{n:'המיתרים הפתוחים',e:'🎸',d:'לגיטרה שישה מיתרים. מהעבה לדקה: מי, לה, רה, סול, סי, מי. פורטים על מיתר פתוח, בלי ללחוץ על שריג (עמודת 0).',t:'quiz',p:'E2 A2 D3 G3 B3 E4',q:8},
+  {n:'תווים ראשונים',e:'🎵',d:'לחיצה על שריג מגביהה את הצליל. על מיתר סי: סי (0), דו (1), רה (3). על מיתר מי הדקה: מי (0), פה (1), סול (3).',t:'quiz',p:'B3 C4 D4 E4 F4 G4',q:10},
+  {n:'אקורדים ראשונים',e:'✋',d:'אקורד הוא כמה צלילים יחד. שמים אצבעות על הנקודות הצהובות, ואז פורטים על כל המיתרים.',t:'chord',l:['Em','Am','C','G','D']},
+  {n:'קצב ופריטה',e:'🥁',d:'פורטים בדיוק על הפעמה, יחד עם המטרונום. הקשיבו לארבע ספירות ואז התחילו. האקורדים מתחלפים לבד.',t:'rhythm'}]};
+let SV={};try{SV=JSON.parse(localStorage.getItem('musicStars'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('musicStars',JSON.stringify(SV))}catch(e){}tot()};
+const tot=()=>{$('#tot').textContent='⭐ '+Object.values(SV).reduce((a,b)=>a+b,0)};tot();
+
+/* ---- תפריט ---- */
+let inst='o',G=null,labels=true;
+function menu(){G=null;stopAll();$('#play').style.display='none';$('#menu').style.display='';const L=LES[inst],k=inst;
+ const card=(key,e,n,sub)=>'<button class="cd" data-k="'+key+'"><b>'+e+'</b>'+n+'<small>'+sub+'</small></button>';
+ $('#menu').innerHTML='<div class="sec">🎶 נגינה חופשית</div><div class="cards">'+card('free','🎶',inst=='o'?'מנגנים באורגן':'מנגנים בגיטרה','בלי משימות')+'</div>'
+ +'<div class="sec">📖 שיעורים</div><div class="cards">'+L.map((l,i)=>card('l'+i,l.e,(i+1)+'. '+l.n,stars(SV[k+'l'+i]||0))).join('')+'</div>'
+ +'<div class="sec">🎵 שירים</div><div class="cards">'+SONGS.map((s,i)=>card('s'+i,s.e,s.n,stars(SV[k+'s'+i]||0))).join('')+'</div>'}
+$('#menu').onclick=e=>{const b=e.target.closest('.cd');if(!b)return;audio();const k=b.dataset.k;if(k=='free')start({t:'free'});else if(k[0]=='l')start(Object.assign({key:inst+k},LES[inst][+k.slice(1)]));else start({t:'song',key:inst+k,song:SONGS[+k.slice(1)]})};
+function setInst(i){inst=i;$('#tO').className=i=='o'?'on':'alt';$('#tG').className=i=='g'?'on':'alt';menu()}
+$('#tO').onclick=()=>setInst('o');$('#tG').onclick=()=>setInst('g');
+$('#back').onclick=menu;$('#again').onclick=()=>start(G.def);$('#lbl').onclick=()=>{labels=!labels;draw()};
+
+/* ---- אורגן ---- */
+const LO=60,HI=84,WH=[],BL=[];for(let m=LO;m<=HI;m++)([1,3,6,8,10].includes(m%12)?BL:WH).push(m);
+const KMAP={KeyA:60,KeyS:62,KeyD:64,KeyF:65,KeyG:67,KeyH:69,KeyJ:71,KeyK:72,KeyL:74,Semicolon:76,KeyW:61,KeyE:63,KeyT:66,KeyY:68,KeyU:70,KeyO:73,KeyP:75};
+const KREV={};for(const k in KMAP)KREV[KMAP[k]]=k.replace('Key','').replace('Semicolon',';');
+$('#dbars').innerHTML=['#6b4226','#6b4226','#fff','#fff','#222','#fff','#222','#222','#fff'].map((c,i)=>'<i style="background:'+c+';height:'+(22+((i*7)%5)*5)+'px"></i>').join('');
+function buildKb(){const n=WH.length,w=100/n;let h='';WH.forEach((m,i)=>h+='<div class="wk" data-m="'+m+'" style="left:'+(i*w)+'%;width:'+w+'%"></div>');
+ BL.forEach(m=>{const i=WH.indexOf(m-1)+1;h+='<div class="bk" data-m="'+m+'" style="left:'+(i*w-w*.32)+'%;width:'+(w*.64)+'%"></div>'});$('#kb').innerHTML=h;$('#kb').style.minWidth=(n*38)+'px'}
+buildKb();
+const kEl=m=>$('#kb [data-m="'+m+'"]');
+const down={};
+function press(m,src){if(down[m])return;down[m]=1;orgOn(m);const e=kEl(m);if(e)e.classList.add('on');onNote(m)}
+function release(m){if(!down[m])return;delete down[m];orgOff(m);const e=kEl(m);if(e)e.classList.remove('on')}
+const kb=$('#kb'),ptr={};
+kb.onpointerdown=e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();kb.setPointerCapture(e.pointerId);ptr[e.pointerId]=+k.dataset.m;press(+k.dataset.m)};
+kb.onpointermove=e=>{if(ptr[e.pointerId]==null)return;const el=document.elementFromPoint(e.clientX,e.clientY),k=el&&el.closest&&el.closest('#kb [data-m]');if(k&&+k.dataset.m!=ptr[e.pointerId]){release(ptr[e.pointerId]);ptr[e.pointerId]=+k.dataset.m;press(+k.dataset.m)}};
+kb.onpointerup=kb.onpointercancel=e=>{if(ptr[e.pointerId]!=null)release(ptr[e.pointerId]);delete ptr[e.pointerId]};
+
+/* ---- גיטרה ---- */
+$('#gh').innerHTML='<span>מיתר</span>'+[1,2,3,4,5].map(f=>'<span>שריג '+f+'</span>').join('');
+function buildGb(){let h='';for(let r=0;r<6;r++){const s=5-r;for(let f=0;f<=5;f++)h+='<div class="ce'+(f?'':' nut')+'" data-s="'+s+'" data-f="'+f+'" style="--th:'+(1.2+(5-s)*.45).toFixed(1)+'px">'+(r==2&&(f==3||f==5)?'<i class="inl"></i>':'')+'<span></span></div>'}$('#gb').innerHTML=h}
+buildGb();
+const cEl=(s,f)=>$('#gb [data-s="'+s+'"][data-f="'+f+'"]');
+$('#gb').onpointerdown=e=>{const c=e.target.closest('.ce');if(!c)return;e.preventDefault();audio();const s=+c.dataset.s,f=+c.dataset.f;c.classList.add('hit');setTimeout(()=>c.classList.remove('hit'),180);onFret(s,f)};
+let shown=null;const CHS=['Em','Am','C','G','D','E','A','Dm'];
+$('#chs').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();if(G&&G.t=='free'){shown=b.dataset.c;draw();doStrum()}};
+$('#strum').onclick=()=>{audio();doStrum()};
+addEventListener('keydown',e=>{if(e.repeat||!G)return;if(inst=='o'&&KMAP[e.code]){e.preventDefault();audio();press(KMAP[e.code])}if(inst=='g'&&e.code=='Space'){e.preventDefault();audio();doStrum()}});
+addEventListener('keyup',e=>{if(inst=='o'&&KMAP[e.code])release(KMAP[e.code])});
+function strumFr(fr){fr.forEach((f,i)=>{if(f>=0)pluck(OPEN[i]+f,i*.028)})}
+
+/* ---- ציור ---- */
+function draw(){const t=G&&G.tg||[];
+ if(inst=='o'){document.querySelectorAll('#kb [data-m]').forEach(k=>{const m=+k.dataset.m,on=t.includes(m);k.classList.toggle('tgt',on);k.style.setProperty('--tc',COL[m%12]);
+  k.innerHTML=(labels||on?'<span class="lb" style="background:'+COL[m%12]+'">'+nm(m)+'</span>':'')+(KREV[m]?'<span class="ky">'+KREV[m]+'</span>':'')});
+  if(t.length){const e=kEl(t[0]);if(e){const w=$('#kbw'),r=e.getBoundingClientRect(),rw=w.getBoundingClientRect();if(r.left<rw.left||r.right>rw.right)w.scrollLeft+=r.left-rw.left-rw.width/2}}}
+ else{const P=G&&G.pos||[],ch=G&&G.t=='chord'?G.fr:G&&G.t=='rhythm'?CH[G.cur]:G&&G.t=='free'&&shown?CH[shown]:null;
+  document.querySelectorAll('#gb .ce').forEach(c=>{const s=+c.dataset.s,f=+c.dataset.f,m=OPEN[s]+f;let cls='',txt='';
+   if(ch){if(ch[s]==f&&(f>0||G.t!='chord'||true)){cls=G.t=='chord'&&f>0&&!G.held.has(s)?'tg':'hd';txt=nm(m)}else if(f==0&&ch[s]<0){cls='mu';txt='✕'}}
+   if(P.some(p=>p[0]==s&&p[1]==f)){cls='tg';txt=nm(m)}
+   c.classList.remove('tg','hd','mu');if(cls)c.classList.add(cls);
+   c.querySelector('span').innerHTML=cls?'<span class="dt" style="'+(cls=='tg'&&!ch?'background:'+COL[m%12]:'')+'">'+txt+'</span>':(labels?'<span class="nm">'+(f?nm(m):SNAME[s].split(' ')[0])+'</span>':(f?'':'<span class="nm">'+SNAME[s].split(' ')[0]+'</span>'))});
+  $('#chs').innerHTML=G&&G.t=='free'?CHS.map(c=>'<button class="'+(c==shown?'on':'')+'" data-c="'+c+'">'+c+'</button>').join(''):''}}
+
+/* ---- מצבים ---- */
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function stopAll(){timers.forEach(clearTimeout);timers=[];Object.keys(V).forEach(m=>orgOff(+m));Object.keys(down).forEach(m=>delete down[m]);if(G&&G.raf)cancelAnimationFrame(G.raf)}
+const gPos=m=>{let b=null;for(let s=5;s>=0;s--){const f=m-OPEN[s];if(f>=0&&f<=4){b=[s,f];break}}if(!b)for(let s=5;s>=0;s--){const f=m-OPEN[s];if(f>=0&&f<=5){b=[s,f];break}}return b};
+function start(def){stopAll();G={def,t:def.t,err:0,tg:[],pos:[]};$('#menu').style.display='none';$('#play').style.display='block';
+ $('#org').style.display=inst=='o'?'':'none';$('#gtr').style.display=inst=='g'?'':'none';$('#listen').style.display=def.t=='song'?'':'none';$('#again').style.display=def.t=='free'?'none':'';
+ $('#strum').style.display=inst=='g'&&!micMode&&def.t!='quiz'&&def.t!='song'?'':'none';$('#strip').innerHTML='';$('#beats').innerHTML='';shown=null;
+ $('#ttl').textContent=def.t=='free'?(inst=='o'?'🎹 נגינה חופשית':'🎸 נגינה חופשית'):def.t=='song'?def.song.e+' '+def.song.n:def.e+' '+def.n;
+ $('#sub').textContent=def.d||'';
+ if(def.t=='free'&&micMode){$('#prompt').textContent='נגנו על '+(inst=='o'?'האורגן':'הגיטרה')+' שלכם 🎤';$('#sub').textContent='המשחק מקשיב, ומראה על המסך איזה תו שמע.'}
+ else if(def.t=='free'){$('#prompt').textContent=inst=='o'?'נגנו מה שבא לכם! 🎶':'נגנו על המיתרים, או בחרו אקורד ופרטו 🎶';$('#sub').textContent=inst=='o'?'במחשב אפשר לנגן גם עם המקלדת: A S D F G H J K לקלידים הלבנים.':'האקורדים בשורה למטה מראים איפה לשים אצבעות.'}
+ if(def.t=='quiz'){const pool=def.p.split(' ').map(mid);G.q=[];for(let i=0;i<def.q;i++){let m;do m=pool[Math.floor(Math.random()*pool.length)];while(G.q.length&&m==G.q[G.q.length-1]&&pool.length>1);G.q.push(m)}G.i=0;G.miss=0;ask()}
+ if(def.t=='simon'){G.rounds=[3,3,4,4,5];G.r=0;simonRound()}
+ if(def.t=='song'){const sh=inst=='g'?(def.song.gt||0):0;G.notes=def.song.s.split(' ').map(x=>{const[a,b]=x.split(':');return{m:mid(a)+sh,d:+b}});G.i=0;
+  $('#strip').innerHTML=G.notes.map((n,i)=>'<span class="nb" style="background:'+COL[n.m%12]+'">'+nm(n.m)+'</span>').join('');$('#sub').textContent='לחצו על הקליד או המקום שמאיר. אפשר קודם לשמוע את השיר.';songStep()}
+ if(def.t=='chord'){G.i=0;chordStep()}
+ if(def.t=='rhythm')rhythm();
+ draw()}
+function finish(){const s=G.err<=1?3:G.err<=3?2:1;doneWith(s,G.err==0?'בלי אף טעות!':G.err+' טעויות. נסו שוב כדי לקבל עוד כוכבים.')}
+function doneWith(s,msg){const k=G.def.key;if(k&&s>(SV[k]||0)){SV[k]=s;save()}G.tg=[];G.pos=[];draw();
+ $('#winB').innerHTML='<div style="font-size:54px">🎉</div><h2>כל הכבוד!</h2><div style="font-size:30px">'+stars(s)+'</div><p>'+msg+'</p><button id="wA">🔄 עוד פעם</button><button class="alt" id="wM">לתפריט</button>';$('#win').classList.add('on');
+ $('#wA').onclick=()=>{$('#win').classList.remove('on');start(G.def)};$('#wM').onclick=()=>{$('#win').classList.remove('on');menu()};
+ [0,4,7,12].forEach((d,i)=>later(()=>inst=='o'?(orgOn(72+d),later(()=>orgOff(72+d),500)):pluck(60+d),i*110))}
+function shake(){const e=inst=='o'?$('#org'):$('#gb');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+const setTg=m=>{G.tg=inst=='o'?[m]:[];G.pos=inst=='g'?[gPos(m)].filter(Boolean):[]};
+/* שאלות */
+function ask(){if(G.i>=G.q.length)return finish();const m=G.q[G.i];G.tg=[];G.pos=[];G.miss=0;
+ const name=inst=='g'&&G.def.p.startsWith('E2')?'מיתר '+SNAME[OPEN.indexOf(m)]:nm(m);
+ $('#prompt').innerHTML=(inst=='o'&&!micMode?'לחצו על ':'נגנו את ')+'<b style="color:'+COL[m%12]+'">'+name+'</b> <small>('+(G.i+1)+'/'+G.q.length+')</small>';draw()}
+function quizHit(m){const t=G.q[G.i],ok=inst=='o'||micMode?m%12==t%12:m==t;if(ok){G.i++;$('#sub').textContent='✔️ נכון!';later(ask,350)}else{G.err++;G.miss++;shake();$('#sub').textContent='לא בדיוק: זה היה '+nm(m)+'. המקום הנכון מאיר עכשיו.';setTg(t);draw()}}
+/* חזרו אחריי */
+function simonRound(){if(G.r>=G.rounds.length)return finish();const pool=[60,62,64,65,67];G.seq=[];for(let i=0;i<G.rounds[G.r];i++)G.seq.push(pool[Math.floor(Math.random()*pool.length)]);G.p=0;playSeq()}
+function playSeq(){G.lock=true;$('#prompt').innerHTML='👂 הקשיבו... <small>(סבב '+(G.r+1)+'/'+G.rounds.length+')</small>';G.seq.forEach((m,i)=>{later(()=>{orgOn(m);const e=kEl(m);e&&e.classList.add('on')},500+i*600);later(()=>{orgOff(m);const e=kEl(m);e&&e.classList.remove('on')},500+i*600+420)});
+ later(()=>{G.lock=false;G.p=0;$('#prompt').innerHTML=(micMode?'🎤 עכשיו נגנו על האורגן!':'🎹 עכשיו אתם!')+'<small> ('+G.seq.length+' צלילים)</small>'},500+G.seq.length*600+(micMode?350:0))}
+function simonHit(m){if(G.lock)return;if(m%12==G.seq[G.p]%12){G.p++;if(G.p==G.seq.length){G.lock=true;$('#prompt').textContent='✔️ מצוין!';G.r++;later(simonRound,900)}}else{G.err++;shake();$('#prompt').textContent='אופס, שומעים שוב...';G.lock=true;later(playSeq,700)}}
+/* שירים */
+function songStep(){if(G.i>=G.notes.length)return finish();const n=G.notes[G.i];setTg(n.m);$('#prompt').innerHTML='<b style="color:'+COL[n.m%12]+'">'+nm(n.m)+'</b>';
+ document.querySelectorAll('#strip .nb').forEach((b,i)=>{b.classList.toggle('cur',i==G.i);b.classList.toggle('ok',i<G.i)});const c=$('#strip .nb.cur');if(c){const s=$('#strip');s.scrollLeft=c.offsetLeft-s.clientWidth/2}draw()}
+function songHit(m){if(G.lock)return;const t=G.notes[G.i].m;if(m==t||(micMode&&m%12==t%12)||(inst=='o'&&m%12==t%12&&Math.abs(m-t)==12)){G.i++;songStep()}else{G.err++;shake()}}
+$('#listen').onclick=()=>{if(!G||G.t!='song')return;audio();timers.forEach(clearTimeout);timers=[];G.lock=true;$('#listen').disabled=true;let t=0;const bt=60/100*1000;
+ G.notes.forEach((n,i)=>{later(()=>{G.i=i;songStep();if(inst=='o'){orgOn(n.m);later(()=>orgOff(n.m),n.d*bt*.85)}else pluck(n.m)},t);t+=n.d*bt});
+ later(()=>{G.lock=false;$('#listen').disabled=false;G.i=0;songStep()},t+300)};
+/* אקורדים */
+function chordStep(){if(G.i>=G.def.l.length)return finish();const c=G.def.l[G.i];G.fr=CH[c];G.held=new Set();G.strummable=false;G.pos=[];
+ $('#prompt').innerHTML='אקורד <b>'+c+'</b> <small>('+(G.i+1)+'/'+G.def.l.length+')</small>';$('#sub').textContent='לחצו על כל הנקודות הצהובות. ✕ אומר שלא מנגנים על המיתר הזה.';$('#strum').disabled=true;if(micMode){G.strummable=true;$('#sub').textContent='שימו אצבעות כמו בציור, ופרטו את האקורד על הגיטרה שלכם 🎤'}else chkChord();draw()}
+function chordOK(){G.strummable=false;$('#strum').disabled=true;$('#sub').textContent='✔️ איזה צליל!';G.i++;later(chordStep,1100)}
+function chkChord(){const need=G.fr.filter(f=>f>0).length;if(G.held.size>=need){G.strummable=true;$('#strum').disabled=false;$('#sub').textContent='כל האצבעות במקום! עכשיו פרטו 🎸'}}
+function chordFret(s,f){if(G.strummable&&f==G.fr[s])return pluck(OPEN[s]+f);if(G.fr[s]==f&&f>0){G.held.add(s);pluck(OPEN[s]+f);chkChord();draw()}else if(G.fr[s]==f&&f==0){pluck(OPEN[s])}else{G.err++;shake();pluck(OPEN[s]+f)}}
+/* קצב */
+function rhythm(){const bpm=80,sp=60/bpm;G.cur='G';G.seq=['G','G','G','G','C','C','C','C','G','G','G','G','D','D','D','D'];G.hits=[];$('#strum').disabled=false;
+ $('#beats').innerHTML=G.seq.map(()=>'<i></i>').join('');$('#prompt').textContent='🎧 מקשיבים לספירה: 1, 2, 3, 4';if(micMode)$('#sub').textContent='פרטו על הגיטרה שלכם בכל פעמה, כשהעיגול מאיר בצהוב. אחרי הספירה המטרונום שקט, כדי שהמשחק ישמע רק אתכם.';$('#sub').textContent=G.def.d;
+ audio();G.t0=ac.currentTime+.3+4*sp;G.sp=sp;for(let i=-4;i<(micMode?0:16);i++){const at=(G.t0+i*sp-ac.currentTime)*1000;later(()=>click(i%4==0),at)}
+ const tick=()=>{const b=Math.floor((ac.currentTime-G.t0)/sp+.5);if(b>=0&&b<16){if(G.cur!=G.seq[b]){G.cur=G.seq[b];draw()}$('#prompt').innerHTML='אקורד <b>'+G.cur+'</b> · פעמה '+(b%4+1);document.querySelectorAll('#beats i').forEach((e,i)=>e.classList.toggle('now',i==b))}
+  if(b>=17){const h=G.hits.filter(Boolean).length,s=h>=14?3:h>=10?2:h>=6?1:0;G.err=16-h;return doneWith(Math.max(1,s),'פגעתם ב־'+h+' מתוך 16 פעמות.')}G.raf=requestAnimationFrame(tick)};G.raf=requestAnimationFrame(tick)}
+function rhythmStrum(fromMic){const x=(ac.currentTime-(fromMic?.04:0)-G.t0)/G.sp,b=Math.round(x),d=Math.abs(x-b)*G.sp;if(!fromMic)strumFr(CH[G.cur]);if(x<-.3||b<0||b>15)return;const e=document.querySelectorAll('#beats i')[b];if(d<.17&&!G.hits[b]){G.hits[b]=1;e.classList.add('ok')}else if(!G.hits[b])e.classList.add('no')}
+/* חיבור */
+function onNote(m){if(!G)return;if(G.t=='quiz')quizHit(m);if(G.t=='simon')simonHit(m);if(G.t=='song')songHit(m)}
+function onFret(s,f){const m=OPEN[s]+f;if(!G)return pluck(m);if(G.t=='chord')return chordFret(s,f);pluck(m);if(G.t=='free'&&shown){shown=null;draw()}if(G.t=='rhythm')return;onNote(m)}
+function doStrum(){if(!G)return;if(G.t=='rhythm')return rhythmStrum();if(G.t=='chord'){if(!G.strummable){shake();G.err++;return}strumFr(G.fr);return chordOK()}strumFr(shown?CH[shown]:[0,0,0,0,0,0])}
+/* ---- מיקרופון: כלי אמיתי ---- */
+function yin(B,sr){const W=2048,tmin=Math.floor(sr/1100),tmax=Math.floor(sr/70),b=B.subarray(Math.max(0,B.length-W-tmax-2)),dn=new Float32Array(tmax+2);let run=0;dn[0]=1;
+ for(let t=1;t<=tmax+1;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;dn[t]=run?s*t/run:1}
+ let best=-1,bv=1;for(let t=tmin;t<=tmax;t++){if(dn[t]<.15){while(t+1<=tmax&&dn[t+1]<dn[t])t++;best=t;bv=dn[t];break}if(dn[t]<bv){bv=dn[t];best=t}}
+ if(best<1||bv>.35)return -1;const a=dn[best-1],c=dn[best+1],m=dn[best],den=a+c-2*m;return sr/(best+(den?(a-c)/(2*den):0))}
+function micInit(an,st){mic={st,an,b:new Float32Array(an.fftSize),fd:new Float32Array(an.frequencyBinCount),rh:[],nf:.002,cand:-1,cn:0,cur:-1,armed:0,lastOn:0};micLoop()}
+async function micStart(){audio();try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const an=ac.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;ac.createMediaStreamSource(st).connect(an);micInit(an,st);return true}
+ catch(e){$('#winB').innerHTML='<div style="font-size:50px">🎤</div><h2>אין גישה למיקרופון</h2><p>כדי שהמשחק ישמע את הכלי שלכם, צריך לאשר לדפדפן להשתמש במיקרופון.</p><button id="wX">הבנתי</button>';$('#win').classList.add('on');$('#wX').onclick=()=>$('#win').classList.remove('on');return false}}
+function micStop(){if(mic&&mic.st)mic.st.getTracks().forEach(t=>t.stop());mic=null}
+function micLoop(){if(!mic)return;requestAnimationFrame(micLoop);const M=mic;M.an.getFloatTimeDomainData(M.b);let r=0;for(let i=0;i<M.b.length;i++)r+=M.b[i]*M.b[i];r=Math.sqrt(r/M.b.length);
+ M.nf=Math.min(r,M.nf*1.002+1e-6);const gate=Math.max(.003,Math.min(.015,M.nf*3));$('#micL').style.width=Math.min(100,r*500)+'%';
+ if(G&&G.t=='chord'){M.ch=M.ch||[];M.ch.push(chroma());if(M.ch.length>8)M.ch.shift()}
+ const now=performance.now(),muted=now<muteUntil||!G||G.lock||!!document.querySelector('.modal.on');
+ let q=0;for(let i=M.b.length-1024;i<M.b.length;i++)q+=M.b[i]*M.b[i];q=Math.sqrt(q/1024);M.rh.push(q);if(M.rh.length>7)M.rh.shift();const mn=Math.min(...M.rh.slice(0,-1));
+ if(q>gate*1.5&&q>mn*1.7&&now-M.lastOn>250){M.lastOn=now;M.armed=1;M.cn=0;M.cand=-1;if(!muted)micOnset()}
+ if(r<gate){M.cur=-1;M.armed=0;M.cand=-1;return}
+ const f=yin(M.b,ac.sampleRate);if(f<0)return;const m=Math.round(69+12*Math.log2(f/440));if(m==M.cand)M.cn++;else{M.cand=m;M.cn=1}
+ if(M.cn>=3&&(M.armed||m!=M.cur)){M.armed=0;M.cur=m;$('#micN').textContent='שומע: '+nm(m);if(!muted)micNote(m)}}
+function micNote(m){if(inst=='o'){let k=m;while(k<LO)k+=12;while(k>HI)k-=12;const e=kEl(k);if(e){e.classList.add('hr');setTimeout(()=>e.classList.remove('hr'),350)}}
+ if(!G)return;if(G.t=='free'){if(inst=='g'){const p=gPos(m);G.pos=p?[p]:[];draw()}return}if(G.t=='chord'||G.t=='rhythm')return;onNote(m)}
+function micOnset(){if(!G)return;if(G.t=='rhythm')rhythmStrum(true);if(G.t=='chord'&&G.strummable){const H=mic.ch,pre=H.length>5?H[H.length-6]:new Array(12).fill(0);setTimeout(()=>chordMic(pre),260)}}
+function chroma(){const M=mic;M.an.getFloatFrequencyData(M.fd);const c=new Array(12).fill(0),bw=ac.sampleRate/M.an.fftSize;for(let i=Math.ceil(190/bw);i<Math.min(M.fd.length-1,2000/bw);i++){if(M.fd[i]<M.fd[i-1]||M.fd[i]<M.fd[i+1]||M.fd[i]<-85)continue;const a=M.fd[i-1],b=M.fd[i],d=M.fd[i+1],off=(a-d)/(2*(a+d-2*b)||1),m=Math.round(69+12*Math.log2((i+off)*bw/440));c[((m%12)+12)%12]+=Math.pow(10,b/20)}return c}
+let TPL=null;
+function chordScores(c){if(!TPL){TPL={};CHS.forEach(k=>{const t=new Array(12).fill(0);CH[k].forEach((f,s)=>{if(f<0)return;const m=OPEN[s]+f;for(let h=1;h<=10;h++){const fr=hz(m)*h;if(fr<190||fr>2000)continue;t[((Math.round(m+12*Math.log2(h))%12)+12)%12]+=1/h}});const n=Math.hypot(...t);TPL[k]=t.map(x=>x/n)})}
+ const n=Math.hypot(...c)||1,o={};CHS.forEach(k=>o[k]=TPL[k].reduce((a,v,i)=>a+v*c[i],0)/n);return o}
+function chordMic(pre){if(!G||G.t!='chord'||!G.strummable||!mic)return;const sc=chordScores(chroma().map((v,i)=>Math.max(0,v-pre[i]*.5))),t=G.def.l[G.i],mx=Math.max(...Object.values(sc));
+ if(sc[t]>=mx*.97)chordOK();else{const b=Object.keys(sc).find(k=>sc[k]==mx);$('#sub').textContent='שמעתי משהו שדומה ל־'+b+'. בדקו איפה האצבעות ונסו שוב 🙂'}}
+async function setMic(on){if(on&&!mic&&!(await micStart()))return;if(!on)micStop();micMode=on;document.body.classList.toggle('mic',on);$('#mScr').className=on?'alt':'on';$('#mMic').className=on?'on':'alt';$('#micbar').style.display=on?'flex':'none';if(G)start(G.def)}
+$('#mScr').onclick=()=>setMic(false);$('#mMic').onclick=()=>setMic(true);
+menu();
+</script>
+</body>
+</html>
