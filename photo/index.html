@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>צלמים צעירים</title>
+<style>
+:root{--card:#fffaf0;--ink:#1d3557;--acc:#e08a1e;box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#1f2a38;--ink:#f1e9d8;color-scheme:dark}}
+:root[data-theme="dark"]{--card:#1f2a38;--ink:#f1e9d8}
+body{margin:0;background:#17202b;color:#f1e9d8;font-family:Heebo,Arial,sans-serif;text-align:center}
+main{max-width:620px;margin:0 auto;padding:10px}
+h1,h3,p{margin:6px 0}
+#cv{display:block;width:100%;border-radius:14px;border:3px solid #555;touch-action:none;background:#000}
+#ctl{background:var(--card);color:var(--ink);border-radius:14px;padding:10px;margin:8px 0;text-align:right}
+#ctl ol{margin:4px 0;padding-inline-start:20px}#ctl li{margin:3px 0}
+label{display:block;margin:6px 0}input[type=range]{width:100%}
+button{font:inherit;border:0;border-radius:12px;padding:9px 16px;background:var(--acc);color:#fff;cursor:pointer;margin:3px}
+button.alt{background:transparent;border:2px solid var(--acc);color:var(--acc)}
+#res{font-size:18px;min-height:26px}
+</style>
+</head>
+<body>
+<main>
+<h1>📷 צלמים צעירים</h1>
+<canvas id="cv" width="640" height="400"></canvas>
+<div id="ctl"></div><div id="res"></div>
+<a href="../"><button class="alt">🏠 דף הבית</button></a>
+</main>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),x=cv.getContext('2d');
+let land=0,alb=[],lv=0,pts=[],shots=[],f=50,ap=3,sh=2,iso=0,evS=13,tm=12,cx=800,cy=500,shot=false;
+const AP=[1.8,2.8,4,5.6,8,11,16],SH=[30,60,125,250,500,1000,2000],IS=[100,200,400,800,1600];
+const LV=[
+['אורך מוקד (זום)','אורך המוקד נמדד במילימטרים וקובע כמה העדשה מקרבת. מספר קטן (24) רואה הרבה מהסביבה, ומספר גדול (200) מקרב דברים רחוקים.',['הזיזו את המחוון ימינה כדי לקרב, ושמאלה כדי להרחיק.','בנוף משתמשים בעדשה רחבה, ובחיות ובפורטרט בעדשה ארוכה.','אל תתקרבו יותר מדי: חשוב להשאיר סביב הנושא קצת מקום.'],'משימה: הצבי ימלא בערך שליש מרוחב התמונה.'],
+['חשיפה: משולש האור','חשיפה נכונה מורכבת משלושה דברים. צמצם קובע כמה אור נכנס, תריס קובע לכמה זמן, ו־ISO קובע כמה החיישן רגיש.',['הסתכלו על מד האור בתחתית התמונה והביאו את המחוג לאמצע (0).','מחוג ימינה, כלומר בהיר מדי: סגרו צמצם (מספר f גדול), האיצו תריס או הורידו ISO.','מחוג שמאלה, כלומר כהה מדי: פתחו צמצם, האטו תריס או העלו ISO.','ISO גבוה מוסיף גרעיניות, ולכן עדיף ISO נמוך כשאפשר.'],'משימה: מד האור באמצע והתמונה לא כהה ולא בהירה.'],
+['עומק שדה: טשטוש הרקע','צמצם פתוח (מספר f קטן) מטשטש את הרקע ומבליט את הנושא. צמצם סגור (מספר f גדול) מחדד את כל התמונה.',['בחרו צמצם קטן, כמו f/1.8 או f/2.8.','הצבי יישאר חד והרקע יטושטש.','בצילום נוף עושים את ההפך וסוגרים צמצם כדי שהכול יהיה חד.'],'משימה: טשטשו את הרקע ושמרו על צבי חד.'],
+['מהירות תריס: הקפאת תנועה','תריס מהיר מקפיא תנועה, ותריס איטי משאיר שובל מטושטש.',['הצבי רץ ימינה. בחרו מהירות של 1/500 שנייה ומעלה כדי להקפיא אותו.','מהירות איטית מתאימה למים זורמים, כדי לקבל אפקט משי.','באיטית צריך חצובה, אחרת גם הידיים מטשטשות.'],'משימה: הקפיאו את הצבי הרץ.'],
+['קומפוזיציה: כלל השלישים','מחלקים את התמונה בשני קווים אופקיים ושני אנכיים. מניחים את הנושא על אחת מארבע נקודות החיתוך, והתמונה נראית מאוזנת.',['גררו את התמונה באצבע או בעכבר.','הניחו את העץ על אחת מנקודות החיתוך של הקווים.','נושא שנמצא בדיוק באמצע נראה פחות דינמי.'],'משימה: העץ על נקודת חיתוך.'],
+['אור: שעת הזהב','האור הכי יפה הוא זמן קצר אחרי הזריחה וקצת לפני השקיעה. הוא רך וחם ויוצר צללים ארוכים. בצהריים האור קשה וחד.',['הזיזו את מחוון השעה.','חפשו שעה שבה השמיים כתומים והאור חם.','תכננו צילומי נוף לבוקר מוקדם או לערב.'],'משימה: בחרו את שעת הזהב.']];
+const lerp=(a,b,t)=>a+(b-a)*t,mix=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join()+')',Z=()=>.4*f/24;
+const ovr=()=>evS-(Math.log2(AP[ap]*AP[ap]*SH[sh])-Math.log2(IS[iso]/100));
+const NM=['🌿 אגם ושדה','🏜️ מדבר','🏔️ הרי שלג','🏖️ חוף בשקיעה','🌾 שדה חיטה'],SUBJ=[[1100,600],[1000,640],[500,650],[1100,600],[490,640]],
+SK=[[[70,140,220],[90,60,120],[170,215,245],[250,150,70]],[[90,160,230],[110,80,120],[190,225,245],[250,170,90]],[[110,150,210],[100,80,130],[200,220,240],[240,170,150]],[[230,140,90],[110,70,130],[255,205,130],[255,140,90]],[[100,160,230],[100,70,120],[200,225,245],[250,160,80]]];
+const poly=a=>{x.beginPath();a.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.fill()},sun=()=>{x.fillStyle='#fff8d0';x.beginPath();x.arc(1000+(tm-12)*70,200+Math.min(1,Math.abs(tm-12)/7)*330,50,0,7);x.fill()};
+const LD=[k=>{x.fillStyle='#fff8d0';x.beginPath();x.arc(1000+(tm-12)*70,200+k*330,50,0,7);x.fill();
+x.fillStyle=mix([110,130,150],[90,70,100],k);x.beginPath();x.moveTo(-200,520);x.lineTo(250,300);x.lineTo(520,450);x.lineTo(900,250);x.lineTo(1300,460);x.lineTo(1800,320);x.lineTo(1800,560);x.lineTo(-200,560);x.fill();
+x.fillStyle=mix([70,140,200],[220,130,90],k);x.fillRect(-200,540,2000,110);
+x.fillStyle=mix([80,160,70],[110,110,60],k);x.fillRect(-200,640,2000,500);
+x.fillStyle='#b5651d';x.fillRect(300,620,220,150);x.fillStyle='#8a2f1d';x.beginPath();x.moveTo(280,620);x.lineTo(410,540);x.lineTo(540,620);x.fill();x.fillStyle='#cfe8ff';x.fillRect(340,660,50,50);x.fillRect(430,660,50,50);
+x.fillStyle='#6b4423';x.fillRect(1090,600,24,130);x.fillStyle=mix([50,140,60],[90,100,50],k);[[1100,570,70],[1060,610,55],[1140,610,55]].forEach(c=>{x.beginPath();x.arc(c[0],c[1],c[2],0,7);x.fill()});
+},
+k=>{sun();x.fillStyle=mix([225,190,120],[190,120,90],k);x.beginPath();x.moveTo(-200,600);x.quadraticCurveTo(300,430,800,600);x.quadraticCurveTo(1300,470,1800,600);x.lineTo(1800,1100);x.lineTo(-200,1100);x.fill();x.fillStyle=mix([240,205,135],[210,130,95],k);x.beginPath();x.moveTo(-200,700);x.quadraticCurveTo(500,560,1000,720);x.quadraticCurveTo(1400,600,1800,700);x.lineTo(1800,1100);x.lineTo(-200,1100);x.fill();x.fillStyle=mix([60,130,70],[70,90,50],k);x.fillRect(990,600,26,130);x.fillRect(960,640,30,16);x.fillRect(960,610,14,40);x.fillRect(1016,660,36,16);x.fillRect(1038,630,14,40)},
+k=>{sun();x.fillStyle=mix([150,170,200],[120,100,140],k);poly([[-200,560],[300,260],[700,520],[1000,200],[1400,520],[1800,300],[1800,600],[-200,600]]);x.fillStyle='#fff';poly([[300,260],[240,330],[360,330]]);poly([[1000,200],[920,300],[1080,300]]);x.fillStyle=mix([235,240,250],[230,190,190],k);x.fillRect(-200,600,2000,500);[[500,650],[560,690],[440,700],[1200,660],[1260,700]].forEach(q=>{x.fillStyle='#1f5a3a';poly([[q[0],q[1]-120],[q[0]-45,q[1]],[q[0]+45,q[1]]])})},
+k=>{x.fillStyle='#ffd27a';x.beginPath();x.arc(800,560,70,Math.PI,0);x.fill();x.fillStyle=mix([60,110,170],[200,100,90],k);x.fillRect(-200,560,2000,130);x.fillStyle=mix([225,200,150],[200,150,110],k);x.fillRect(-200,690,2000,500);x.fillStyle='#e8e0d0';x.fillRect(380,430,34,130);x.fillStyle='#c0392b';x.fillRect(380,470,34,16);x.fillRect(380,510,34,16);x.fillStyle='#333';x.fillRect(376,420,42,14);x.strokeStyle='#4a3a28';x.lineWidth=14;x.beginPath();x.moveTo(1100,740);x.quadraticCurveTo(1130,640,1090,540);x.stroke();x.fillStyle='#2e7d3a';[[-1,-.2],[-.6,-.8],[0,-1],[.6,-.8],[1,-.2]].forEach(d=>{x.beginPath();x.ellipse(1090+d[0]*45,550+d[1]*20,55,12,d[0]*.6,0,7);x.fill()})},
+k=>{sun();x.fillStyle=mix([120,160,90],[90,100,70],k);x.beginPath();x.moveTo(-200,600);x.quadraticCurveTo(400,480,900,590);x.quadraticCurveTo(1400,500,1800,580);x.lineTo(1800,1100);x.lineTo(-200,1100);x.fill();x.fillStyle=mix([225,190,80],[190,130,60],k);x.fillRect(-200,640,2000,500);x.strokeStyle=mix([200,160,60],[160,110,50],k);x.lineWidth=6;for(let i=0;i<14;i++){x.beginPath();x.moveTo(-200+i*150,1100);x.lineTo(700+i*40,640);x.stroke()}x.fillStyle='#a8322a';x.fillRect(420,590,140,100);x.fillStyle='#7a2018';poly([[400,590],[490,530],[580,590]]);x.fillStyle='#fff';x.fillRect(470,630,40,60);x.fillStyle='#d9d2c0';poly([[1180,720],[1220,720],[1210,560],[1190,560]]);x.strokeStyle='#8a7a60';x.lineWidth=8;[[0,-1],[1,0],[0,1],[-1,0]].forEach(d=>{x.beginPath();x.moveTo(1200,550);x.lineTo(1200+d[0]*60,550+d[1]*60);x.stroke()})}];
+function deer(o,a){x.globalAlpha=a;x.fillStyle='#a8743c';x.fillRect(760+o,740,110,50);[765,785,840,858].forEach(l=>x.fillRect(l+o,785,9,70));x.fillRect(855+o,690,25,60);x.beginPath();x.arc(880+o,690,22,0,7);x.fill();x.strokeStyle='#6b4423';x.lineWidth=5;x.beginPath();x.moveTo(878+o,670);x.lineTo(870+o,630);x.moveTo(885+o,670);x.lineTo(900+o,630);x.stroke();x.globalAlpha=1}
+function scene(nh){const z=Z(),k=Math.min(1,Math.abs(tm-12)/7),bl=lv==2||lv==6?[7,5,3.2,1.8,.9,.3,0][ap]*(lv==6?.7:1):0;
+x.setTransform(1,0,0,1,0,0);x.filter=bl?'blur('+bl+'px)':'none';
+const g=x.createLinearGradient(0,0,0,400);const S=SK[land];g.addColorStop(0,mix(S[0],S[1],k));g.addColorStop(1,mix(S[2],S[3],k));x.fillStyle=g;x.fillRect(0,0,640,400);
+x.setTransform(z,0,0,z,320-cx*z,200-cy*z);
+LD[land](k);
+x.filter='none';
+if(land==0){if(lv==3){const tr=Math.min(500,18000/SH[sh]);for(let i=8;i>=1;i--)deer(-tr*i/8,.13)}deer(0,1)}
+x.setTransform(1,0,0,1,0,0);x.fillStyle='rgba(255,140,60,'+k*.18+')';x.fillRect(0,0,640,400);
+if(lv==1||lv==6){const o=ovr();x.fillStyle=o>0?'rgba(255,255,255,'+Math.min(.75,o*.22)+')':'rgba(0,0,0,'+Math.min(.85,-o*.28)+')';x.fillRect(0,0,640,400);x.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<iso*220;i++)x.fillRect(Math.random()*640,Math.random()*400,1.2,1.2)}
+if(nh)return;
+if(lv==4||lv==6){x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=1;[213,427].forEach(a=>{x.beginPath();x.moveTo(a,0);x.lineTo(a,400);x.stroke()});[133,267].forEach(a=>{x.beginPath();x.moveTo(0,a);x.lineTo(640,a);x.stroke()})}
+x.strokeStyle='#fff';x.lineWidth=3;[[20,20,1,1],[620,20,-1,1],[20,380,1,-1],[620,380,-1,-1]].forEach(c=>{x.beginPath();x.moveTo(c[0]+30*c[2],c[1]);x.lineTo(c[0],c[1]);x.lineTo(c[0],c[1]+30*c[3]);x.stroke()});
+x.strokeStyle='#5f5';x.lineWidth=2;x.strokeRect(295,175,50,50);
+x.fillStyle='#fff';x.font='bold 13px Arial';x.textAlign='left';x.fillText('M   '+Math.round(f)+'mm',32,38);
+const a=lv==1||lv==2||lv==6?AP[ap]:8,s=lv==1||lv==3||lv==6?SH[sh]:250,i=lv==1||lv==6?IS[iso]:100;x.textAlign='center';x.fillText('f/'+a+'    1/'+s+'    ISO '+i,320,372);
+if(lv==1||lv==6){const o=Math.max(-3,Math.min(3,ovr()));x.fillStyle='rgba(0,0,0,.55)';x.fillRect(210,332,220,22);x.fillStyle='#fff';for(let t=-3;t<=3;t++)x.fillRect(320+t*33-1,t==0?336:340,2,t==0?14:8);x.fillStyle=Math.abs(o)<.4?'#5f5':'#fb3';x.beginPath();x.moveTo(320+o*33,356);x.lineTo(320+o*33-6,366);x.lineTo(320+o*33+6,366);x.fill()}}
+const rg=(id,mn,mx,v,l)=>'<label>'+l+' <b id="'+id+'v"></b><input type="range" id="'+id+'" min="'+mn+'" max="'+mx+'" step="'+(id=='tm'?.25:1)+'" value="'+v+'"></label>';
+function init(n){shot=false;if(n==0){f=35;cx=815;cy=760}if(n==1){f=50;cx=815;cy=650;evS=11+Math.floor(Math.random()*5);ap=3;sh=2;iso=0}if(n==2){f=85;cx=815;cy=740;ap=6}if(n==3){f=70;cx=845;cy=740;sh=1}if(n==4){f=70;cx=800;cy=600;tm=15}if(n==5){f=40;cx=800;cy=600;tm=12}}
+function lesson(n,again){const l=LV[n];$('#res').textContent='';$('#ctl').innerHTML='<h3>שלב '+(n+1)+' מתוך 6: '+l[0]+'</h3><p>'+l[1]+'</p><b>איך עושים:</b><ol>'+l[2].map(t=>'<li>'+t+'</li>').join('')+'</ol><button id="st">'+(again?'חזרה למשימה':'הבנתי, מתחילים')+'</button>';$('#st').onclick=()=>ui(n);scene()}
+function go(n){lv=n;land=0;init(n);lesson(n)}
+function ui(n){let h='<h3>שלב '+(n+1)+' מתוך 6: '+LV[n][0]+'</h3><p>'+LV[n][3]+'</p>';
+if(n==0)h+=rg('f',24,200,f,'אורך מוקד (מ"מ)');if(n==1)h+=rg('ap',0,6,ap,'צמצם')+rg('sh',0,6,sh,'תריס')+rg('iso',0,4,iso,'ISO');
+if(n==2)h+=rg('ap',0,6,ap,'צמצם');if(n==3)h+=rg('sh',0,6,sh,'מהירות תריס');if(n==5)h+=rg('tm',6,20,tm,'שעה');
+$('#ctl').innerHTML=h+'<button id="sb">📸 צלם</button><button class="alt" id="hp">💡 הסבר</button>';
+document.querySelectorAll('input[type=range]').forEach(i=>i.oninput=upd);upd();$('#sb').onclick=shoot;$('#hp').onclick=()=>lesson(n,1)}
+function upd(){const g=id=>$('#'+id)&&+$('#'+id).value;
+if($('#f')){f=g('f');$('#fv').textContent=f}
+if($('#ap')){ap=g('ap');$('#apv').textContent='f/'+AP[ap]}if($('#sh')){sh=g('sh');$('#shv').textContent='1/'+SH[sh]}if($('#iso')){iso=g('iso');$('#isov').textContent=IS[iso]}
+if($('#tm')){tm=g('tm');$('#tmv').textContent=Math.floor(tm)+':'+['00','15','30','45'][Math.round((tm%1)*4)%4]}
+if(lv==6)evS=Math.round(land==3?12:15-4*Math.min(1,Math.abs(tm-12)/7));scene()}
+function shoot(){if(shot)return;shot=true;let s=0,m='',z=Z();
+if(lv==0){const p=120*z/640,e=Math.abs(p-.33)/.33;s=e<.15?3:e<.4?2:e<.8?1:0;m='הצבי תפס '+Math.round(p*100)+'% מרוחב התמונה (המטרה: 33%).'}
+if(lv==1){const o=ovr(),a=Math.abs(o);s=a<=.4?3:a<=1?2:a<=2?1:0;m='החשיפה סטתה ב־'+a.toFixed(1)+' עצירות'+(a<.4?': מדויק!':o>0?' (בהיר מדי)':' (כהה מדי)')}
+if(lv==2){s=ap<=1?3:ap==2?2:ap==3?1:0;m='צמצם f/'+AP[ap]+(s==3?': הרקע מטושטש יפה.':': עוד צריך לפתוח צמצם.')}
+if(lv==3){s=sh>=4?3:sh==3?2:sh==2?1:0;m='תריס 1/'+SH[sh]+(s==3?': הצבי קפוא.':': נשאר שובל תנועה.')}
+if(lv==4){const px=320+(1100-cx)*z,py=200+(600-cy)*z,d=Math.min(...[213,427].flatMap(a=>[133,267].map(b=>Math.hypot(px-a,py-b))));s=d<35?3:d<80?2:d<140?1:0;m=s==3?'העץ בדיוק על נקודת חיתוך.':'העץ רחוק מנקודת חיתוך.'}
+if(lv==5){const d=Math.min(Math.abs(tm-18.5),Math.abs(tm-6.5));s=d<=.5?3:d<=1.5?2:d<=3?1:0;m=s==3?'שעת הזהב!':'האור יכול להיות יפה יותר.'}
+pts[lv]=s;scene(1);shots[lv]=cv.toDataURL('image/jpeg',.7);scene();
+$('#res').textContent=['🙁','⭐','⭐⭐','⭐⭐⭐'][s]+' '+m;
+$('#ctl').insertAdjacentHTML('beforeend',(s<3?'<button id="rt" class="alt">נסו שוב</button>':'')+'<button id="nx">'+(lv<5?'לשלב הבא':'לסיום')+'</button>');
+if($('#rt'))$('#rt').onclick=()=>go(lv);$('#nx').onclick=()=>lv<5?go(lv+1):fin()}
+function fin(){const t=pts.reduce((a,b)=>a+b,0),nm=['זום','חשיפה','רקע','תנועה','קומפוזיציה','אור'];
+$('#ctl').innerHTML='<h3>סיימתם! 🎉</h3><p>צברתם '+t+' כוכבים מתוך 18.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+shots.map((d,i)=>'<div><img src="'+d+'" style="width:100%;border-radius:8px"><small>'+nm[i]+' '+'⭐'.repeat(pts[i])+'</small></div>').join('')+'</div><button id="stu">📸 סטודיו חופשי בנופים שונים</button><button id="ag" class="alt">שחקו שוב</button>';
+$('#res').textContent=t>=15?'צלמים מקצועיים!':t>=10?'צלמים טובים, עוד קצת תרגול':'התחלה יפה, נסו שוב';$('#ag').onclick=()=>{pts=[];shots=[];go(0)};$('#stu').onclick=studio}
+function studio(){lv=6;land=0;f=40;ap=3;sh=3;iso=0;tm=12;cx=800;cy=600;std()}
+function std(){$('#res').textContent='';$('#ctl').innerHTML='<h3>סטודיו חופשי 📸</h3><p>בחרו נוף וצלמו בחופשיות. גררו את התמונה כדי לבנות קומפוזיציה, והציון בודק חשיפה וקומפוזיציה.</p><div>'+NM.map((n,i)=>'<button class="'+(i==land?'':'alt')+'" data-l="'+i+'">'+n+'</button>').join('')+'</div>'+rg('f',24,200,f,'אורך מוקד (מ"מ)')+rg('ap',0,6,ap,'צמצם')+rg('sh',0,6,sh,'תריס')+rg('iso',0,4,iso,'ISO')+rg('tm',6,20,tm,'שעה')+'<button id="sb">📸 צלם</button><button class="alt" id="bk">חזרה</button><div id="alb" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px"></div>';
+document.querySelectorAll('input[type=range]').forEach(i=>i.oninput=upd);document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{land=+b.dataset.l;f=40;cx=800;cy=600;std()});$('#sb').onclick=shootFree;$('#bk').onclick=fin;upd();album()}
+function album(){const a=$('#alb');if(a)a.innerHTML=alb.map(o=>'<div><img src="'+o.img+'" style="width:100%;border-radius:8px"><small>'+o.n+' · '+o.sc+'/100<br>'+o.d+'</small></div>').join('')}
+function shootFree(){const z=Z(),o=Math.abs(ovr()),px=320+(SUBJ[land][0]-cx)*z,py=200+(SUBJ[land][1]-cy)*z,d=Math.min(...[213,427].flatMap(a=>[133,267].map(b=>Math.hypot(px-a,py-b)))),e=Math.max(0,50-o*20),c=Math.max(0,50-d/3),sc=Math.round(e+c);
+scene(1);const img=cv.toDataURL('image/jpeg',.7);scene();alb.push({img,sc,n:NM[land],d:Math.round(f)+'mm f/'+AP[ap]+' 1/'+SH[sh]+' ISO'+IS[iso]});album();$('#res').textContent='ציון '+sc+'/100 (חשיפה '+Math.round(e)+'/50, קומפוזיציה '+Math.round(c)+'/50)'}
+let dr=null;cv.onpointerdown=e=>{dr=[e.clientX,e.clientY,cx,cy];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!dr||(lv!=4&&lv!=6)||(lv==4&&shot))return;const k=640/cv.getBoundingClientRect().width;cx=dr[2]-(e.clientX-dr[0])*k/Z();cy=dr[3]-(e.clientY-dr[1])*k/Z();scene()};
+cv.onpointerup=()=>{dr=null};
+go(0);
+</script>
+</body>
+</html>
