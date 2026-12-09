@@ -67,6 +67,7 @@ button:disabled{opacity:.4;cursor:default}
 <div><button id="snap">📸 צלם</button><button class="alt" id="gridB">#️⃣ רשת</button><button class="alt" id="hlp">💡 הסבר</button><button class="alt" id="xc">✖ יציאה</button></div></div>
 <div id="toast" class="ui"></div><div id="flash"></div>
 <div class="modal on" id="menu"><div class="box"><h1>📷 משימה בשכונה: מסע צילום</h1><p>יוצאים למסע בחמישה נופים שונים. בכל שלב יש אנשים, חיות ודברים לצלם, וכל צילום מלמד כלי אחר של צלם: זום, חשיפה, עומק שדה, מהירות תריס, כלל השלישים ושעת הזהב.</p><div class="lv" id="lvl"></div><p style="font-size:13px">מקשים: WASD או חצים להליכה · גרירה כדי להסתובב · C למצלמה · רווח לצילום · Q/E לזום · Esc ליציאה מהמצלמה</p></div></div>
+<div class="modal" id="locked" style="z-index:9"><div class="box"><div style="font-size:60px">🔒</div><h2>המשחק עוד נעול</h2><p>משימה בשכונה נפתחת אחרי שמסיימים את <b>צלמים צעירים</b> לפחות פעם אחת. שם לומדים את כל כלי הצילום שצריך כאן.</p><a href="../photo/"><button>📷 לצלמים צעירים</button></a><a href="../"><button class="alt">🏠 דף הבית</button></a></div></div>
 <div class="modal" id="intro"><div class="box" id="introB"></div></div>
 <div class="modal" id="les"><div class="box" id="lesB"></div></div>
 <div class="modal" id="alb"><div class="box" style="max-width:820px"><h2>🖼️ האלבום שלי</h2><div class="alb" id="albG"></div><button class="alt" id="albX">סגירה</button></div></div>
@@ -401,6 +402,7 @@ function renderCam(){const W=vf.width,Hh=vf.height,pr=W/innerWidth;
 let last=performance.now();
 (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;update(dt);if(mode=='cam')renderCam();else renderWalk(dt)})(last);
 rsz();build(Math.min(SV.u,LV2.length-1));menu();
+const photoDone=()=>{try{return localStorage.getItem('photoDone')=='1'}catch(e){return false}};if(!photoDone())opn('locked');
 </script>
 </body>
 </html>
