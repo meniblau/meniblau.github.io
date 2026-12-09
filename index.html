@@ -5,125 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ילד שעשועים - משחקים</title>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#dff3ff;--card:#fff;--ink:#1d3557;--acc:#2a7de1;--ok:#2e9e5b;color-scheme:light}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10243a;--card:#1b3652;--ink:#eaf4ff;--acc:#6db3ff;--ok:#5fd493;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10243a;--card:#1b3652;--ink:#eaf4ff;--acc:#6db3ff;--ok:#5fd493}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#dff3ff;--card:#fff;--ink:#1d3557;--acc:#2a7de1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10243a;--card:#1b3652;--ink:#eaf4ff;--acc:#6db3ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10243a;--card:#1b3652;--ink:#eaf4ff;--acc:#6db3ff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Heebo","Segoe UI",Arial,sans-serif;text-align:center}
-main{max-width:760px;margin:0 auto;padding:16px}
-h1{margin:8px 0}h2{margin:12px 0}
-.top{font-size:70px;display:inline-block;cursor:pointer;user-select:none;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
-button{font:inherit;border:0;border-radius:14px;padding:10px 18px;background:var(--acc);color:#fff;cursor:pointer;margin:4px}
-button.alt{background:var(--card);color:var(--ink);border:2px solid var(--acc)}
-.safe{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
-.safe span{background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.gc{background:var(--card);border-radius:18px;padding:16px;cursor:pointer;box-shadow:0 2px 8px #0002}
-.gc .e{font-size:48px}
-.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
-.modal.on{display:flex}
-.box{background:var(--card);border-radius:20px;padding:18px;max-width:560px;width:100%;max-height:90%;overflow:auto}
-#bar{display:none;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:6px 12px;margin:8px 0}
-#bar.on{display:flex}
-.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:380px;margin:auto}
-.mc{aspect-ratio:1;font-size:36px;border-radius:12px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
-.mc.f{background:var(--card);border:2px solid var(--acc)}
-.mc.d{background:var(--ok);opacity:.6}
-#arena{position:relative;height:340px;max-width:420px;margin:auto;background:var(--card);border-radius:16px;overflow:hidden;touch-action:none}
-.fall{position:absolute;font-size:30px;top:-40px}
-#bask{position:absolute;bottom:4px;font-size:40px}
-.opt{font-size:34px;min-width:64px}
-.pv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pv div{background:var(--bg);border-radius:12px;height:110px;position:relative;overflow:hidden;font-size:26px}
-.pv small{position:absolute;bottom:2px;inset-inline:0}
-.pa i{position:absolute;font-style:normal;top:-30px;animation:fl 2s linear infinite}
-@keyframes fl{to{top:110px}}
-.pb span{display:inline-block;margin:14px 2px;animation:fp 2s steps(1) infinite}
-@keyframes fp{50%{transform:rotateY(180deg);opacity:.4}}
-.pc b{display:block;font-size:44px;margin-top:20px;animation:lt 3s steps(1) infinite}
-.pv{grid-template-columns:repeat(2,1fr)}.pv b{position:absolute;font-weight:400}
-#m2 .box{max-width:780px}.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;text-align:right;margin:10px 0}
-.pc2{background:var(--card);border:1px solid #8884;border-radius:16px;overflow:hidden;box-shadow:0 3px 10px #0002}.pc2 .sc{aspect-ratio:16/9;position:relative;overflow:hidden;background:#000}.pc2 video{width:100%;height:100%;object-fit:cover;display:block}.rec{position:absolute;top:6px;inset-inline-start:6px;background:#000a;color:#fff;font-size:11px;border-radius:6px;padding:1px 6px}.rec::first-letter{color:#ff4d4d}.pc2 .tx{padding:10px}.pc2 h4{margin:0 0 4px;font-size:17px}.pc2 p{margin:0 0 8px;font-size:13px;opacity:.85;min-height:36px}.tg{display:inline-block;background:#2a7de122;border-radius:8px;padding:1px 8px;font-size:12px;margin-inline-end:4px}
-.sc b{position:absolute;font-weight:400}
-.p1 b{inset-inline:0;bottom:24px;font-size:44px;transform-origin:bottom;animation:gr 3s ease-in-out infinite}@keyframes gr{0%{transform:scale(.3)}70%,100%{transform:scale(1)}}
-.p2 b{top:26px;font-size:40px;animation:sl2 4s linear infinite}@keyframes sl2{from{right:-20%}to{right:100%}}
-.p3 b{inset-inline:0;bottom:26px;font-size:42px;animation:hp 1.6s ease-in-out infinite}@keyframes hp{50%{transform:translateY(-22px) rotate(15deg)}}
-.p4 b{bottom:28px;font-size:34px;right:40%}.p4 b+b{right:15%;animation:jp 2.4s ease-in-out infinite}@keyframes jp{0%,15%{transform:none}45%{transform:translate(-57px,-26px)}75%,100%{transform:translate(-114px,0)}}
-@keyframes lt{0%{content:"x"}}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{margin:8px 0 16px}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;text-align:right}
+.pc2{background:var(--card);border:1px solid #8884;border-radius:16px;overflow:hidden;box-shadow:0 3px 10px #0002;display:flex;flex-direction:column}
+.sc{aspect-ratio:16/9;position:relative;overflow:hidden;background:#000}
+.sc video{width:100%;height:100%;object-fit:cover;display:block}
+.rec{position:absolute;top:6px;inset-inline-start:6px;background:#000a;color:#fff;font-size:11px;border-radius:6px;padding:1px 6px}
+.rec::first-letter{color:#ff4d4d}
+.tx{padding:10px;flex:1;display:flex;flex-direction:column}
+.tx h4{margin:0 0 4px;font-size:17px}.tx p{margin:0 0 8px;font-size:13px;opacity:.85;flex:1}
+.tg{display:inline-block;background:#2a7de122;border-radius:8px;padding:1px 8px;font-size:12px;margin-inline-end:4px}
+.btn{display:inline-block;margin-top:8px;border-radius:14px;padding:9px 18px;background:var(--acc);color:#fff;text-decoration:none;text-align:center}
+.lock .sc video{filter:grayscale(1) blur(2px);opacity:.5}
+.lk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:14px;padding:10px;text-align:center;text-shadow:0 1px 4px #000}
+.lk b{font-size:40px}
+.lock .btn{background:#8889}
 </style>
 </head>
 <body>
 <main>
 <h1>ילד שעשועים</h1>
-<p>סובבו את הסביבון והוא יבחר לכם משחק</p>
-<div class="top" id="top" role="button" aria-label="סובבו את הסביבון">🪀</div>
-<div class="safe"><span>🚫 בלי פרסומות</span><span>🔒 בלי צ'אט</span><span>📖 תוכן נקי ושמח</span><span>⏳ זמן מסך בריא</span></div>
-<button id="peek">🎬 הצצה למשחקים</button><button class="alt" id="tm">⏱️ קבעו טיימר</button>
-<div id="bar"><span>נשאר: <b id="left">--</b></span><span id="pts">⭐ 0</span></div>
-<div class="grid" id="list"></div>
-<div id="stage"></div>
+<div class="pk" id="list"></div>
 </main>
-
-<div class="modal" id="m1"><div class="box"><h2>כמה זמן משחקים?</h2>
-<button data-m="5">5 דקות</button><button data-m="10">10 דקות</button><button data-m="15">15 דקות</button><button class="alt" data-m="0">בלי טיימר</button>
-<p style="font-size:13px">כשהזמן נגמר, המשחקים נעצרים להפסקה. מי שעוצר בזמן מקבל כוכב ⭐</p></div></div>
-
-<div class="modal" id="m2"><div class="box"><h2>הצצה למשחקים</h2><p>קטעים קצרים שמראים איך המשחקים נראים</p>
-<div class="pv">
-<div class="pb"><span>🍎</span><span>🍎</span><span>🐘</span><span>🐘</span><small>זיכרון</small></div>
-<div class="pa"><i style="right:15%">🍎</i><i style="right:45%;animation-delay:.6s">🍌</i><i style="right:75%;animation-delay:1.2s">⭐</i><small>תופסים</small></div>
-<div class="pc"><b>🐟 ?</b><small>אותיות</small></div></div>
-<button class="alt" onclick="cls('m2')">סגירה</button></div></div>
-
-<div class="modal" id="m3"><div class="box"><h2>זמן להפסקה ☕</h2><p>המשחקים חוזרים בעוד <b id="brk"></b></p></div></div>
-
 <script>
-const $=s=>document.querySelector(s);
-const cls=id=>$('#'+id).classList.remove('on'),opn=id=>$('#'+id).classList.add('on');
-let pts=0,tl=0,tmr=null,brk=0,stop=null;
-const games=[{n:'שחמט תלתימדי',e:'♟️',f:chessLink},{n:'דמקה תלתימדית',e:'⚪',f:checkersLink},{n:'צלמים צעירים',e:'📷',f:photoLink},{n:'משימה בשכונה',e:'🏘️',f:missionLink}];
-$('#list').innerHTML=games.map((g,i)=>`<div class="gc" data-i="${i}"><div class="e">${g.e}</div><b>${g.n}</b></div>`).join('');
-$('#list').onclick=e=>{const c=e.target.closest('.gc');if(c)start(+c.dataset.i)};
-$('#top').onclick=()=>{const t=$('#top');t.style.transform='rotate('+(1080+Math.random()*360)+'deg)';setTimeout(()=>{t.style.transform='';start(Math.floor(Math.random()*games.length))},1500)};
-const PK=[['chess','שחמט תלתימדי','משחקים נגד המחשב על לוח שיש ועץ שאפשר לסובב.',['תלתימד','חשיבה'],'board/#chess'],['checkers','דמקה תלתימדית','קפיצות, אכילה חובה והכתרת מלכים.',['תלתימד','חשיבה'],'board/#checkers'],['photo','צלמים צעירים','ששה שיעורי צילום וסטודיו חופשי בחמשה נופים.',['לימוד','יצירה'],'photo/'],['mission','משימה בשכונה','מסע צילום בחמישה נופים: יער, מדבר, הרי שלג, חוף וכפר. מצלמים אנשים, חיות ודברים כמו צלם אמיתי.',['תלתימד','צילום'],'mission/']];
-$('#m2 .box').innerHTML='<h2>הצצה למשחקים</h2><p>קטעים שצולמו מתוך המשחקים עצמם. לוחצים על הכפתור כדי להיכנס.</p><div class="pk">'+PK.map(c=>'<div class="pc2"><div class="sc"><video src="preview/'+c[0]+'.mp4" muted loop playsinline preload="metadata"></video><span class="rec">● מתוך המשחק</span></div><div class="tx"><h4>'+c[1]+'</h4><p>'+c[2]+'</p>'+c[3].map(g=>'<span class="tg">'+g+'</span>').join('')+'<br><a href="'+c[4]+'" target="_blank" rel="noopener"><button>שחק</button></a></div></div>').join('')+'</div><button class="alt" id="cl2">סגירה</button>';$('#cl2').onclick=()=>{cls('m2');document.querySelectorAll('#m2 video').forEach(v=>v.pause())};
-$('#peek').onclick=()=>{opn('m2');document.querySelectorAll('#m2 video').forEach(v=>{v.currentTime=0;v.play().catch(()=>{})})};$('#tm').onclick=()=>opn('m1');
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{cls('m1');setTimer(+b.dataset.m)});
-function setTimer(m){clearInterval(tmr);$('#bar').classList.add('on');if(!m){$('#left').textContent='ללא';return}
-tl=m*60;tmr=setInterval(()=>{tl--;$('#left').textContent=Math.floor(tl/60)+':'+String(tl%60).padStart(2,'0');if(tl<=0){clearInterval(tmr);pts++;$('#pts').textContent='⭐ '+pts;endStage();rest()}},1000)}
-function rest(){brk=120;opn('m3');const iv=setInterval(()=>{brk--;$('#brk').textContent=Math.floor(brk/60)+':'+String(brk%60).padStart(2,'0');if(brk<=0){clearInterval(iv);cls('m3')}},1000)}
-function endStage(){if(stop)stop();stop=null;$('#stage').innerHTML=''}
-function start(i){endStage();$('#stage').innerHTML='<h2>'+games[i].n+'</h2><div id="g"></div>';games[i].f($('#g'))}
-function win(){pts++;$('#pts').textContent='⭐ '+pts;$('#bar').classList.add('on')}
-function shuf(a){return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
-
-function memory(el){const em=['🍎','🐘','🌞','🐟','🍌','🐱','🌳','🥕'];let cs=shuf([...em,...em]),open=[],done=0;
-el.innerHTML='<div class="mem">'+cs.map((c,i)=>`<div class="mc" data-i="${i}">?</div>`).join('')+'</div>';
-el.onclick=e=>{const d=e.target.closest('.mc');if(!d||open.length>1||d.classList.contains('f')||d.classList.contains('d'))return;
-d.textContent=cs[d.dataset.i];d.classList.add('f');open.push(d);
-if(open.length==2){const[a,b]=open;if(a.textContent==b.textContent){a.className=b.className='mc d';open=[];if(++done==8){el.insertAdjacentHTML('beforeend','<h3>כל הכבוד! 🎉</h3>');win()}}
-else setTimeout(()=>{a.className=b.className='mc';a.textContent=b.textContent='?';open=[]},800)}}}
-
-function catchG(el){el.innerHTML='<div id="arena"><div id="bask">🧺</div></div><p id="sc">נקודות: 0</p>';
-const ar=$('#arena'),bk=$('#bask');let s=0,x=180,run=true,t=30;bk.style.left=x+'px';
-const mv=e=>{const r=ar.getBoundingClientRect();x=Math.max(0,Math.min(r.width-44,e.clientX-r.left-22));bk.style.left=x+'px'};ar.onpointermove=mv;ar.onpointerdown=mv;
-const sp=setInterval(()=>{const f=document.createElement('div');f.className='fall';f.textContent=['🍎','🍌','🍇','⭐'][Math.floor(Math.random()*4)];
-let y=-40,fx=Math.random()*(ar.clientWidth-36);f.style.left=fx+'px';ar.appendChild(f);
-const m=setInterval(()=>{y+=4;f.style.top=y+'px';if(y>ar.clientHeight-50&&y<ar.clientHeight-10&&Math.abs(fx-x)<44){s++;$('#sc').textContent='נקודות: '+s;f.remove();clearInterval(m)}else if(y>ar.clientHeight){f.remove();clearInterval(m)}},30)},700);
-const cd=setInterval(()=>{if(--t<=0){stop();$('#sc').textContent='סיימנו! '+s+' נקודות 🎉';win()}},1000);
-stop=()=>{clearInterval(sp);clearInterval(cd)}}
-
-function chessLink(el){el.innerHTML='<div style="font-size:60px">♟️</div><p>השחמט התלתימדי נפתח בעמוד נפרד</p><a href="board/#chess" target="_blank" rel="noopener"><button>לשחק שחמט ♟️</button></a>'}
-function checkersLink(el){el.innerHTML='<div style="font-size:60px">⚪</div><p>הדמקה התלתימדית נפתחת בעמוד נפרד</p><a href="board/#checkers" target="_blank" rel="noopener"><button>לשחק דמקה ⚪</button></a>'}
-function photoLink(el){el.innerHTML='<div style="font-size:60px">📷</div><p>משחק הצילום נפתח בעמוד נפרד</p><a href="photo/" target="_blank" rel="noopener"><button>לצלם 📷</button></a>'}
-function missionLink(el){el.innerHTML='<div style="font-size:60px">🏘️</div><p>מסע הצילום התלתימדי נפתח בעמוד נפרד</p><a href="mission/" target="_blank" rel="noopener"><button>ליציאה למשימות 🏘️</button></a>'}
-function letters(el){const q=[['🍎','ת'],['🐘','פ'],['🌞','ש'],['🐟','ד'],['🍌','ב'],['🐱','ח'],['🌳','ע'],['🥕','ג']];
-const abc='אבגדהוזחטיכלמנסעפצקרשת'.split('');let n=0;
-(function ask(){if(n==5){el.innerHTML='<h3>כל הכבוד! 🎉</h3>';win();return}
-const[e,a]=shuf(q)[0];const o=shuf([a,...shuf(abc.filter(z=>z!=a)).slice(0,2)]);
-el.innerHTML=`<div style="font-size:80px">${e}</div><p>באיזו אות מתחילה המילה?</p>`+o.map(l=>`<button class="opt">${l}</button>`).join('');
-el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.textContent==a){n++;ask()}else b.style.opacity=.3})})()}
+const GAMES=[
+['chess','♟️','שחמט תלתימדי','משחקים נגד המחשב על לוח שיש ועץ שאפשר לסובב.',['תלתימד','חשיבה'],'board/#chess'],
+['checkers','⚪','דמקה תלתימדית','קפיצות, אכילה חובה והכתרת מלכים.',['תלתימד','חשיבה'],'board/#checkers'],
+['photo','📷','צלמים צעירים','ששה שיעורי צילום וסטודיו חופשי בחמשה נופים.',['לימוד','יצירה'],'photo/'],
+['mission','🏘️','משימה בשכונה','מסע צילום בחמישה נופים: יער, מדבר, הרי שלג, חוף וכפר. מצלמים אנשים, חיות ודברים כמו צלם אמיתי.',['תלתימד','צילום'],'mission/',1]];
+const photoDone=()=>{try{return localStorage.getItem('photoDone')=='1'}catch(e){return false}};
+function draw(){const open=photoDone();
+ document.getElementById('list').innerHTML=GAMES.map(g=>{const lk=g[6]&&!open;
+  return '<div class="pc2'+(lk?' lock':'')+'"><div class="sc"><video src="preview/'+g[0]+'.mp4" autoplay muted loop playsinline></video>'+(lk?'<div class="lk"><b>🔒</b>נפתח אחרי שמסיימים את צלמים צעירים</div>':'<span class="rec">● מתוך המשחק</span>')+'</div>'
+  +'<div class="tx"><h4>'+g[1]+' '+g[2]+'</h4><p>'+g[3]+'</p><div>'+g[4].map(t=>'<span class="tg">'+t+'</span>').join('')+'</div>'
+  +(lk?'<a class="btn" href="photo/">🔒 קודם מסיימים את צלמים צעירים</a>':'<a class="btn" href="'+g[5]+'">שחק ▶</a>')+'</div></div>'}).join('')}
+draw();let last=photoDone();
+addEventListener('pageshow',()=>{if(photoDone()!=last){last=photoDone();draw()}});
+addEventListener('storage',e=>{if(e.key=='photoDone'){last=photoDone();draw()}});
 </script>
 </body>
 </html>

@@ -25,10 +25,13 @@ button.alt{background:transparent;border:2px solid var(--acc);color:var(--acc)}
 <h1>📷 צלמים צעירים</h1>
 <canvas id="cv" width="640" height="400"></canvas>
 <div id="ctl"></div><div id="res"></div>
-<a href="../"><button class="alt">🏠 דף הבית</button></a>
+<a href="../"><button class="alt">🏠 דף הבית</button></a><a id="msnL" href="../mission/"><button class="alt" id="msnB"></button></a>
 </main>
 <script>
 const $=s=>document.querySelector(s),cv=$('#cv'),x=cv.getContext('2d');
+const photoDone=()=>{try{return localStorage.getItem('photoDone')=='1'}catch(e){return false}};
+function msnLink(){const o=photoDone();$('#msnB').textContent=o?'🏘️ למשימה בשכונה':'🔒 משימה בשכונה';$('#msnL').onclick=e=>{if(!photoDone()){e.preventDefault();$('#res').textContent='🔒 משימה בשכונה תיפתח כשתסיימו את כל ששת השלבים כאן.'}}}
+msnLink();
 let land=0,alb=[],lv=0,pts=[],shots=[],f=50,ap=3,sh=2,iso=0,evS=13,tm=12,cx=800,cy=500,shot=false;
 const AP=[1.8,2.8,4,5.6,8,11,16],SH=[30,60,125,250,500,1000,2000],IS=[100,200,400,800,1600];
 const LV=[
@@ -96,8 +99,8 @@ pts[lv]=s;scene(1);shots[lv]=cv.toDataURL('image/jpeg',.7);scene();
 $('#res').textContent=['🙁','⭐','⭐⭐','⭐⭐⭐'][s]+' '+m;
 $('#ctl').insertAdjacentHTML('beforeend',(s<3?'<button id="rt" class="alt">נסו שוב</button>':'')+'<button id="nx">'+(lv<5?'לשלב הבא':'לסיום')+'</button>');
 if($('#rt'))$('#rt').onclick=()=>go(lv);$('#nx').onclick=()=>lv<5?go(lv+1):fin()}
-function fin(){const t=pts.reduce((a,b)=>a+b,0),nm=['זום','חשיפה','רקע','תנועה','קומפוזיציה','אור'];
-$('#ctl').innerHTML='<h3>סיימתם! 🎉</h3><p>צברתם '+t+' כוכבים מתוך 18.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+shots.map((d,i)=>'<div><img src="'+d+'" style="width:100%;border-radius:8px"><small>'+nm[i]+' '+'⭐'.repeat(pts[i])+'</small></div>').join('')+'</div><button id="stu">📸 סטודיו חופשי בנופים שונים</button><button id="ag" class="alt">שחקו שוב</button>';
+function fin(){const first=!photoDone();try{localStorage.setItem('photoDone','1')}catch(e){}msnLink();const t=pts.reduce((a,b)=>a+b,0),nm=['זום','חשיפה','רקע','תנועה','קומפוזיציה','אור'];
+$('#ctl').innerHTML='<h3>סיימתם! 🎉</h3><p>צברתם '+t+' כוכבים מתוך 18.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+shots.map((d,i)=>'<div><img src="'+d+'" style="width:100%;border-radius:8px"><small>'+nm[i]+' '+'⭐'.repeat(pts[i])+'</small></div>').join('')+'</div>'+(first?'<p><b>🔓 נפתח משחק חדש: משימה בשכונה!</b></p>':'')+'<a href="../mission/"><button>🏘️ למשימה בשכונה</button></a><button id="stu">📸 סטודיו חופשי בנופים שונים</button><button id="ag" class="alt">שחקו שוב</button>';
 $('#res').textContent=t>=15?'צלמים מקצועיים!':t>=10?'צלמים טובים, עוד קצת תרגול':'התחלה יפה, נסו שוב';$('#ag').onclick=()=>{pts=[];shots=[];go(0)};$('#stu').onclick=studio}
 function studio(){lv=6;land=0;f=40;ap=3;sh=3;iso=0;tm=12;cx=800;cy=600;std()}
 function std(){$('#res').textContent='';$('#ctl').innerHTML='<h3>סטודיו חופשי 📸</h3><p>בחרו נוף וצלמו בחופשיות. גררו את התמונה כדי לבנות קומפוזיציה, והציון בודק חשיפה וקומפוזיציה.</p><div>'+NM.map((n,i)=>'<button class="'+(i==land?'':'alt')+'" data-l="'+i+'">'+n+'</button>').join('')+'</div>'+rg('f',24,200,f,'אורך מוקד (מ"מ)')+rg('ap',0,6,ap,'צמצם')+rg('sh',0,6,sh,'תריס')+rg('iso',0,4,iso,'ISO')+rg('tm',6,20,tm,'שעה')+'<button id="sb">📸 צלם</button><button class="alt" id="bk">חזרה</button><div id="alb" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px"></div>';
