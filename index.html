@@ -44,15 +44,8 @@ button.alt{background:var(--card);color:var(--ink);border:2px solid var(--acc)}
 .pc b{display:block;font-size:44px;margin-top:20px;animation:lt 3s steps(1) infinite}
 .pv{grid-template-columns:repeat(2,1fr)}.pv b{position:absolute;font-weight:400}
 #m2 .box{max-width:780px}.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;text-align:right;margin:10px 0}
-.pc2{background:var(--card);border:1px solid #8884;border-radius:16px;overflow:hidden;box-shadow:0 3px 10px #0002}.pc2 .sc{height:120px;position:relative;overflow:hidden}.pc2 .tx{padding:10px}.pc2 h4{margin:0 0 4px;font-size:17px}.pc2 p{margin:0 0 8px;font-size:13px;opacity:.85;min-height:36px}.tg{display:inline-block;background:#2a7de122;border-radius:8px;padding:1px 8px;font-size:12px;margin-inline-end:4px}
+.pc2{background:var(--card);border:1px solid #8884;border-radius:16px;overflow:hidden;box-shadow:0 3px 10px #0002}.pc2 .sc{aspect-ratio:16/9;position:relative;overflow:hidden;background:#000}.pc2 video{width:100%;height:100%;object-fit:cover;display:block}.rec{position:absolute;top:6px;inset-inline-start:6px;background:#000a;color:#fff;font-size:11px;border-radius:6px;padding:1px 6px}.rec::first-letter{color:#ff4d4d}.pc2 .tx{padding:10px}.pc2 h4{margin:0 0 4px;font-size:17px}.pc2 p{margin:0 0 8px;font-size:13px;opacity:.85;min-height:36px}.tg{display:inline-block;background:#2a7de122;border-radius:8px;padding:1px 8px;font-size:12px;margin-inline-end:4px}
 .sc b{position:absolute;font-weight:400}
-.k1{background:linear-gradient(#87ceeb,#f4e3b0)}.k1 b{inset-inline:0;bottom:12px;text-align:center;font-size:56px;transform-origin:bottom;animation:gr 3s ease-in-out infinite}
-.k2{background:linear-gradient(#9fd8f6,#1f7bd8)}.k2 b{top:30px;font-size:44px;animation:sl2 5s linear infinite}
-.k3,.k4{background:conic-gradient(#c8c2b4 25%,#8a5a3a 0 50%,#c8c2b4 0 75%,#8a5a3a 0) 0 0/40px 40px}.k3 b{inset-inline:0;bottom:30px;text-align:center;font-size:48px;animation:hp 1.6s ease-in-out infinite}
-.k4 b{bottom:36px;font-size:38px;right:50%}.k4 b+b{right:15%;animation:jq 2.4s ease-in-out infinite}@keyframes jq{0%,15%{transform:none}45%{transform:translate(-40px,-26px)}75%,100%{transform:translate(-80px,0)}}
-.k5{background:linear-gradient(#2c3e50,#e08a1e)}.k5 b{inset-inline:0;top:30px;text-align:center;font-size:54px;animation:fl2 2.4s infinite}@keyframes fl2{0%,80%{filter:none}90%{filter:brightness(3)}}
-.k6{background:linear-gradient(#87ceeb,#bfe3a0 60%,#5d9a48 60%)}.k6 b{bottom:16px;font-size:34px;animation:wk 6s linear infinite}@keyframes wk{from{right:-10%}to{right:100%}}.k6 b+b{bottom:42px;font-size:32px;animation-duration:3.5s}
-.k7{background:linear-gradient(#0b1330,#2a3f7a)}.k7 b{inset-inline:0;top:30px;text-align:center;font-size:54px;animation:fl2 2.4s infinite}
 .p1 b{inset-inline:0;bottom:24px;font-size:44px;transform-origin:bottom;animation:gr 3s ease-in-out infinite}@keyframes gr{0%{transform:scale(.3)}70%,100%{transform:scale(1)}}
 .p2 b{top:26px;font-size:40px;animation:sl2 4s linear infinite}@keyframes sl2{from{right:-20%}to{right:100%}}
 .p3 b{inset-inline:0;bottom:26px;font-size:42px;animation:hp 1.6s ease-in-out infinite}@keyframes hp{50%{transform:translateY(-22px) rotate(15deg)}}
@@ -89,14 +82,13 @@ button.alt{background:var(--card);color:var(--ink);border:2px solid var(--acc)}
 const $=s=>document.querySelector(s);
 const cls=id=>$('#'+id).classList.remove('on'),opn=id=>$('#'+id).classList.add('on');
 let pts=0,tl=0,tmr=null,brk=0,stop=null;
-const games=[{n:'בונים את המקדש',e:'🕍',f:templeLink},{n:'סוחר הים',e:'⛵',f:seaLink},{n:'שחמט תלתימדי',e:'♟️',f:chessLink},{n:'דמקה תלתימדית',e:'⚪',f:checkersLink},{n:'חנוכה',e:'🕎',f:chanukaLink},{n:'צלמים צעירים',e:'📷',f:photoLink},{n:'משימה בשכונה',e:'🏘️',f:missionLink}];
+const games=[{n:'שחמט תלתימדי',e:'♟️',f:chessLink},{n:'דמקה תלתימדית',e:'⚪',f:checkersLink},{n:'צלמים צעירים',e:'📷',f:photoLink},{n:'משימה בשכונה',e:'🏘️',f:missionLink}];
 $('#list').innerHTML=games.map((g,i)=>`<div class="gc" data-i="${i}"><div class="e">${g.e}</div><b>${g.n}</b></div>`).join('');
 $('#list').onclick=e=>{const c=e.target.closest('.gc');if(c)start(+c.dataset.i)};
 $('#top').onclick=()=>{const t=$('#top');t.style.transform='rotate('+(1080+Math.random()*360)+'deg)';setTimeout(()=>{t.style.transform='';start(Math.floor(Math.random()*games.length))},1500)};
-$('.pv').innerHTML='<div class="p1"><b>🕍</b><small>בונים את המקדש</small></div><div class="p2"><b>⛵</b><span style="position:absolute;bottom:22px;inset-inline:0;font-size:22px">🌊🌊🌊🌊</span><small>סוחר הים</small></div><div class="p3"><b>♞</b><small>שחמט תלתימדי</small></div><div class="p4"><b>⚪</b><b>🟤</b><small>דמקה תלתימדית</small></div>';
-const PK=[['k1','🕍','','בונים את המקדש','כורתים ארזים, חוצבים הרים ובונים את המקדש שלב אחר שלב.',['תלתימד','בנייה'],'temple/'],['k2','⛵','','סוחר הים','סוחרים בין נמלי הים התיכון, נותנים צדקה ובונים בית מדרש.',['תלתימד','כלכלה'],'sea/'],['k3','♞','','שחמט תלתימדי','משחקים נגד המחשב על לוח שיש ועץ שאפשר לסובב.',['תלתימד','חשיבה'],'board/#chess'],['k4','⚪','🟤','דמקה תלתימדית','קפיצות, אכילה חובה והכתרת מלכים.',['תלתימד','חשיבה'],'board/#checkers'],['k7','🕎','','חנוכה','משחק חנוכה עם נרות ואור.',['חג'],'chanuka/'],['k5','📷','','צלמים צעירים','ששה שיעורי צילום וסטודיו חופשי בחמשה נופים.',['לימוד','יצירה'],'photo/'],['k6','🦌','📷','משימה בשכונה','מסע צילום בחמישה נופים: יער, מדבר, הרי שלג, חוף וכפר. מצלמים אנשים, חיות ודברים כמו צלם אמיתי.',['תלתימד','צילום'],'mission/']];
-$('#m2 .box').innerHTML='<h2>הצצה למשחקים</h2><p>כל המשחקים, עם תצוגה קצרה של כל אחד. לוחצים על הכפתור כדי להיכנס.</p><div class="pk">'+PK.map(c=>'<div class="pc2"><div class="sc '+c[0]+'"><b>'+c[1]+'</b>'+(c[2]?'<b>'+c[2]+'</b>':'')+'</div><div class="tx"><h4>'+c[3]+'</h4><p>'+c[4]+'</p>'+c[5].map(g=>'<span class="tg">'+g+'</span>').join('')+'<br><a href="'+c[6]+'" target="_blank" rel="noopener"><button>שחק</button></a></div></div>').join('')+'</div><button class="alt" id="cl2">סגירה</button>';$('#cl2').onclick=()=>cls('m2');
-$('#peek').onclick=()=>opn('m2');$('#tm').onclick=()=>opn('m1');
+const PK=[['chess','שחמט תלתימדי','משחקים נגד המחשב על לוח שיש ועץ שאפשר לסובב.',['תלתימד','חשיבה'],'board/#chess'],['checkers','דמקה תלתימדית','קפיצות, אכילה חובה והכתרת מלכים.',['תלתימד','חשיבה'],'board/#checkers'],['photo','צלמים צעירים','ששה שיעורי צילום וסטודיו חופשי בחמשה נופים.',['לימוד','יצירה'],'photo/'],['mission','משימה בשכונה','מסע צילום בחמישה נופים: יער, מדבר, הרי שלג, חוף וכפר. מצלמים אנשים, חיות ודברים כמו צלם אמיתי.',['תלתימד','צילום'],'mission/']];
+$('#m2 .box').innerHTML='<h2>הצצה למשחקים</h2><p>קטעים שצולמו מתוך המשחקים עצמם. לוחצים על הכפתור כדי להיכנס.</p><div class="pk">'+PK.map(c=>'<div class="pc2"><div class="sc"><video src="preview/'+c[0]+'.mp4" muted loop playsinline preload="metadata"></video><span class="rec">● מתוך המשחק</span></div><div class="tx"><h4>'+c[1]+'</h4><p>'+c[2]+'</p>'+c[3].map(g=>'<span class="tg">'+g+'</span>').join('')+'<br><a href="'+c[4]+'" target="_blank" rel="noopener"><button>שחק</button></a></div></div>').join('')+'</div><button class="alt" id="cl2">סגירה</button>';$('#cl2').onclick=()=>{cls('m2');document.querySelectorAll('#m2 video').forEach(v=>v.pause())};
+$('#peek').onclick=()=>{opn('m2');document.querySelectorAll('#m2 video').forEach(v=>{v.currentTime=0;v.play().catch(()=>{})})};$('#tm').onclick=()=>opn('m1');
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{cls('m1');setTimer(+b.dataset.m)});
 function setTimer(m){clearInterval(tmr);$('#bar').classList.add('on');if(!m){$('#left').textContent='ללא';return}
 tl=m*60;tmr=setInterval(()=>{tl--;$('#left').textContent=Math.floor(tl/60)+':'+String(tl%60).padStart(2,'0');if(tl<=0){clearInterval(tmr);pts++;$('#pts').textContent='⭐ '+pts;endStage();rest()}},1000)}
@@ -122,36 +114,10 @@ const m=setInterval(()=>{y+=4;f.style.top=y+'px';if(y>ar.clientHeight-50&&y<ar.c
 const cd=setInterval(()=>{if(--t<=0){stop();$('#sc').textContent='סיימנו! '+s+' נקודות 🎉';win()}},1000);
 stop=()=>{clearInterval(sp);clearInterval(cd)}}
 
-function temple(el){const S=[['יסודות','🪨',{s:4}],['קירות','🧱',{s:6,w:3}],['דלתות ארז','🚪',{w:4}],['עטרת זהב','✨',{g:3}],['גג','🏛️',{w:4,s:4}]];
-let r={w:0,s:0,g:0},st=0,gt=0;const nm={w:'🌲 ארז',s:'🪨 אבן',g:'🪙 זהב'};
-const need=o=>Object.entries(o).map(([k,v])=>nm[k]+' '+r[k]+'/'+v).join(' · '),can=o=>Object.entries(o).every(([k,v])=>r[k]>=v);
-function draw(){if(st==S.length){el.innerHTML=`<div style='font-size:70px'>🕍</div><h3>חנוכת הבית! 🎺🎉</h3><p>בית המקדש נבנה, והחגיגה מתחילה!</p>`;win();return}
-const ok=can(S[st][2]);
-el.innerHTML=`<div style='background:var(--card);border-radius:14px;padding:8px;margin:6px 0;text-align:right'>👴 <b>בצלאל:</b> עכשיו בונים: ${S[st][0]}. צריך ${need(S[st][2])}</div>
-<div style='display:flex;flex-direction:column-reverse;align-items:center;min-height:100px'>${S.slice(0,st).map(x=>`<div style='font-size:32px'>${x[1]}</div>`).join('')}</div>
-<p>${nm.w} ${r.w} · ${nm.s} ${r.s} · ${nm.g} ${r.g}</p>
-<button data-k='w'>🪓 כורתים ארז</button><button data-k='s'>⛏️ חוצבים אבן</button><button data-k='g'>⚒️ מכרה זהב</button><br><button data-k='b' ${ok?'':'disabled'} style='${ok?'':'opacity:.4'}'>🔨 בונים: ${S[st][0]}</button>`}
-el.onclick=e=>{const b=e.target.closest('button');if(!b||st>=S.length)return;const k=b.dataset.k;
-if(k=='b'){const o=S[st][2];if(!can(o))return;for(const q in o)r[q]-=o[q];st++}else if(k=='g'){if(++gt%3==0)r.g++}else r[k]++;draw()};draw()}
-function templeLink(el){el.innerHTML='<div style="font-size:60px">🕍</div><p>המשחק התלתימדי נפתח בעמוד נפרד</p><a href="temple/" target="_blank" rel="noopener"><button>לבנות את המקדש 🔨</button></a>'}
-function seaLink(el){el.innerHTML='<div style="font-size:60px">⛵</div><p>משחק הסחר בים נפתח בעמוד נפרד</p><a href="sea/" target="_blank" rel="noopener"><button>להפליג ⛵</button></a>'}
 function chessLink(el){el.innerHTML='<div style="font-size:60px">♟️</div><p>השחמט התלתימדי נפתח בעמוד נפרד</p><a href="board/#chess" target="_blank" rel="noopener"><button>לשחק שחמט ♟️</button></a>'}
 function checkersLink(el){el.innerHTML='<div style="font-size:60px">⚪</div><p>הדמקה התלתימדית נפתחת בעמוד נפרד</p><a href="board/#checkers" target="_blank" rel="noopener"><button>לשחק דמקה ⚪</button></a>'}
-function chanukaLink(el){el.innerHTML='<div style="font-size:60px">🕎</div><p>משחק חנוכה נפתח בעמוד נפרד</p><a href="chanuka/" target="_blank" rel="noopener"><button>לשחק חנוכה 🕎</button></a>'}
 function photoLink(el){el.innerHTML='<div style="font-size:60px">📷</div><p>משחק הצילום נפתח בעמוד נפרד</p><a href="photo/" target="_blank" rel="noopener"><button>לצלם 📷</button></a>'}
 function missionLink(el){el.innerHTML='<div style="font-size:60px">🏘️</div><p>מסע הצילום התלתימדי נפתח בעמוד נפרד</p><a href="mission/" target="_blank" rel="noopener"><button>ליציאה למשימות 🏘️</button></a>'}
-function templeOld(el){el.innerHTML='<p>לחצו על האבן כדי להניח אותה בדיוק על הקודמת. בנו 8 שכבות!</p><div id="ta" style="position:relative;height:300px;width:320px;max-width:100%;margin:auto;background:var(--card);border-radius:16px;overflow:hidden;cursor:pointer;touch-action:manipulation"></div><p id="tmsg"></p>';
-const A=$('#ta'),H=30,N=9,W=320;let layer=1,px=40,pw=240,x=0,w=240,dir=1,sp=3,cur;
-const blk=(l,l0,w0)=>{const d=document.createElement('div');d.style.cssText='position:absolute;height:28px;border-radius:5px;left:'+l0+'px;width:'+w0+'px;bottom:'+(l*H)+'px;background:'+(l>=6?'#e0b84a':'#c9b99a')+';border:2px solid '+(l>=6?'#b8902a':'#9c8b6c');A.appendChild(d);return d};
-blk(0,40,240);const nb=()=>{w=pw;x=0;cur=blk(layer,x,w)};nb();
-const iv=setInterval(()=>{x+=dir*sp;if(x<=0){x=0;dir=1}if(x+w>=W){x=W-w;dir=-1}cur.style.left=x+'px'},16);
-const kd=e=>{if(e.code=='Space'){e.preventDefault();drop()}};document.addEventListener('keydown',kd);
-stop=()=>{clearInterval(iv);document.removeEventListener('keydown',kd)};
-function drop(){const l=Math.max(x,px),r=Math.min(x+w,px+pw),ov=r-l;
-if(ov<=6){stop();stop=null;cur.style.opacity=.4;$('#tmsg').innerHTML='הרבה אבנים נפלו 😅 <button id="rt">עוד פעם</button>';$('#rt').onclick=()=>temple(el);return}
-cur.style.left=l+'px';cur.style.width=ov+'px';px=l;pw=ov;layer++;sp+=.35;
-if(layer==N){stop();stop=null;$('#tmsg').innerHTML='<b>בית המקדש נבנה! 🕍🎉</b>';A.insertAdjacentHTML('beforeend','<div style="position:absolute;top:6px;inset-inline:0;font-size:46px">🕍</div>');win()}else nb()}
-A.onpointerdown=drop}
 function letters(el){const q=[['🍎','ת'],['🐘','פ'],['🌞','ש'],['🐟','ד'],['🍌','ב'],['🐱','ח'],['🌳','ע'],['🥕','ג']];
 const abc='אבגדהוזחטיכלמנסעפצקרשת'.split('');let n=0;
 (function ask(){if(n==5){el.innerHTML='<h3>כל הכבוד! 🎉</h3>';win();return}
