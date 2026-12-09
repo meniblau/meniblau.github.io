@@ -70,6 +70,11 @@ a.home{color:inherit}
 #chs button{min-width:56px;font-size:17px}
 #chs button.on{background:var(--ok)}
 #strum{font-size:22px;padding:12px 30px}
+#modeT button{font-size:15px;padding:7px 16px}
+#micbar{display:none;align-items:center;justify-content:center;gap:12px;background:var(--card);border-radius:12px;padding:6px 14px;margin:4px auto 8px;max-width:460px;flex-wrap:wrap}
+.lvl{width:120px;height:10px;background:#8884;border-radius:5px;overflow:hidden;direction:ltr}.lvl i{display:block;height:100%;width:0;background:#2ecc71;transition:width .05s}
+.wk.hr{background:linear-gradient(#fff,#8ce99a)!important}.bk.hr{background:linear-gradient(#2b8a3e,#0b4d1e)!important}
+body.mic .ky{display:none}
 #beats{display:flex;gap:4px;justify-content:center;margin:6px 0;direction:ltr;flex-wrap:wrap}
 #beats i{width:22px;height:22px;border-radius:50%;background:#8884;display:block}
 #beats i.now{background:#f5b700;transform:scale(1.2)}#beats i.ok{background:#2ecc71}#beats i.no{background:#c0392b}
@@ -83,6 +88,8 @@ a.home{color:inherit}
 <main>
 <div class="top"><a class="chip" href="../">🏠 דף הבית</a><h1>🎵 מנגנים!</h1><span class="chip" id="tot">⭐ 0</span></div>
 <div class="tabs"><button id="tO" class="on">🎹 אורגן</button><button id="tG" class="alt">🎸 גיטרה</button></div>
+<div class="tabs" id="modeT"><button id="mScr" class="on">🖱️ מנגנים על המסך</button><button id="mMic" class="alt">🎤 מנגנים על כלי אמיתי</button></div>
+<div id="micbar"><span>🎤 המשחק מקשיב לכלי שלכם</span><span class="lvl"><i id="micL"></i></span><b id="micN">...</b></div>
 <div id="menu"></div>
 <div id="play">
  <div class="ctl"><button class="alt" id="back">→ חזרה</button><button class="alt" id="listen">🔊 שמעו את השיר</button><button class="alt" id="lbl">🏷️ שמות התווים</button><button class="alt" id="again">🔄 מההתחלה</button></div>
@@ -103,15 +110,16 @@ const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
 let ac=null,master;
 function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.6;const c=ac.createDynamicsCompressor();master.connect(c);c.connect(ac.destination)}if(ac.state=='suspended')ac.resume();return ac}
 const hz=m=>440*Math.pow(2,(m-69)/12),V={};
-function orgOn(m){audio();if(V[m])return;const t=ac.currentTime,g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.025);g.connect(master);
+let micMode=false,mic=null,muteUntil=0;
+function orgOn(m){audio();muteUntil=1e15;if(V[m])return;const t=ac.currentTime,g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.025);g.connect(master);
  const lfo=ac.createOscillator();lfo.frequency.value=5.6;lfo.start();
  const os=[[1,1],[2,.55],[3,.3],[4,.2],[.5,.4],[6,.08]].map(([h,a])=>{const o=ac.createOscillator(),og=ac.createGain(),lg=ac.createGain();o.frequency.value=hz(m)*h;lg.gain.value=hz(m)*h*.004;lfo.connect(lg);lg.connect(o.frequency);og.gain.value=a*.33;o.connect(og);og.connect(g);o.start();return o});
  V[m]={g,os:os.concat(lfo)}}
-function orgOff(m){const v=V[m];if(!v)return;delete V[m];const t=ac.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+.12);v.os.forEach(o=>o.stop(t+.15))}
+function orgOff(m){const v=V[m];if(!v)return;delete V[m];if(!Object.keys(V).length)muteUntil=performance.now()+450;const t=ac.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+.12);v.os.forEach(o=>o.stop(t+.15))}
 const KB={};
 function ksBuf(m){if(KB[m])return KB[m];const sr=ac.sampleRate,N=Math.floor(sr*2.4),b=ac.createBuffer(1,N,sr),d=b.getChannelData(0),p=Math.max(2,Math.round(sr/hz(m)));let l=0;
  for(let i=0;i<p;i++){l=l*.55+(Math.random()*2-1)*.45;d[i]=l}const k=m<50?.997:m<60?.996:.995;for(let i=p;i<N;i++)d[i]=k*.5*(d[i-p]+d[i-p+1]);let mx=0;for(let i=0;i<p*4;i++)mx=Math.max(mx,Math.abs(d[i]));for(let i=0;i<N;i++)d[i]/=mx*2;return KB[m]=b}
-function pluck(m,dl){audio();const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ksBuf(m);g.gain.value=.75;s.connect(g);g.connect(master);s.start(ac.currentTime+(dl||0))}
+function pluck(m,dl){audio();muteUntil=Math.max(muteUntil<1e14?muteUntil:0,performance.now()+(dl||0)*1000+900);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ksBuf(m);g.gain.value=.75;s.connect(g);g.connect(master);s.start(ac.currentTime+(dl||0))}
 function click(hi){audio();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g);g.connect(master);o.start(t);o.stop(t+.07)}
 
 /* ---- תוכן ---- */
@@ -198,10 +206,11 @@ function stopAll(){timers.forEach(clearTimeout);timers=[];Object.keys(V).forEach
 const gPos=m=>{let b=null;for(let s=5;s>=0;s--){const f=m-OPEN[s];if(f>=0&&f<=4){b=[s,f];break}}if(!b)for(let s=5;s>=0;s--){const f=m-OPEN[s];if(f>=0&&f<=5){b=[s,f];break}}return b};
 function start(def){stopAll();G={def,t:def.t,err:0,tg:[],pos:[]};$('#menu').style.display='none';$('#play').style.display='block';
  $('#org').style.display=inst=='o'?'':'none';$('#gtr').style.display=inst=='g'?'':'none';$('#listen').style.display=def.t=='song'?'':'none';$('#again').style.display=def.t=='free'?'none':'';
- $('#strum').style.display=inst=='g'&&def.t!='quiz'&&def.t!='song'?'':'none';$('#strip').innerHTML='';$('#beats').innerHTML='';shown=null;
+ $('#strum').style.display=inst=='g'&&!micMode&&def.t!='quiz'&&def.t!='song'?'':'none';$('#strip').innerHTML='';$('#beats').innerHTML='';shown=null;
  $('#ttl').textContent=def.t=='free'?(inst=='o'?'🎹 נגינה חופשית':'🎸 נגינה חופשית'):def.t=='song'?def.song.e+' '+def.song.n:def.e+' '+def.n;
  $('#sub').textContent=def.d||'';
- if(def.t=='free'){$('#prompt').textContent=inst=='o'?'נגנו מה שבא לכם! 🎶':'נגנו על המיתרים, או בחרו אקורד ופרטו 🎶';$('#sub').textContent=inst=='o'?'במחשב אפשר לנגן גם עם המקלדת: A S D F G H J K לקלידים הלבנים.':'האקורדים בשורה למטה מראים איפה לשים אצבעות.'}
+ if(def.t=='free'&&micMode){$('#prompt').textContent='נגנו על '+(inst=='o'?'האורגן':'הגיטרה')+' שלכם 🎤';$('#sub').textContent='המשחק מקשיב, ומראה על המסך איזה תו שמע.'}
+ else if(def.t=='free'){$('#prompt').textContent=inst=='o'?'נגנו מה שבא לכם! 🎶':'נגנו על המיתרים, או בחרו אקורד ופרטו 🎶';$('#sub').textContent=inst=='o'?'במחשב אפשר לנגן גם עם המקלדת: A S D F G H J K לקלידים הלבנים.':'האקורדים בשורה למטה מראים איפה לשים אצבעות.'}
  if(def.t=='quiz'){const pool=def.p.split(' ').map(mid);G.q=[];for(let i=0;i<def.q;i++){let m;do m=pool[Math.floor(Math.random()*pool.length)];while(G.q.length&&m==G.q[G.q.length-1]&&pool.length>1);G.q.push(m)}G.i=0;G.miss=0;ask()}
  if(def.t=='simon'){G.rounds=[3,3,4,4,5];G.r=0;simonRound()}
  if(def.t=='song'){const sh=inst=='g'?(def.song.gt||0):0;G.notes=def.song.s.split(' ').map(x=>{const[a,b]=x.split(':');return{m:mid(a)+sh,d:+b}});G.i=0;
@@ -219,36 +228,66 @@ const setTg=m=>{G.tg=inst=='o'?[m]:[];G.pos=inst=='g'?[gPos(m)].filter(Boolean):
 /* שאלות */
 function ask(){if(G.i>=G.q.length)return finish();const m=G.q[G.i];G.tg=[];G.pos=[];G.miss=0;
  const name=inst=='g'&&G.def.p.startsWith('E2')?'מיתר '+SNAME[OPEN.indexOf(m)]:nm(m);
- $('#prompt').innerHTML=(inst=='o'?'לחצו על ':'נגנו את ')+'<b style="color:'+COL[m%12]+'">'+name+'</b> <small>('+(G.i+1)+'/'+G.q.length+')</small>';draw()}
-function quizHit(m){const t=G.q[G.i],ok=inst=='o'?m%12==t%12:m==t;if(ok){G.i++;$('#sub').textContent='✔️ נכון!';later(ask,350)}else{G.err++;G.miss++;shake();$('#sub').textContent='לא בדיוק: זה היה '+nm(m)+'. המקום הנכון מאיר עכשיו.';setTg(t);draw()}}
+ $('#prompt').innerHTML=(inst=='o'&&!micMode?'לחצו על ':'נגנו את ')+'<b style="color:'+COL[m%12]+'">'+name+'</b> <small>('+(G.i+1)+'/'+G.q.length+')</small>';draw()}
+function quizHit(m){const t=G.q[G.i],ok=inst=='o'||micMode?m%12==t%12:m==t;if(ok){G.i++;$('#sub').textContent='✔️ נכון!';later(ask,350)}else{G.err++;G.miss++;shake();$('#sub').textContent='לא בדיוק: זה היה '+nm(m)+'. המקום הנכון מאיר עכשיו.';setTg(t);draw()}}
 /* חזרו אחריי */
 function simonRound(){if(G.r>=G.rounds.length)return finish();const pool=[60,62,64,65,67];G.seq=[];for(let i=0;i<G.rounds[G.r];i++)G.seq.push(pool[Math.floor(Math.random()*pool.length)]);G.p=0;playSeq()}
 function playSeq(){G.lock=true;$('#prompt').innerHTML='👂 הקשיבו... <small>(סבב '+(G.r+1)+'/'+G.rounds.length+')</small>';G.seq.forEach((m,i)=>{later(()=>{orgOn(m);const e=kEl(m);e&&e.classList.add('on')},500+i*600);later(()=>{orgOff(m);const e=kEl(m);e&&e.classList.remove('on')},500+i*600+420)});
- later(()=>{G.lock=false;G.p=0;$('#prompt').innerHTML='🎹 עכשיו אתם! <small>('+G.seq.length+' צלילים)</small>'},500+G.seq.length*600)}
+ later(()=>{G.lock=false;G.p=0;$('#prompt').innerHTML=(micMode?'🎤 עכשיו נגנו על האורגן!':'🎹 עכשיו אתם!')+'<small> ('+G.seq.length+' צלילים)</small>'},500+G.seq.length*600+(micMode?350:0))}
 function simonHit(m){if(G.lock)return;if(m%12==G.seq[G.p]%12){G.p++;if(G.p==G.seq.length){G.lock=true;$('#prompt').textContent='✔️ מצוין!';G.r++;later(simonRound,900)}}else{G.err++;shake();$('#prompt').textContent='אופס, שומעים שוב...';G.lock=true;later(playSeq,700)}}
 /* שירים */
 function songStep(){if(G.i>=G.notes.length)return finish();const n=G.notes[G.i];setTg(n.m);$('#prompt').innerHTML='<b style="color:'+COL[n.m%12]+'">'+nm(n.m)+'</b>';
  document.querySelectorAll('#strip .nb').forEach((b,i)=>{b.classList.toggle('cur',i==G.i);b.classList.toggle('ok',i<G.i)});const c=$('#strip .nb.cur');if(c){const s=$('#strip');s.scrollLeft=c.offsetLeft-s.clientWidth/2}draw()}
-function songHit(m){if(G.lock)return;const t=G.notes[G.i].m;if(m==t||(inst=='o'&&m%12==t%12&&Math.abs(m-t)==12)){G.i++;songStep()}else{G.err++;shake()}}
+function songHit(m){if(G.lock)return;const t=G.notes[G.i].m;if(m==t||(micMode&&m%12==t%12)||(inst=='o'&&m%12==t%12&&Math.abs(m-t)==12)){G.i++;songStep()}else{G.err++;shake()}}
 $('#listen').onclick=()=>{if(!G||G.t!='song')return;audio();timers.forEach(clearTimeout);timers=[];G.lock=true;$('#listen').disabled=true;let t=0;const bt=60/100*1000;
  G.notes.forEach((n,i)=>{later(()=>{G.i=i;songStep();if(inst=='o'){orgOn(n.m);later(()=>orgOff(n.m),n.d*bt*.85)}else pluck(n.m)},t);t+=n.d*bt});
  later(()=>{G.lock=false;$('#listen').disabled=false;G.i=0;songStep()},t+300)};
 /* אקורדים */
 function chordStep(){if(G.i>=G.def.l.length)return finish();const c=G.def.l[G.i];G.fr=CH[c];G.held=new Set();G.strummable=false;G.pos=[];
- $('#prompt').innerHTML='אקורד <b>'+c+'</b> <small>('+(G.i+1)+'/'+G.def.l.length+')</small>';$('#sub').textContent='לחצו על כל הנקודות הצהובות. ✕ אומר שלא מנגנים על המיתר הזה.';$('#strum').disabled=true;chkChord();draw()}
+ $('#prompt').innerHTML='אקורד <b>'+c+'</b> <small>('+(G.i+1)+'/'+G.def.l.length+')</small>';$('#sub').textContent='לחצו על כל הנקודות הצהובות. ✕ אומר שלא מנגנים על המיתר הזה.';$('#strum').disabled=true;if(micMode){G.strummable=true;$('#sub').textContent='שימו אצבעות כמו בציור, ופרטו את האקורד על הגיטרה שלכם 🎤'}else chkChord();draw()}
+function chordOK(){G.strummable=false;$('#strum').disabled=true;$('#sub').textContent='✔️ איזה צליל!';G.i++;later(chordStep,1100)}
 function chkChord(){const need=G.fr.filter(f=>f>0).length;if(G.held.size>=need){G.strummable=true;$('#strum').disabled=false;$('#sub').textContent='כל האצבעות במקום! עכשיו פרטו 🎸'}}
 function chordFret(s,f){if(G.strummable&&f==G.fr[s])return pluck(OPEN[s]+f);if(G.fr[s]==f&&f>0){G.held.add(s);pluck(OPEN[s]+f);chkChord();draw()}else if(G.fr[s]==f&&f==0){pluck(OPEN[s])}else{G.err++;shake();pluck(OPEN[s]+f)}}
 /* קצב */
 function rhythm(){const bpm=80,sp=60/bpm;G.cur='G';G.seq=['G','G','G','G','C','C','C','C','G','G','G','G','D','D','D','D'];G.hits=[];$('#strum').disabled=false;
- $('#beats').innerHTML=G.seq.map(()=>'<i></i>').join('');$('#prompt').textContent='🎧 מקשיבים לספירה: 1, 2, 3, 4';$('#sub').textContent=G.def.d;
- audio();G.t0=ac.currentTime+.3+4*sp;G.sp=sp;for(let i=-4;i<16;i++){const at=(G.t0+i*sp-ac.currentTime)*1000;later(()=>click(i%4==0),at)}
+ $('#beats').innerHTML=G.seq.map(()=>'<i></i>').join('');$('#prompt').textContent='🎧 מקשיבים לספירה: 1, 2, 3, 4';if(micMode)$('#sub').textContent='פרטו על הגיטרה שלכם בכל פעמה, כשהעיגול מאיר בצהוב. אחרי הספירה המטרונום שקט, כדי שהמשחק ישמע רק אתכם.';$('#sub').textContent=G.def.d;
+ audio();G.t0=ac.currentTime+.3+4*sp;G.sp=sp;for(let i=-4;i<(micMode?0:16);i++){const at=(G.t0+i*sp-ac.currentTime)*1000;later(()=>click(i%4==0),at)}
  const tick=()=>{const b=Math.floor((ac.currentTime-G.t0)/sp+.5);if(b>=0&&b<16){if(G.cur!=G.seq[b]){G.cur=G.seq[b];draw()}$('#prompt').innerHTML='אקורד <b>'+G.cur+'</b> · פעמה '+(b%4+1);document.querySelectorAll('#beats i').forEach((e,i)=>e.classList.toggle('now',i==b))}
   if(b>=17){const h=G.hits.filter(Boolean).length,s=h>=14?3:h>=10?2:h>=6?1:0;G.err=16-h;return doneWith(Math.max(1,s),'פגעתם ב־'+h+' מתוך 16 פעמות.')}G.raf=requestAnimationFrame(tick)};G.raf=requestAnimationFrame(tick)}
-function rhythmStrum(){const x=(ac.currentTime-G.t0)/G.sp,b=Math.round(x),d=Math.abs(x-b)*G.sp;strumFr(CH[G.cur]);if(b<0||b>15)return;const e=document.querySelectorAll('#beats i')[b];if(d<.17&&!G.hits[b]){G.hits[b]=1;e.classList.add('ok')}else if(!G.hits[b])e.classList.add('no')}
+function rhythmStrum(fromMic){const x=(ac.currentTime-(fromMic?.04:0)-G.t0)/G.sp,b=Math.round(x),d=Math.abs(x-b)*G.sp;if(!fromMic)strumFr(CH[G.cur]);if(x<-.3||b<0||b>15)return;const e=document.querySelectorAll('#beats i')[b];if(d<.17&&!G.hits[b]){G.hits[b]=1;e.classList.add('ok')}else if(!G.hits[b])e.classList.add('no')}
 /* חיבור */
 function onNote(m){if(!G)return;if(G.t=='quiz')quizHit(m);if(G.t=='simon')simonHit(m);if(G.t=='song')songHit(m)}
 function onFret(s,f){const m=OPEN[s]+f;if(!G)return pluck(m);if(G.t=='chord')return chordFret(s,f);pluck(m);if(G.t=='free'&&shown){shown=null;draw()}if(G.t=='rhythm')return;onNote(m)}
-function doStrum(){if(!G)return;if(G.t=='rhythm')return rhythmStrum();if(G.t=='chord'){if(!G.strummable){shake();G.err++;return}strumFr(G.fr);G.strummable=false;$('#strum').disabled=true;$('#sub').textContent='✔️ איזה צליל!';G.i++;return later(chordStep,1100)}strumFr(shown?CH[shown]:[0,0,0,0,0,0])}
+function doStrum(){if(!G)return;if(G.t=='rhythm')return rhythmStrum();if(G.t=='chord'){if(!G.strummable){shake();G.err++;return}strumFr(G.fr);return chordOK()}strumFr(shown?CH[shown]:[0,0,0,0,0,0])}
+/* ---- מיקרופון: כלי אמיתי ---- */
+function yin(B,sr){const W=2048,tmin=Math.floor(sr/1100),tmax=Math.floor(sr/70),b=B.subarray(Math.max(0,B.length-W-tmax-2)),dn=new Float32Array(tmax+2);let run=0;dn[0]=1;
+ for(let t=1;t<=tmax+1;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;dn[t]=run?s*t/run:1}
+ let best=-1,bv=1;for(let t=tmin;t<=tmax;t++){if(dn[t]<.15){while(t+1<=tmax&&dn[t+1]<dn[t])t++;best=t;bv=dn[t];break}if(dn[t]<bv){bv=dn[t];best=t}}
+ if(best<1||bv>.35)return -1;const a=dn[best-1],c=dn[best+1],m=dn[best],den=a+c-2*m;return sr/(best+(den?(a-c)/(2*den):0))}
+function micInit(an,st){mic={st,an,b:new Float32Array(an.fftSize),fd:new Float32Array(an.frequencyBinCount),rh:[],nf:.002,cand:-1,cn:0,cur:-1,armed:0,lastOn:0};micLoop()}
+async function micStart(){audio();try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const an=ac.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;ac.createMediaStreamSource(st).connect(an);micInit(an,st);return true}
+ catch(e){$('#winB').innerHTML='<div style="font-size:50px">🎤</div><h2>אין גישה למיקרופון</h2><p>כדי שהמשחק ישמע את הכלי שלכם, צריך לאשר לדפדפן להשתמש במיקרופון.</p><button id="wX">הבנתי</button>';$('#win').classList.add('on');$('#wX').onclick=()=>$('#win').classList.remove('on');return false}}
+function micStop(){if(mic&&mic.st)mic.st.getTracks().forEach(t=>t.stop());mic=null}
+function micLoop(){if(!mic)return;requestAnimationFrame(micLoop);const M=mic;M.an.getFloatTimeDomainData(M.b);let r=0;for(let i=0;i<M.b.length;i++)r+=M.b[i]*M.b[i];r=Math.sqrt(r/M.b.length);
+ M.nf=Math.min(r,M.nf*1.002+1e-6);const gate=Math.max(.003,Math.min(.015,M.nf*3));$('#micL').style.width=Math.min(100,r*500)+'%';
+ if(G&&G.t=='chord'){M.ch=M.ch||[];M.ch.push(chroma());if(M.ch.length>8)M.ch.shift()}
+ const now=performance.now(),muted=now<muteUntil||!G||G.lock||!!document.querySelector('.modal.on');
+ let q=0;for(let i=M.b.length-1024;i<M.b.length;i++)q+=M.b[i]*M.b[i];q=Math.sqrt(q/1024);M.rh.push(q);if(M.rh.length>7)M.rh.shift();const mn=Math.min(...M.rh.slice(0,-1));
+ if(q>gate*1.5&&q>mn*1.7&&now-M.lastOn>250){M.lastOn=now;M.armed=1;M.cn=0;M.cand=-1;if(!muted)micOnset()}
+ if(r<gate){M.cur=-1;M.armed=0;M.cand=-1;return}
+ const f=yin(M.b,ac.sampleRate);if(f<0)return;const m=Math.round(69+12*Math.log2(f/440));if(m==M.cand)M.cn++;else{M.cand=m;M.cn=1}
+ if(M.cn>=3&&(M.armed||m!=M.cur)){M.armed=0;M.cur=m;$('#micN').textContent='שומע: '+nm(m);if(!muted)micNote(m)}}
+function micNote(m){if(inst=='o'){let k=m;while(k<LO)k+=12;while(k>HI)k-=12;const e=kEl(k);if(e){e.classList.add('hr');setTimeout(()=>e.classList.remove('hr'),350)}}
+ if(!G)return;if(G.t=='free'){if(inst=='g'){const p=gPos(m);G.pos=p?[p]:[];draw()}return}if(G.t=='chord'||G.t=='rhythm')return;onNote(m)}
+function micOnset(){if(!G)return;if(G.t=='rhythm')rhythmStrum(true);if(G.t=='chord'&&G.strummable){const H=mic.ch,pre=H.length>5?H[H.length-6]:new Array(12).fill(0);setTimeout(()=>chordMic(pre),260)}}
+function chroma(){const M=mic;M.an.getFloatFrequencyData(M.fd);const c=new Array(12).fill(0),bw=ac.sampleRate/M.an.fftSize;for(let i=Math.ceil(190/bw);i<Math.min(M.fd.length-1,2000/bw);i++){if(M.fd[i]<M.fd[i-1]||M.fd[i]<M.fd[i+1]||M.fd[i]<-85)continue;const a=M.fd[i-1],b=M.fd[i],d=M.fd[i+1],off=(a-d)/(2*(a+d-2*b)||1),m=Math.round(69+12*Math.log2((i+off)*bw/440));c[((m%12)+12)%12]+=Math.pow(10,b/20)}return c}
+let TPL=null;
+function chordScores(c){if(!TPL){TPL={};CHS.forEach(k=>{const t=new Array(12).fill(0);CH[k].forEach((f,s)=>{if(f<0)return;const m=OPEN[s]+f;for(let h=1;h<=10;h++){const fr=hz(m)*h;if(fr<190||fr>2000)continue;t[((Math.round(m+12*Math.log2(h))%12)+12)%12]+=1/h}});const n=Math.hypot(...t);TPL[k]=t.map(x=>x/n)})}
+ const n=Math.hypot(...c)||1,o={};CHS.forEach(k=>o[k]=TPL[k].reduce((a,v,i)=>a+v*c[i],0)/n);return o}
+function chordMic(pre){if(!G||G.t!='chord'||!G.strummable||!mic)return;const sc=chordScores(chroma().map((v,i)=>Math.max(0,v-pre[i]*.5))),t=G.def.l[G.i],mx=Math.max(...Object.values(sc));
+ if(sc[t]>=mx*.97)chordOK();else{const b=Object.keys(sc).find(k=>sc[k]==mx);$('#sub').textContent='שמעתי משהו שדומה ל־'+b+'. בדקו איפה האצבעות ונסו שוב 🙂'}}
+async function setMic(on){if(on&&!mic&&!(await micStart()))return;if(!on)micStop();micMode=on;document.body.classList.toggle('mic',on);$('#mScr').className=on?'alt':'on';$('#mMic').className=on?'on':'alt';$('#micbar').style.display=on?'flex':'none';if(G)start(G.def)}
+$('#mScr').onclick=()=>setMic(false);$('#mMic').onclick=()=>setMic(true);
 menu();
 </script>
 </body>
