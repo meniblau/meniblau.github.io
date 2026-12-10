@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ביטי בונה אתר: HTML חלק 2</title>
+<link rel="stylesheet" href="../web/engine.css">
+</head>
+<body>
+<script>
+window.PART={id:'html2',mode:'html',flag:'html2Done',emoji:'🔗',title:'ביטי בונה אתר: HTML חלק 2',
+story:'לאתר של מוזיאון הים כבר יש כותרות ופסקאות. עכשיו ביטי רוצה <b>רשימות</b>, <b>קישורים</b> ו<b>תמונות</b> של החיות 🐙🦀🐳. בחלק הזה לומדים גם מה זה <b>מאפיינים</b>: מידע נוסף שכותבים בתוך התגית.',
+done:'סיימתם את HTML חלק 2! רשימות, מאפיינים, קישורים, id ותמונות: האתר של ביטי כבר נראה כמו אתר אמיתי.',
+worlds:[
+ {t:'📋 עולם 1: רשימות',s:'ul, ol ו־li',
+  intro:'רשימה בנויה משתי שכבות: תגית אחת לכל הרשימה, ובתוכה תגית <code>&lt;li&gt;</code> לכל פריט (li מהמילה list item).',
+  items:[['<ul>\n  <li>מסכה</li>\n  <li>סנפירים</li>\n</ul>','<code>&lt;ul&gt;</code> היא רשימה עם נקודות, כשהסדר לא חשוב.',1],
+   ['<ol>\n  <li>לובשים חליפה</li>\n  <li>קופצים למים</li>\n</ol>','<code>&lt;ol&gt;</code> היא רשימה ממוספרת, כשהסדר חשוב. את המספרים הדפדפן כותב לבד!',1],
+   ['<ul>\n  <li>דגים\n    <ul>\n      <li>כריש</li>\n    </ul>\n  </li>\n</ul>','אפשר לשים רשימה <b>בתוך</b> פריט li. שימו לב: ה־ul הפנימית נמצאת לפני ה־&lt;/li&gt;.',1]],
+  tips:'הזחה (רווחים בתחילת השורה) לא משנה את הדף, אבל עוזרת לראות מה נמצא בתוך מה.'},
+ {t:'🔗 עולם 2: מאפיינים וקישורים',s:'href, target, title ו־id',
+  intro:'<b>מאפיין</b> הוא מידע נוסף שכותבים בתוך התגית הפותחת: <code>שם="ערך"</code>. למשל, לקישור צריך לדעת לאן הוא מוביל.',
+  items:[['<a href="https://he.wikipedia.org">ויקיפדיה</a>','<code>&lt;a&gt;</code> היא קישור. במאפיין <code>href</code> כותבים את הכתובת, ובין התגיות את הטקסט שלוחצים עליו.',1],
+   ['<a href="https://he.wikipedia.org" target="_blank">ויקיפדיה</a>','<code>target="_blank"</code> פותח את הקישור בלשונית חדשה. אפשר לשים כמה מאפיינים, עם רווח ביניהם.'],
+   ['<a href="https://he.wikipedia.org" title="אנציקלופדיה">ויקיפדיה</a>','<code>title</code> הוא טקסט קטן שמופיע כשהעכבר עומד על הקישור.'],
+   ['<h2 id="fish">אגף הדגים</h2>\n...\n<a href="#fish">לדגים</a>','<code>id</code> הוא שם מיוחד לתגית אחת בדף. קישור עם <code>#</code> ואחריו ה־id קופץ לאותו מקום בדף.']],
+  tips:'ערכים של מאפיינים כותבים תמיד בתוך מירכאות "כאלה".'},
+ {t:'🖼️ עולם 3: תמונות',s:'img, alt ו־figure',
+  intro:'לביטי יש תמונות של החיות במוזיאון: <code>fish.svg</code>, <code>octopus.svg</code>, <code>crab.svg</code>, <code>shell.svg</code>, <code>whale.svg</code>, <code>turtle.svg</code> ו־<code>biti.svg</code>.',
+  items:[['<img src="octopus.svg" alt="תמנון סגול">','<code>&lt;img&gt;</code> מציגה תמונה. <code>src</code> הוא שם הקובץ של התמונה. זו תגית בודדת, בלי תגית סוגרת.',1],
+   ['<img src="fish.svg" alt="דג כתום" width="60">','<code>alt</code> הוא תיאור של התמונה במילים. רואים אותו אם התמונה לא נטענת, ותוכנות מקריאות אותו לאנשים עיוורים. <code>width</code> קובע את הרוחב.',1],
+   ['<figure>\n  <img src="whale.svg" alt="לווייתן" width="100">\n  <figcaption>הלווייתן הכחול</figcaption>\n</figure>','<code>&lt;figure&gt;</code> עוטפת תמונה עם כיתוב, ו־<code>&lt;figcaption&gt;</code> היא הכיתוב שמתחת לתמונה.',1]],
+  tips:'לכל תמונה תמיד כותבים alt. זה חשוב, וגם מתכנתים אמיתיים בודקים את זה.'}],
+pal:{ul:['<ul>\n\t<li>|</li>\n</ul>','רשימה','l'],ol:['<ol>\n\t<li>|</li>\n</ol>','רשימה ממוספרת','l'],li:['<li>|</li>','פריט','l'],
+ h2:['<h2>|</h2>','כותרת','t'],p:['<p>|</p>','פסקה','t'],
+ a:['<a href="|"></a>','קישור','a'],blank:[' target="_blank"','לשונית חדשה','a',1],title:[' title="|"','טקסט על העכבר','a',1],id:[' id="|"','שם מיוחד','a',1],jump:['<a href="#|"></a>','קפיצה בדף','a'],
+ img:['<img src="|" alt="">','תמונה','f'],width:[' width="100"','רוחב','a',1],fig:['<figure>\n\t<img src="|" alt="">\n\t<figcaption></figcaption>\n</figure>','תמונה וכיתוב','f']},
+levels:[
+{w:0,n:'מה לוקחים לצלילה',e:'🎒',pal:['ul','li'],t:'כתבו רשימה <code>&lt;ul&gt;</code> של לפחות 3 דברים שלוקחים לצלילה. כל דבר בתוך <code>&lt;li&gt;</code> משלו.',
+ start:'<h2>מה לוקחים לצלילה</h2>\n',sol:'<h2>מה לוקחים לצלילה</h2>\n<ul>\n  <li>מסכה</li>\n  <li>שנורקל</li>\n  <li>סנפירים</li>\n</ul>\n',hint:'קודם <ul>, בתוכה כמה שורות של <li>...</li>, ובסוף </ul>.',
+ chk:[['יש רשימה ul',d=>q(d,'ul')],['ברשימה יש לפחות 3 פריטים li עם טקסט',d=>qa(d,'ul > li').filter(tx).length>=3]]},
+{w:0,n:'שלבי צלילה',e:'🔢',pal:['ol','li'],t:'הסדר חשוב! כתבו רשימה ממוספרת <code>&lt;ol&gt;</code> עם 4 השלבים, לפי הסדר: <b>לובשים חליפה</b>, <b>שמים מסכה</b>, <b>קופצים למים</b>, <b>צוללים למטה</b>.',
+ start:'<h2>איך צוללים?</h2>\n',sol:'<h2>איך צוללים?</h2>\n<ol>\n  <li>לובשים חליפה</li>\n  <li>שמים מסכה</li>\n  <li>קופצים למים</li>\n  <li>צוללים למטה</li>\n</ol>\n',hint:'כמו ul, רק עם <ol>. את המספרים לא כותבים: הדפדפן מוסיף אותם לבד.',
+ chk:[['יש רשימה ממוספרת ol',d=>q(d,'ol')],['4 שלבים ב־li',d=>qa(d,'ol > li').length>=4],['השלבים בסדר הנכון',d=>{const t=qa(d,'ol > li').map(tx).join('|');return /חליפה.*\|.*מסכה.*\|.*קופצים.*\|.*צוללים/.test(t)}]]},
+{w:0,n:'רשימה בתוך רשימה',e:'🪆',pal:['ul','li'],t:'בתוך הפריט «דגים» הוסיפו רשימה פנימית עם 2 דגים, ובתוך «רכיכות» רשימה פנימית עם 2 רכיכות (למשל תמנון וצדף).',
+ start:'<ul>\n  <li>דגים</li>\n  <li>רכיכות</li>\n</ul>\n',sol:'<ul>\n  <li>דגים\n    <ul>\n      <li>כריש</li>\n      <li>דג ליצן</li>\n    </ul>\n  </li>\n  <li>רכיכות\n    <ul>\n      <li>תמנון</li>\n      <li>צדף</li>\n    </ul>\n  </li>\n</ul>\n',hint:'הרשימה הפנימית נכנסת לפני ה־</li> של «דגים»: <li>דגים <ul>...</ul></li>',
+ chk:[['בתוך «דגים» יש רשימה עם 2 פריטים',d=>qa(d,'li').some(li=>li.firstChild&&/דגים/.test(li.firstChild.textContent)&&qa(li,':scope > ul > li').length>=2)],['בתוך «רכיכות» יש רשימה עם 2 פריטים',d=>qa(d,'li').some(li=>li.firstChild&&/רכיכות/.test(li.firstChild.textContent)&&qa(li,':scope > ul > li').length>=2)]]},
+{w:1,n:'קישור ראשון',e:'🔗',pal:['a'],t:'הוסיפו קישור <code>&lt;a&gt;</code> עם הטקסט <b>קראו עוד על דגים</b> שמוביל לכתובת <code>https://he.wikipedia.org/wiki/דגים</code>',
+ start:'<h2>אגף הדגים</h2>\n<p>דגים חיים במים ונושמים בעזרת זימים.</p>\n',sol:'<h2>אגף הדגים</h2>\n<p>דגים חיים במים ונושמים בעזרת זימים.</p>\n<a href="https://he.wikipedia.org/wiki/דגים">קראו עוד על דגים</a>\n',hint:'<a href="הכתובת">הטקסט</a>. הכתובת בתוך מירכאות, אחרי href=',
+ chk:[['יש קישור a',d=>q(d,'a')],['הקישור מוביל לוויקיפדיה',d=>/^https:\/\/he\.wikipedia\.org/.test(q(d,'a').getAttribute('href')||'')],['על הקישור כתוב «קראו עוד על דגים»',d=>hasTxt(q(d,'a'),'קראו עוד על דגים')]]},
+{w:1,n:'לשונית חדשה',e:'🪟',pal:['blank','title'],t:'שפרו את הקישור: הוסיפו לו <code>target="_blank"</code> כדי שייפתח בלשונית חדשה, ו־<code>title</code> עם הסבר קצר.',
+ start:'<a href="https://he.wikipedia.org/wiki/תמנון">התמנון בוויקיפדיה</a>\n',sol:'<a href="https://he.wikipedia.org/wiki/תמנון" target="_blank" title="נפתח בלשונית חדשה">התמנון בוויקיפדיה</a>\n',hint:'מאפיינים כותבים בתוך התגית הפותחת, אחרי href, עם רווח: <a href="..." target="_blank" title="...">',
+ chk:[['לקישור יש target="_blank"',d=>q(d,'a[target="_blank"]')],['לקישור יש title עם טקסט',d=>(q(d,'a').getAttribute('title')||'').trim()],['הקישור עדיין מוביל לתמנון',d=>/תמנון|%D7%AA%D7%9E%D7%A0%D7%95%D7%9F/.test(q(d,'a').getAttribute('href')||'')]]},
+{w:1,n:'קפיצה בדף',e:'🦘',pal:['id','jump'],t:'למעלה יש תפריט עם קישורים לאגפים, אבל הם לא עובדים: לכותרות אין id! הוסיפו <code>id="fish"</code> לכותרת של הדגים ו־<code>id="shells"</code> לכותרת של הצדפים. אחר כך לחצו על הקישורים בדף שלכם.',
+ start:'<a href="#fish">לדגים</a> | <a href="#shells">לצדפים</a>\n<h2>אגף הדגים</h2>\n<p>דגים בכל צבעי הקשת.</p>\n<h2>אגף הצדפים</h2>\n<p>צדפים מכל חופי העולם.</p>\n',sol:'<a href="#fish">לדגים</a> | <a href="#shells">לצדפים</a>\n<h2 id="fish">אגף הדגים</h2>\n<p>דגים בכל צבעי הקשת.</p>\n<h2 id="shells">אגף הצדפים</h2>\n<p>צדפים מכל חופי העולם.</p>\n',hint:'id כותבים בתוך התגית הפותחת: <h2 id="fish">',
+ chk:[['לכותרת הדגים יש id="fish"',d=>hasTxt(d.getElementById('fish'),'דגים')],['לכותרת הצדפים יש id="shells"',d=>hasTxt(d.getElementById('shells'),'צדפים')],['כל קישור # מוביל למקום שקיים',d=>qa(d,'a[href^="#"]').length>=2&&qa(d,'a[href^="#"]').every(a=>d.getElementById(a.getAttribute('href').slice(1)))]]},
+{w:2,n:'תמונה ראשונה',e:'🐙',pal:['img'],t:'הוסיפו תמונה של התמנון: <code>&lt;img&gt;</code> עם <code>src="octopus.svg"</code>, ו־<code>alt</code> שמתאר אותה במילים.',
+ start:'<h2>התמנון</h2>\n',sol:'<h2>התמנון</h2>\n<img src="octopus.svg" alt="תמנון סגול ומחייך">\n',hint:'<img src="octopus.svg" alt="תיאור">. אין </img>!',
+ chk:[['יש תמונה שנטענה',d=>loaded(q(d,'img'))],['זו התמונה של התמנון',d=>/octopus\.svg$/.test(q(d,'img').getAttribute('src'))],['יש alt עם תיאור',d=>(q(d,'img').getAttribute('alt')||'').trim().length>=2]]},
+{w:2,n:'גלריה',e:'🖼️',pal:['img','width'],t:'בנו גלריה של 3 חיות שונות מהמוזיאון. לכל תמונה תנו <code>alt</code> ו־<code>width="100"</code>.',
+ start:'<h2>הגלריה של ביטי</h2>\n',sol:'<h2>הגלריה של ביטי</h2>\n<img src="fish.svg" alt="דג" width="100">\n<img src="crab.svg" alt="סרטן" width="100">\n<img src="whale.svg" alt="לווייתן" width="100">\n',hint:'שלוש שורות של <img src="..." alt="..." width="100">, כל אחת עם קובץ אחר.',
+ chk:[['3 תמונות שנטענו',d=>qa(d,'img').filter(loaded).length>=3],['3 חיות שונות',d=>new Set(qa(d,'img').map(i=>i.getAttribute('src'))).size>=3],['לכל תמונה יש alt',d=>qa(d,'img').every(i=>(i.getAttribute('alt')||'').trim())],['לכל תמונה width="100"',d=>qa(d,'img').every(i=>i.getAttribute('width')=='100')]]},
+{w:2,n:'כרטיס חיה',e:'🏆',pal:['fig','a','blank','h2','p'],t:'האתגר! בנו כרטיס על חיה: <code>&lt;figure&gt;</code> עם תמונה ו־<code>&lt;figcaption&gt;</code>, ומתחתיו קישור לוויקיפדיה שנפתח בלשונית חדשה, ורשימה ul של 2 עובדות על החיה.',
+ start:'',sol:'<figure>\n  <img src="turtle.svg" alt="צב ים ירוק" width="120">\n  <figcaption>צב הים</figcaption>\n</figure>\n<ul>\n  <li>צבי ים חיים יותר מ־50 שנה</li>\n  <li>הם חוזרים להטיל ביצים בחוף שבו נולדו</li>\n</ul>\n<a href="https://he.wikipedia.org/wiki/צבי_ים" target="_blank">צבי ים בוויקיפדיה</a>\n',hint:'לחצו על הבלוק «תמונה וכיתוב», בחרו תמונה, ואז הוסיפו ul וקישור עם target="_blank".',
+ chk:[['figure עם תמונה שנטענה',d=>loaded(q(d,'figure img'))],['לתמונה יש alt',d=>(q(d,'figure img').getAttribute('alt')||'').trim()],['figcaption עם טקסט',d=>tx(q(d,'figure figcaption'))],['רשימה עם 2 עובדות',d=>qa(d,'ul > li').filter(tx).length>=2],['קישור שנפתח בלשונית חדשה',d=>q(d,'a[href^="http"][target="_blank"]')]]}
+]};
+</script>
+<script src="../web/engine.js"></script>
+</body>
+</html>

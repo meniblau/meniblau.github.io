@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ביטי בונה אתר: HTML חלק 3</title>
+<link rel="stylesheet" href="../web/engine.css">
+</head>
+<body>
+<script>
+window.PART={id:'html3',mode:'html',flag:'html3Done',emoji:'🧱',title:'ביטי בונה אתר: HTML חלק 3',
+story:'מוזיאון הים מצליח! עכשיו ביטי צריך <b>טבלה</b> של שעות פתיחה ומחירים, <b>טופס</b> להזמנת כרטיסים, ו<b>מבנה</b> מסודר לכל האתר 🧱 בסוף החלק תכתבו מסמך HTML שלם, בדיוק כמו מתכנתים.',
+done:'סיימתם את כל ה־HTML! טבלאות, טפסים, מבנה של דף ומסמך שלם. בחלקים הבאים תלמדו CSS ותצבעו ותעצבו את האתר של ביטי.',
+worlds:[
+ {t:'📊 עולם 1: טבלאות',s:'table, tr, td ו־th',
+  intro:'טבלה בנויה משורות, ובכל שורה יש תאים. כותבים את הטבלה שורה אחרי שורה.',
+  items:[['<table border="1">\n  <tr>\n    <td>א</td>\n    <td>ב</td>\n  </tr>\n  <tr>\n    <td>ג</td>\n    <td>ד</td>\n  </tr>\n</table>','<code>&lt;table&gt;</code> היא הטבלה. <code>&lt;tr&gt;</code> היא שורה (table row). <code>&lt;td&gt;</code> הוא תא (table data). <code>border="1"</code> מצייר קווים.',1],
+   ['<table border="1">\n  <tr>\n    <th>חיה</th>\n    <th>צבע</th>\n  </tr>\n  <tr>\n    <td>דג</td>\n    <td>כתום</td>\n  </tr>\n</table>','<code>&lt;th&gt;</code> הוא תא של כותרת. הוא מודגש ובאמצע.',1],
+   ['<table border="1">\n  <caption>מחירים</caption>\n  <tr>\n    <td colspan="2">פתוח כל השבוע</td>\n  </tr>\n</table>','<code>&lt;caption&gt;</code> היא כותרת לטבלה. <code>colspan="2"</code> מותח תא על שני טורים.',1]],
+  tips:'בכל שורה צריך אותו מספר של תאים, אחרת הטבלה עקומה.'},
+ {t:'📝 עולם 2: טפסים',s:'input, label, button ו־select',
+  intro:'טופס מאפשר לאנשים לכתוב ולבחור דברים באתר. כאן לומדים לבנות טופס. כדי לשלוח את הטופס צריך גם JavaScript או שרת, אז אצלנו הכפתור לא שולח באמת.',
+  items:[['<label>שם: <input type="text" placeholder="כתבו כאן"></label>','<code>&lt;input&gt;</code> היא תיבה שכותבים בה (תגית בודדת). <code>placeholder</code> הוא טקסט אפור לדוגמה. <code>&lt;label&gt;</code> הוא השם של התיבה.',1],
+   ['<input type="number" min="1" max="10">','<code>type</code> קובע איזו תיבה זו: <code>text</code> לטקסט, <code>number</code> למספרים (עם min ו־max), <code>checkbox</code> לסימון ✔, <code>color</code> לבחירת צבע.',1],
+   ['<select>\n  <option>בוקר</option>\n  <option>ערב</option>\n</select>','<code>&lt;select&gt;</code> היא רשימה נפתחת, וכל <code>&lt;option&gt;</code> היא אפשרות.',1],
+   ['<input type="checkbox" id="fish">\n<label for="fish">אני אוהב דגים</label>','<code>for</code> של label מחבר אותו ל־id של התיבה. ככה אפשר ללחוץ גם על המילים.',1],
+   ['<textarea></textarea>\n<button>שלחו</button>','<code>&lt;textarea&gt;</code> היא תיבה גדולה לכמה שורות, ו־<code>&lt;button&gt;</code> הוא כפתור.',1]],
+  tips:'כל input צריך label, כדי שכולם ידעו מה לכתוב בו.'},
+ {t:'🏛️ עולם 3: מבנה הדף',s:'header, nav, main, footer ומסמך שלם',
+  intro:'אתר אמיתי מחולק לחלקים עם שמות. התגיות האלה לא משנות איך הדף נראה, אבל הן מסבירות לדפדפן (ולמנועי חיפוש) מה כל חלק.',
+  items:[['<header>\n  <h1>מוזיאון הים</h1>\n</header>','<code>&lt;header&gt;</code> הוא הראש של הדף: שם האתר, לוגו ותפריט.',1],
+   ['<nav>\n  <a href="#fish">דגים</a>\n  <a href="#shells">צדפים</a>\n</nav>','<code>&lt;nav&gt;</code> הוא תפריט ניווט עם קישורים.',1],
+   ['<main>\n  <section>\n    <h2>אגף הדגים</h2>\n  </section>\n</main>','<code>&lt;main&gt;</code> הוא התוכן הראשי. <code>&lt;section&gt;</code> הוא חלק אחד בתוכו.',1],
+   ['<footer>\n  <p>נבנה על ידי ביטי</p>\n</footer>','<code>&lt;footer&gt;</code> הוא התחתית של הדף.',1],
+   ['<!DOCTYPE html>\n<html lang="he" dir="rtl">\n  <head>\n    <meta charset="utf-8">\n    <title>מוזיאון הים</title>\n  </head>\n  <body>\n    <h1>שלום!</h1>\n  </body>\n</html>','זה מסמך HTML שלם! <code>&lt;!DOCTYPE html&gt;</code> אומר «זה דף HTML». ב־<code>&lt;head&gt;</code> יש מידע על הדף (כמו ה־<code>title</code> שמופיע בלשונית), וב־<code>&lt;body&gt;</code> מה שרואים בדף.']],
+  tips:'<code>lang="he"</code> אומר שהדף בעברית, ו־<code>dir="rtl"</code> שכותבים מימין לשמאל.'}],
+pal:{table:['<table border="1">\n\t|\n</table>','טבלה','t'],tr:['<tr>\n\t|\n</tr>','שורה','l'],td:['<td>|</td>','תא','x'],th:['<th>|</th>','תא כותרת','x'],caption:['<caption>|</caption>','כותרת לטבלה','x'],colspan:[' colspan="2"','תא על 2 טורים','a',1],
+ label:['<label>|</label>','שם לתיבה','f'],text:['<input type="text" placeholder="|">','תיבת טקסט','f'],num:['<input type="number" min="1" max="|">','מספר','f'],chk:['<input type="checkbox" id="|">','סימון ✔','f'],lfor:['<label for="|"></label>','label עם for','f'],
+ select:['<select>\n\t<option>|</option>\n</select>','רשימה נפתחת','f'],option:['<option>|</option>','אפשרות','f'],textarea:['<textarea>|</textarea>','תיבה גדולה','f'],button:['<button>|</button>','כפתור','f'],
+ header:['<header>\n\t|\n</header>','ראש הדף','s'],nav:['<nav>\n\t|\n</nav>','תפריט','s'],main:['<main>\n\t|\n</main>','תוכן ראשי','s'],section:['<section>\n\t|\n</section>','חלק','s'],footer:['<footer>\n\t|\n</footer>','תחתית','s'],
+ a:['<a href="#|"></a>','קישור','a'],h1:['<h1>|</h1>','כותרת','t'],h2:['<h2>|</h2>','כותרת משנה','t'],p:['<p>|</p>','פסקה','t'],
+ doc:['<!DOCTYPE html>\n<html lang="he" dir="rtl">\n\t<head>\n\t\t<meta charset="utf-8">\n\t\t<title>|</title>\n\t</head>\n\t<body>\n\t\t\n\t</body>\n</html>','מסמך שלם','c']},
+levels:[
+{w:0,n:'טבלה ראשונה',e:'📊',pal:['table','tr','td'],t:'בנו טבלה <code>&lt;table border="1"&gt;</code> עם 2 שורות, ובכל שורה 2 תאים: בשורה הראשונה «יום» ו«שעות», ובשנייה «ראשון» ו«9 עד 5».',
+ start:'<h2>שעות פתיחה</h2>\n',sol:'<h2>שעות פתיחה</h2>\n<table border="1">\n  <tr>\n    <td>יום</td>\n    <td>שעות</td>\n  </tr>\n  <tr>\n    <td>ראשון</td>\n    <td>9 עד 5</td>\n  </tr>\n</table>\n',hint:'בתוך <table> שתי שורות <tr>, ובתוך כל <tr> שני תאים <td>.',
+ chk:[['יש טבלה',d=>q(d,'table')],['2 שורות tr',d=>qa(d,'table tr').length>=2],['בכל שורה 2 תאים',d=>qa(d,'table tr').length>=2&&qa(d,'table tr').every(r=>r.cells.length==2)],['כתוב «ראשון» ו«9 עד 5»',d=>hasTxt(q(d,'table'),'ראשון')&&hasTxt(q(d,'table'),'9 עד 5')]]},
+{w:0,n:'טבלת חיות',e:'🐠',pal:['tr','th','td'],t:'בטבלה יש שורת כותרות עם <code>&lt;th&gt;</code>: חיה, צבע, גודל. הוסיפו מתחתיה עוד 3 שורות של חיות, עם 3 תאים בכל שורה.',
+ start:'<table border="1">\n  <tr>\n    <th>חיה</th>\n    <th>צבע</th>\n    <th>גודל</th>\n  </tr>\n</table>\n',sol:'<table border="1">\n  <tr>\n    <th>חיה</th>\n    <th>צבע</th>\n    <th>גודל</th>\n  </tr>\n  <tr>\n    <td>דג ליצן</td>\n    <td>כתום</td>\n    <td>קטן</td>\n  </tr>\n  <tr>\n    <td>תמנון</td>\n    <td>סגול</td>\n    <td>בינוני</td>\n  </tr>\n  <tr>\n    <td>לווייתן</td>\n    <td>כחול</td>\n    <td>ענק</td>\n  </tr>\n</table>\n',hint:'כל שורה חדשה: <tr> ובתוכה שלושה <td>. השורות נכנסות לפני </table>.',
+ chk:[['שורת הכותרות עם 3 th נשארה',d=>qa(d,'th').length>=3],['לפחות 3 שורות של חיות',d=>qa(d,'tr').filter(r=>q(r,'td')).length>=3],['בכל שורה 3 תאים',d=>qa(d,'tr').every(r=>r.cells.length==3)],['כל התאים מלאים',d=>qa(d,'td').length>=9&&qa(d,'td').every(tx)]]},
+{w:0,n:'מחירון',e:'💰',pal:['caption','colspan','tr','td'],t:'הוסיפו לטבלה <code>&lt;caption&gt;</code> «מחירון», ושורה אחרונה עם תא אחד שתופס את שני הטורים (<code>colspan="2"</code>) וכתוב בו «ילדים עד גיל 3 נכנסים חינם».',
+ start:'<table border="1">\n  <tr>\n    <th>כרטיס</th>\n    <th>מחיר</th>\n  </tr>\n  <tr>\n    <td>מבוגר</td>\n    <td>40</td>\n  </tr>\n  <tr>\n    <td>ילד</td>\n    <td>20</td>\n  </tr>\n</table>\n',
+ sol:'<table border="1">\n  <caption>מחירון</caption>\n  <tr>\n    <th>כרטיס</th>\n    <th>מחיר</th>\n  </tr>\n  <tr>\n    <td>מבוגר</td>\n    <td>40</td>\n  </tr>\n  <tr>\n    <td>ילד</td>\n    <td>20</td>\n  </tr>\n  <tr>\n    <td colspan="2">ילדים עד גיל 3 נכנסים חינם</td>\n  </tr>\n</table>\n',hint:'caption נכנסת מיד אחרי <table>. בשורה האחרונה: <tr><td colspan="2">...</td></tr>',
+ chk:[['יש caption «מחירון»',d=>hasTxt(q(d,'caption'),'מחירון')],['יש תא עם colspan="2"',d=>q(d,'[colspan="2"]')],['בתא כתוב «חינם»',d=>hasTxt(q(d,'[colspan="2"]'),'חינם')]]},
+{w:1,n:'מה השם שלך?',e:'✍️',pal:['label','text','button'],t:'בנו טופס קטן: <code>&lt;label&gt;</code> עם המילה «שם», בתוכו תיבת טקסט <code>&lt;input type="text"&gt;</code> עם <code>placeholder</code>, ואחריו כפתור <code>&lt;button&gt;</code> «שלום!».',
+ start:'<h2>ברוכים הבאים</h2>\n',sol:'<h2>ברוכים הבאים</h2>\n<label>שם: <input type="text" placeholder="כתבו את השם שלכם"></label>\n<button>שלום!</button>\n',hint:'<label>שם: <input type="text" placeholder="..."></label> ואז <button>שלום!</button>',
+ chk:[['יש תיבת טקסט',d=>q(d,'input[type="text"]')],['לתיבה יש placeholder',d=>(q(d,'input[type="text"]').getAttribute('placeholder')||'').trim()],['התיבה בתוך label עם המילה «שם»',d=>hasTxt(q(d,'label'),'שם')&&q(d,'label input')],['יש כפתור עם טקסט',d=>tx(q(d,'button'))]]},
+{w:1,n:'הזמנת כרטיסים',e:'🎟️',pal:['label','num','select','option','button'],t:'טופס הזמנה: תיבת מספר <code>type="number"</code> לכמות הכרטיסים, עם <code>min="1"</code> ו־<code>max="10"</code>, ורשימה נפתחת <code>&lt;select&gt;</code> עם לפחות 3 שעות סיור. וכפתור «הזמנה».',
+ start:'<h2>הזמנת כרטיסים</h2>\n',sol:'<h2>הזמנת כרטיסים</h2>\n<label>כמה כרטיסים? <input type="number" min="1" max="10"></label>\n<label>שעת סיור:\n  <select>\n    <option>10:00</option>\n    <option>12:00</option>\n    <option>15:00</option>\n  </select>\n</label>\n<button>הזמנה</button>\n',hint:'<input type="number" min="1" max="10">, ואז <select> עם שלוש <option>.',
+ chk:[['תיבת מספר',d=>q(d,'input[type="number"]')],['min="1" ו־max="10"',d=>{const i=q(d,'input[type="number"]');return i.getAttribute('min')=='1'&&i.getAttribute('max')=='10'}],['select עם לפחות 3 אפשרויות',d=>qa(d,'select option').filter(tx).length>=3],['כפתור «הזמנה»',d=>hasTxt(q(d,'button'),'הזמנה')]]},
+{w:1,n:'סקר',e:'🗳️',pal:['chk','lfor','textarea','button'],t:'סקר: מה אהבתם במוזיאון? שימו לפחות 2 תיבות סימון <code>type="checkbox"</code>, וכל אחת עם <code>id</code> ו־<code>&lt;label for&gt;</code> שמחובר אליה. בסוף <code>&lt;textarea&gt;</code> והערות וכפתור.',
+ start:'<h2>מה אהבתם?</h2>\n',sol:'<h2>מה אהבתם?</h2>\n<input type="checkbox" id="fish">\n<label for="fish">הדגים</label>\n<br>\n<input type="checkbox" id="shells">\n<label for="shells">הצדפים</label>\n<br>\n<textarea placeholder="עוד משהו?"></textarea>\n<button>שליחה</button>\n',hint:'<input type="checkbox" id="fish"> ומיד אחריו <label for="fish">הדגים</label>. ה־for וה־id חייבים להיות אותו שם.',
+ chk:[['לפחות 2 תיבות סימון',d=>qa(d,'input[type="checkbox"]').length>=2],['לכל תיבה יש label מחובר',d=>{const c=qa(d,'input[type="checkbox"]');return c.length>=2&&c.every(x=>x.labels&&x.labels.length&&tx(x.labels[0]))}],['יש textarea',d=>q(d,'textarea')],['יש כפתור',d=>q(d,'button')]]},
+{w:2,n:'חלקי הדף',e:'🏛️',pal:['header','main','section','footer','h1','h2','p'],t:'סדרו את הדף לחלקים: <code>&lt;header&gt;</code> עם ה־h1, <code>&lt;main&gt;</code> עם שני <code>&lt;section&gt;</code> (בכל אחד h2 ופסקה), ו־<code>&lt;footer&gt;</code> עם פסקה.',
+ start:'<h1>מוזיאון הים</h1>\n<h2>אגף הדגים</h2>\n<p>דגים בכל הצבעים.</p>\n<h2>אגף הצדפים</h2>\n<p>צדפים נוצצים.</p>\n<p>נבנה על ידי ביטי</p>\n',
+ sol:'<header>\n  <h1>מוזיאון הים</h1>\n</header>\n<main>\n  <section>\n    <h2>אגף הדגים</h2>\n    <p>דגים בכל הצבעים.</p>\n  </section>\n  <section>\n    <h2>אגף הצדפים</h2>\n    <p>צדפים נוצצים.</p>\n  </section>\n</main>\n<footer>\n  <p>נבנה על ידי ביטי</p>\n</footer>\n',hint:'עטפו: <header> לפני ה־h1 ו־</header> אחריו. אחר כך <main> סביב שני האגפים, וכל אגף בתוך <section>.',
+ chk:[['header עם h1',d=>q(d,'header h1')],['main עם 2 section',d=>qa(d,'main section').length>=2],['בכל section יש h2 ופסקה',d=>{const s=qa(d,'main section');return s.length>=2&&s.every(x=>q(x,'h2')&&q(x,'p'))}],['footer עם פסקה',d=>q(d,'footer p')],['הסדר: header, אחריו main, אחריו footer',d=>after(q(d,'header'),q(d,'main'))&&after(q(d,'main'),q(d,'footer'))]]},
+{w:2,n:'תפריט ניווט',e:'🧭',pal:['nav','a','section','h2'],t:'הוסיפו בתוך ה־header תפריט <code>&lt;nav&gt;</code> עם 3 קישורים שקופצים לשלושת האגפים: <code>#fish</code>, <code>#shells</code>, <code>#crabs</code>. וודאו שלכל section יש id מתאים.',
+ start:'<header>\n  <h1>מוזיאון הים</h1>\n</header>\n<main>\n  <section id="fish">\n    <h2>אגף הדגים</h2>\n  </section>\n  <section id="shells">\n    <h2>אגף הצדפים</h2>\n  </section>\n  <section>\n    <h2>אגף הסרטנים</h2>\n  </section>\n</main>\n',
+ sol:'<header>\n  <h1>מוזיאון הים</h1>\n  <nav>\n    <a href="#fish">דגים</a>\n    <a href="#shells">צדפים</a>\n    <a href="#crabs">סרטנים</a>\n  </nav>\n</header>\n<main>\n  <section id="fish">\n    <h2>אגף הדגים</h2>\n  </section>\n  <section id="shells">\n    <h2>אגף הצדפים</h2>\n  </section>\n  <section id="crabs">\n    <h2>אגף הסרטנים</h2>\n  </section>\n</main>\n',hint:'לאגף הסרטנים עוד אין id! הוסיפו לו id="crabs". את ה־nav שימו מתחת ל־h1, לפני </header>.',
+ chk:[['nav בתוך header',d=>q(d,'header nav')],['3 קישורים בתפריט',d=>qa(d,'nav a').length>=3],['כל קישור מוביל לאגף שקיים',d=>{const a=qa(d,'nav a');return a.length>=3&&a.every(x=>{const h=x.getAttribute('href')||'';return h[0]=='#'&&d.getElementById(h.slice(1))})}],['יש id="crabs" לאגף הסרטנים',d=>hasTxt(d.getElementById('crabs'),'סרטנים')]]},
+{w:2,n:'מסמך שלם',e:'🏆',pal:['doc','header','main','footer','h1','p'],t:'האתגר האחרון של HTML! כתבו מסמך שלם: <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang="he" dir="rtl"&gt;</code>, <code>&lt;head&gt;</code> עם <code>&lt;meta charset="utf-8"&gt;</code> ו־<code>&lt;title&gt;מוזיאון הים&lt;/title&gt;</code>, ו־<code>&lt;body&gt;</code> עם header, main ו־footer.',
+ start:'',sol:'<!DOCTYPE html>\n<html lang="he" dir="rtl">\n  <head>\n    <meta charset="utf-8">\n    <title>מוזיאון הים</title>\n  </head>\n  <body>\n    <header>\n      <h1>מוזיאון הים</h1>\n    </header>\n    <main>\n      <p>ברוכים הבאים לאתר של ביטי!</p>\n    </main>\n    <footer>\n      <p>נבנה על ידי ביטי</p>\n    </footer>\n  </body>\n</html>\n',hint:'לחצו על הבלוק «מסמך שלם». הוא נותן את השלד, ואתם ממלאים את ה־title ואת ה־body.',
+ chk:[['מתחיל ב־<!DOCTYPE html>',(d,S,c)=>/^\s*<!doctype html>/i.test(c)],['html עם lang="he" ו־dir="rtl"',d=>d.documentElement.getAttribute('lang')=='he'&&d.documentElement.getAttribute('dir')=='rtl'],['head עם meta charset',(d,S,c)=>/<head>[\s\S]*<meta charset="utf-8">[\s\S]*<\/head>/i.test(c)],['title «מוזיאון הים»',d=>d.title.trim()=='מוזיאון הים'],['body עם header, main ו־footer',(d,S,c)=>/<body>[\s\S]*<\/body>/i.test(c)&&q(d,'body > header')&&q(d,'body > main')&&q(d,'body > footer')]]}
+]};
+</script>
+<script src="../web/engine.js"></script>
+</body>
+</html>

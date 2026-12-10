@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ביטי מעצב אתר: CSS חלק 1</title>
+<link rel="stylesheet" href="../web/engine.css">
+</head>
+<body>
+<script>
+window.PART={id:'css1',mode:'css',flag:'css1Done',emoji:'🎨',title:'ביטי מעצב אתר: CSS חלק 1',
+story:'האתר של מוזיאון הים בנוי, אבל הוא שחור־לבן ומשעמם 😴 בשביל עיצוב יש שפה אחרת: <b>CSS</b>. ה־HTML אומר <b>מה</b> יש בדף, וה־CSS אומר <b>איך זה נראה</b>. בחלק הזה צובעים ומעצבים טקסט.',
+done:'סיימתם את CSS חלק 1! כללים, צבעים, רקעים, גדלים, גופנים, יישור ובוררים: האתר של ביטי כבר צבעוני.',
+html:'<header>\n  <h1>מוזיאון הים</h1>\n  <p>ביטי מזמין אתכם לצלול 🤿</p>\n</header>\n<main>\n  <h2>אגף הדגים</h2>\n  <p>דגים צבעוניים שוחים בין האלמוגים.</p>\n  <h2>אגף הצדפים</h2>\n  <p>צדפים נוצצים מכל חופי הים.</p>\n</main>\n<footer>\n  <p>נבנה על ידי ביטי 🤖</p>\n</footer>',
+worlds:[
+ {t:'🎨 עולם 1: כללים וצבעים',s:'בורר { תכונה: ערך; }',
+  intro:'קוד CSS בנוי מ<b>כללים</b>. כל כלל אומר: «לתגיות האלה, תעשה את זה». ה־HTML של הדף כבר כתוב, ואתם כותבים רק את ה־CSS.',
+  items:[['h1 {\n  color: blue;\n}','זה כלל! <code>h1</code> הוא ה<b>בורר</b>: על מי הכלל חל. בתוך הסוגריים המסולסלים <code>{ }</code> כותבים <b>תכונה</b>, נקודתיים, <b>ערך</b>, ונקודה־פסיק בסוף.','<style>h1{color:blue}</style><h1>מוזיאון הים</h1>'],
+   ['p {\n  background-color: yellow;\n}','<code>color</code> הוא צבע הטקסט, ו־<code>background-color</code> הוא צבע הרקע. כדי לצבוע את כל הדף, כותבים כלל ל־<code>body</code>.','<style>p{background-color:yellow}</style><p>פסקה עם רקע צהוב</p>'],
+   ['h2 {\n  color: tomato;\n}','יש בערך 140 שמות של צבעים באנגלית: red, blue, gold, pink, orange, tomato, navy, lightblue, seagreen...','<style>h2{color:tomato}</style><h2>tomato</h2>'],
+   ['p {\n  color: #ff8800;\n}','צבע אפשר לכתוב גם בקוד: <code>#</code> ואחריו 6 ספרות וגם אותיות. שתי הראשונות הן כמה אדום, שתיים כמה ירוק ושתיים כמה כחול (מ־00 עד ff).','<style>p{color:#ff8800}</style><p>הצבע #ff8800</p>'],
+   ['h1 {\n  color: rgb(0, 150, 200);\n}','או <code>rgb</code>: כמה אדום, כמה ירוק וכמה כחול, כל אחד מ־0 עד 255.','<style>h1{color:rgb(0,150,200)}</style><h1>rgb</h1>']],
+  tips:'אפשר לשים כמה תכונות באותו כלל, כל אחת בשורה משלה ועם ; בסוף.'},
+ {t:'🔤 עולם 2: טקסט',s:'גודל, יישור, גופן וקישוט',
+  intro:'עם CSS אפשר לשנות כל דבר בטקסט: כמה הוא גדול, איפה הוא עומד, באיזה גופן הוא כתוב.',
+  items:[['h1 {\n  font-size: 48px;\n}','<code>font-size</code> הוא גודל האותיות. <code>px</code> זה פיקסלים, הנקודות הקטנות במסך. למספרים צריך יחידה!','<style>h1{font-size:48px}</style><h1>ענק</h1>'],
+   ['h1 {\n  text-align: center;\n}','<code>text-align</code> מיישר טקסט: <code>center</code> באמצע, <code>right</code> ימינה, <code>left</code> שמאלה.','<style>h1{text-align:center}</style><h1>באמצע</h1>'],
+   ['body {\n  font-family: "Comic Sans MS", cursive;\n}','<code>font-family</code> הוא הגופן. שם עם רווחים כותבים בתוך מירכאות. אחרי הפסיק כותבים גופן גיבוי. נסו גם Georgia, "Courier New" או fantasy.','<style>p{font-family:"Comic Sans MS",cursive}</style><p>Comic Sans עם עברית</p>'],
+   ['h2 {\n  text-decoration: underline;\n  letter-spacing: 3px;\n}','<code>text-decoration: underline</code> מוסיף קו מתחת. <code>letter-spacing</code> מרווח בין האותיות. יש גם <code>font-weight: bold</code> ו־<code>font-style: italic</code>.','<style>h2{text-decoration:underline;letter-spacing:3px}</style><h2>מרווח</h2>']],
+  tips:'אם משהו לא עובד, הבודק יגיד באיזו שורה הבעיה.'},
+ {t:'🎯 עולם 3: בוררים',s:'כמה ביחד, ותגית בתוך תגית',
+  intro:'אפשר לבחור בדיוק על מה הכלל יחול: על כמה סוגים של תגיות ביחד, או רק על תגיות שנמצאות בתוך תגית אחרת.',
+  items:[['h1, h2 {\n  color: navy;\n}','פסיק בין בוררים: הכלל חל גם על h1 וגם על h2. ככה לא כותבים את אותו דבר פעמיים.','<style>h1,h2{color:navy}</style><h1>h1</h1><h2>h2</h2>'],
+   ['header p {\n  color: gray;\n}','רווח בין בוררים: רק p שנמצאות <b>בתוך</b> header. פסקאות אחרות לא משתנות.','<style>.a p{color:gray}</style><div class="a"><p>בתוך header</p></div><p>בחוץ</p>'],
+   ['/* הצבעים של האתר */\nbody {\n  color: darkslategray;\n}','הערה ב־CSS כותבים בין <code>/*</code> ל־<code>*/</code>. תכונות כמו <code>color</code> ו־<code>font-family</code> <b>עוברות בירושה</b>: מה ששמים על body עובר לכל מה שבתוכו.']],
+  tips:'כשיש שני כללים לאותה תגית, הכלל שכתוב אחרון מנצח.'}],
+pal:{h1:['h1 {\n\t|\n}','כלל ל־h1','t'],h2:['h2 {\n\t|\n}','כלל ל־h2','t'],p:['p {\n\t|\n}','כלל ל־p','t'],body:['body {\n\t|\n}','כלל לכל הדף','t'],
+ color:['color: |;','צבע טקסט','c'],bg:['background-color: |;','צבע רקע','c'],hex:['color: #|;','צבע בקוד #','c'],
+ size:['font-size: |px;','גודל אותיות','x'],center:['text-align: center;','באמצע','x'],font:['font-family: "Comic Sans MS", cursive;','גופן','x'],under:['text-decoration: underline;','קו מתחת','x'],spacing:['letter-spacing: 3px;','מרווח אותיות','x'],
+ h12:['h1, h2 {\n\t|\n}','h1 וגם h2','s'],hp:['header p {\n\t|\n}','p בתוך header','s'],fp:['footer p {\n\t|\n}','p בתוך footer','s'],mp:['main p {\n\t|\n}','p בתוך main','s'],cm:['/* | */','הערה','f']},
+levels:[
+{w:0,n:'צבע לכותרת',e:'🖌️',pal:['h1','color'],t:'כתבו כלל ל־<code>h1</code> שצובע את הכותרת בצבע שאתם אוהבים (לא שחור!). למשל <code>color: blue;</code>',
+ start:'',sol:'h1 {\n  color: blue;\n}\n',hint:'h1 { ואז בשורה חדשה color: blue; ובסוף }',
+ chk:[['הכותרת h1 צבועה (לא שחורה)',(d,S)=>notBlack(S(q(d,'h1')).color)]]},
+{w:0,n:'רקע לדף',e:'🌊',pal:['body','bg','h1','color'],t:'צבעו את הרקע של כל הדף: כלל ל־<code>body</code> עם <code>background-color</code> בצבע של ים (למשל <code>lightblue</code>).',
+ start:'h1 {\n  color: blue;\n}\n',sol:'h1 {\n  color: blue;\n}\n\nbody {\n  background-color: lightblue;\n}\n',hint:'כלל חדש מתחת לכלל של h1: body { background-color: lightblue; }',
+ chk:[['לדף יש רקע צבעוני (לא לבן)',(d,S)=>notWhite(S(d.body).backgroundColor)],['הכותרת עדיין צבועה',(d,S)=>notBlack(S(q(d,'h1')).color)]]},
+{w:0,n:'צבע בקוד סודי',e:'🔢',pal:['p','hex'],t:'צבעו את הפסקאות <code>p</code> בצבע שכתוב בקוד עם <code>#</code>, למשל <code>#d6336c</code>. נסו לשנות את הספרות ולראות מה קורה!',
+ start:'body {\n  background-color: lightblue;\n}\n',sol:'body {\n  background-color: lightblue;\n}\n\np {\n  color: #d6336c;\n}\n',hint:'p { color: #d6336c; }. אחרי # כותבים 6 ספרות או אותיות מ־a עד f.',
+ chk:[['יש כלל ל־p עם צבע שמתחיל ב־#',(d,S,c)=>/(^|\})\s*p\s*\{[^}]*\bcolor\s*:\s*#[0-9a-fA-F]{3,6}\s*;?/.test(c)],['הפסקאות צבועות',(d,S)=>notBlack(S(q(d,'main p')).color)]]},
+{w:1,n:'גדול ובאמצע',e:'📢',pal:['h1','size','center'],t:'הכותרת צריכה להיות גדולה ובמרכז: לפחות <code>font-size: 40px</code> ו־<code>text-align: center</code>.',
+ start:'h1 {\n  color: navy;\n}\n',sol:'h1 {\n  color: navy;\n  font-size: 48px;\n  text-align: center;\n}\n',hint:'הוסיפו שתי שורות בתוך הכלל של h1, לפני ה־}: font-size: 48px; ו־text-align: center;',
+ chk:[['גודל של לפחות 40px',(d,S)=>px(S(q(d,'h1')).fontSize)>=40],['הכותרת באמצע',(d,S)=>S(q(d,'h1')).textAlign=='center']]},
+{w:1,n:'גופן חדש',e:'🔤',pal:['body','font'],t:'החליפו את הגופן של כל הדף: כלל ל־<code>body</code> עם <code>font-family</code>. בחרו גופן שאוהבים.',
+ start:'h1 {\n  color: navy;\n  text-align: center;\n}\n',sol:'h1 {\n  color: navy;\n  text-align: center;\n}\n\nbody {\n  font-family: "Comic Sans MS", cursive;\n}\n',hint:'body { font-family: Georgia, serif; }. שם עם רווחים צריך מירכאות: "Comic Sans MS"',
+ chk:[['הגופן של הדף השתנה',(d,S)=>!/^Arial, sans-serif$/.test(S(d.body).fontFamily)],['גם הפסקאות בגופן החדש',(d,S)=>S(q(d,'main p')).fontFamily==S(d.body).fontFamily]]},
+{w:1,n:'כותרות מיוחדות',e:'✨',pal:['h2','under','spacing','color'],t:'עצבו את כותרות האגפים <code>h2</code>: קו מתחת (<code>text-decoration: underline</code>), מרווח בין האותיות (<code>letter-spacing</code> לפחות 2px) וצבע.',
+ start:'',sol:'h2 {\n  color: teal;\n  text-decoration: underline;\n  letter-spacing: 3px;\n}\n',hint:'h2 { ואז שלוש שורות: color, text-decoration, letter-spacing. וסוגרים }',
+ chk:[['קו מתחת ל־h2',(d,S)=>S(q(d,'h2')).textDecorationLine.includes('underline')],['מרווח אותיות של לפחות 2px',(d,S)=>px(S(q(d,'h2')).letterSpacing)>=2],['h2 צבועה',(d,S)=>notBlack(S(q(d,'h2')).color)]]},
+{w:2,n:'כלל אחד לשתיים',e:'👯',pal:['h12','color'],t:'צבעו את h1 ואת h2 באותו צבע, ב<b>כלל אחד</b> עם פסיק: <code>h1, h2 { ... }</code>',
+ start:'',sol:'h1, h2 {\n  color: darkcyan;\n}\n',hint:'h1, h2 { color: darkcyan; }',
+ chk:[['יש כלל אחד עם h1 וגם h2',d=>rulesFor(d,/(^|,)\s*h1\s*,\s*h2\s*(,|$)|(^|,)\s*h2\s*,\s*h1\s*(,|$)/).some(r=>r.style.color)],['h1 ו־h2 באותו צבע',(d,S)=>notBlack(S(q(d,'h1')).color)&&S(q(d,'h1')).color==S(q(d,'h2')).color]]},
+{w:2,n:'רק בתוך header',e:'🎩',pal:['hp','color','size'],t:'הפסקה שבראש הדף צריכה להיראות אחרת. כתבו כלל <code>header p</code> עם צבע אחר. הפסקאות שב־main לא אמורות להשתנות!',
+ start:'',sol:'header p {\n  color: gray;\n  font-size: 20px;\n}\n',hint:'header p { color: gray; }. רווח בין header ל־p אומר «p שבתוך header».',
+ chk:[['יש כלל header p',d=>rulesFor(d,/header\s+p/).length>0],['הפסקה ב־header צבועה',(d,S)=>notBlack(S(q(d,'header p')).color)],['הפסקאות ב־main נשארו שחורות',(d,S)=>S(q(d,'main p')).color=='rgb(0, 0, 0)']]},
+{w:2,n:'הדף הצבעוני',e:'🏆',pal:['body','h1','h2','fp','bg','color','size','center','font','cm'],t:'האתגר! עצבו את כל הדף: רקע ל־body, h1 באמצע ובגודל של לפחות 36px, h2 בצבע, הפסקה ב־footer קטנה יותר מהפסקאות ב־main, והערה <code>/* */</code> אחת.',
+ start:'',sol:'/* העיצוב של מוזיאון הים */\nbody {\n  background-color: aliceblue;\n  font-family: Georgia, serif;\n}\n\nh1 {\n  color: navy;\n  font-size: 44px;\n  text-align: center;\n}\n\nh2 {\n  color: teal;\n}\n\nfooter p {\n  font-size: 12px;\n}\n',hint:'כלל אחד לכל חלק: body, h1, h2, ו־footer p. ההערה נכתבת כך: /* הסבר */',
+ chk:[['רקע ל־body',(d,S)=>notWhite(S(d.body).backgroundColor)],['h1 באמצע',(d,S)=>S(q(d,'h1')).textAlign=='center'],['h1 בגודל 36px לפחות',(d,S)=>px(S(q(d,'h1')).fontSize)>=36],['h2 צבועה',(d,S)=>notBlack(S(q(d,'h2')).color)],['footer p קטנה מ־main p',(d,S)=>px(S(q(d,'footer p')).fontSize)<px(S(q(d,'main p')).fontSize)],['יש הערה /* */',(d,S,c)=>/\/\*[\s\S]*?\S[\s\S]*?\*\//.test(c)]]}
+]};
+</script>
+<script src="../web/engine.js"></script>
+</body>
+</html>
