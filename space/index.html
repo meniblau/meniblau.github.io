@@ -151,6 +151,8 @@ const PAL={mf:['moveForward();','צעד קדימה','cmd'],tl:['turnLeft();','פ
  fnRow:['function row() {\n\t|\n}','פונקציה חדשה','fn'],callRow:['row();','הפעל את row','fn'],fnJump:['function jump() {\n\t|\n}','פונקציה חדשה','fn'],callJump:['jump();','הפעל את jump','fn']};
 const CMDS=['moveForward','turnLeft','turnRight','collect'],QS=['wallAhead','gemHere','atRocket'],KW=['for','let','var','while','if','else','function','true','false'];
 let SV={},DR={},SEEN={};try{SV=JSON.parse(localStorage.getItem('spaceStars'))||{};DR=JSON.parse(localStorage.getItem('spaceCode'))||{};SEEN=JSON.parse(localStorage.getItem('spaceSeen'))||{}}catch(e){}
+const spaceDone=()=>{try{return localStorage.getItem('spaceDone')=='1'}catch(e){return false}},setSpaceDone=()=>{try{localStorage.setItem('spaceDone','1')}catch(e){}};
+if(SV[10]>0&&!spaceDone())setSpaceDone();
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const tot=()=>$('#tot').textContent='⭐ '+Object.values(SV).reduce((a,b)=>a+b,0);tot();
 const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
@@ -159,7 +161,8 @@ const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
 function menu(){stopRun();$('#game').style.display='none';$('#menu').style.display='block';
  $('#menu').innerHTML='<p class="story">ביטי הרובוט 🤖 נתקע על תחנת חלל, והרקטה שלו מחכה. הפעם אין בלוקים צבעוניים: כותבים קוד אמיתי בשפת JavaScript, כמו מתכנתים. לפני כל עולם יש הסבר על הבלוקים החדשים.</p>'+
  WORLDS.map((w,wi)=>'<div class="world"><div class="top"><h3>'+w.t+' <small>· '+w.s+'</small></h3><button class="alt" data-les="'+wi+'">📖 הסבר</button></div><div class="lvls">'+L.map((l,i)=>{if(l.w!=wi)return '';const op=i==0||SV[i-1]>0;
-  return '<button class="lv'+(op?'':' lk')+'" data-i="'+i+'"'+(op?'':' disabled')+'><b>'+(op?l.e:'🔒')+'</b>'+(i+1)+'. '+l.n+'<span>'+(SV[i]?stars(SV[i]):'')+'</span></button>'}).join('')+'</div></div>').join('')}
+  return '<button class="lv'+(op?'':' lk')+'" data-i="'+i+'"'+(op?'':' disabled')+'><b>'+(op?l.e:'🔒')+'</b>'+(i+1)+'. '+l.n+'<span>'+(SV[i]?stars(SV[i]):'')+'</span></button>'}).join('')+'</div></div>').join('')+
+ (spaceDone()?'<div class="world center"><h3>🌊 נפתח משחק חדש: ביטי במעמקים</h3><p>משתנים, פרמטרים, return, תנאים מתקדמים ומערכים.</p><a href="../deep/"><button>🌊 לביטי במעמקים</button></a></div>':'<div class="world center" style="opacity:.75"><h3>🔒 ביטי במעמקים: קוד למתקדמים</h3><p>נפתח אחרי שמסיימים את כל 11 השלבים כאן.</p></div>')}
 $('#menu').onclick=e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)return open(+b.dataset.i);const ls=e.target.closest('[data-les]');if(ls)lesson(+ls.dataset.les)};
 $('#toMenu').onclick=menu;
 function lesson(wi,then){const w=WORLDS[wi];SEEN[wi]=1;store('spaceSeen',SEEN);
@@ -334,9 +337,9 @@ $('#run').onclick=run;
 $('#stop').onclick=()=>{stopRun();note('');setTimeout(()=>{stopFlag=false;reset(false)},50)};
 $('#spd').onclick=()=>{slow=!slow;$('#spd').textContent=slow?'🐇 מהר':'🐢 לאט'};
 function win(n){const s=n<=lv.opt?3:n<=lv.opt+2?2:1;if(s>(SV[LI]||0)){SV[LI]=s;store('spaceStars',SV);tot()}burst('🎉',st.x,st.y,14);burst('⭐',st.x,st.y,10);note('🚀 ביטי הגיע לרקטה!','#2b9a66');
- const last=LI==L.length-1,nw=!last&&L[LI+1].w!=lv.w;
+ const last=LI==L.length-1,nw=!last&&L[LI+1].w!=lv.w,first=last&&!spaceDone();if(last)setSpaceDone();
  $('#winB').innerHTML='<div class="center"><div style="font-size:50px">🚀</div><h2>כל הכבוד!</h2><div style="font-size:30px">'+stars(s)+'</div><p>'+(s==3?'קוד קצר ומושלם: '+n+' פקודות.':'כתבתם '+n+' פקודות. אפשר גם ב־'+lv.opt+' בלבד. רוצים לנסות?')+'</p></div>'+
- (last?'<p>🎓 סיימתם את כל התחנה! כתבתם קוד JavaScript אמיתי עם פקודות, לולאות, תנאים ופונקציות. ככה בדיוק מתכנתים כותבים תוכנות ומשחקים.</p>':'')+(nw?'<p>🌟 סיימתם את העולם! בעולם הבא תלמדו בלוקים חדשים.</p>':'')+
+ (last?'<p>🎓 סיימתם את כל התחנה! כתבתם קוד JavaScript אמיתי עם פקודות, לולאות, תנאים ופונקציות. ככה בדיוק מתכנתים כותבים תוכנות ומשחקים.</p>'+(first?'<p>🔓 <b>נפתח משחק חדש: ביטי במעמקים!</b> שם לומדים מושגים מתקדמים יותר.</p>':'')+'<div class="center"><a href="../deep/"><button>🌊 לביטי במעמקים</button></a></div>':'')+(nw?'<p>🌟 סיימתם את העולם! בעולם הבא תלמדו בלוקים חדשים.</p>':'')+
  '<div class="center">'+(last?'':'<button id="wN">השלב הבא ←</button>')+'<button class="alt" id="wA">🔄 עוד פעם</button><button class="alt" id="wM">לכל השלבים</button></div>';
  setTimeout(()=>$('#win').classList.add('on'),700);
  const c=()=>$('#win').classList.remove('on');if(!last)$('#wN').onclick=()=>{c();open(LI+1)};$('#wA').onclick=()=>{c();reset(true)};$('#wM').onclick=()=>{c();menu()}}
