@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ביטי והאי של הקוד</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e6f7ef;--card:#fff;--ink:#17324d;--acc:#14866d;--mut:#0001;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f2a25;--card:#183b35;--ink:#e8fff8;--acc:#3fd2ad;--mut:#fff1;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Heebo","Segoe UI",Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:10px}
+h1,h2,h3{margin:6px 0}
+button,select{font:inherit}
+button{border:0;border-radius:12px;padding:7px 14px;background:var(--acc);color:#fff;cursor:pointer;margin:2px}
+button.alt{background:var(--card);color:var(--ink);border:2px solid var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{background:var(--card);border-radius:10px;padding:5px 12px;text-decoration:none;color:var(--ink)}
+/* מפת שלבים */
+#menu{text-align:center}
+.story{max-width:640px;margin:4px auto 10px;opacity:.9}
+.world{background:var(--card);border-radius:18px;padding:10px 12px;margin:10px 0;box-shadow:0 2px 8px #0002;text-align:right}
+.world h3 small{font-weight:normal;opacity:.75;font-size:14px}
+.lvls{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.lv{width:92px;height:92px;border-radius:16px;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;padding:4px;margin:0;text-align:center}
+.lv b{font-size:24px}.lv.lk{background:#8888}
+/* משחק */
+#game{display:none}
+.wrap{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:860px){.wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.pane{background:var(--card);border-radius:18px;padding:10px;box-shadow:0 2px 8px #0002}
+#intro{font-size:15px;line-height:1.5;margin:4px 0 8px}
+#cv{width:100%;display:block;border-radius:12px;touch-action:manipulation}
+.runbar{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.runbar button{font-size:17px}
+#msg{min-height:26px;text-align:center;font-weight:700;margin-top:6px}
+.pal{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.pal button{margin:0;font-size:15px;border-radius:10px;color:#fff}
+.cnt{font-size:14px;opacity:.85}
+.cnt.full{color:#d9480f;opacity:1;font-weight:700}
+.prog{min-height:120px;background:var(--mut);border-radius:12px;padding:6px}
+.slot{min-height:30px;border-radius:10px;padding:3px}
+.slot.tgt{outline:2px dashed var(--acc);background:#14866d14}
+.cur{font-size:12px;color:var(--acc);padding:2px 6px;font-weight:700}
+.blk{border-radius:10px;margin:4px 0;color:#fff;box-shadow:0 2px 0 #0003;transition:transform .1s}
+.blk>.hd{display:flex;align-items:center;gap:6px;padding:6px 8px;cursor:pointer}
+.blk>.hd .x{margin-inline-start:auto;background:#0003;padding:1px 8px;border-radius:8px;font-size:13px}
+.blk .in{background:var(--card);margin:0 10px 6px 4px;border-radius:8px;color:var(--ink)}
+.blk .el{padding:0 8px 2px;font-size:14px}
+.blk.run{outline:4px solid #ffd43b;transform:scale(1.03)}
+.blk.bad{outline:4px solid #e03131}
+.num{background:#0003;padding:0 9px;border-radius:8px;margin:0}
+.blk select{border-radius:8px;border:0;padding:2px 4px;max-width:150px}
+.c-f{background:#1c7ed6}.c-l,.c-r{background:#7048e8}.c-g{background:#0c9e8a}.c-rep{background:#f08c00}.c-until{background:#e8590c}.c-if{background:#c2255c}.c-call{background:#d6336c}
+.c-call{background:linear-gradient(90deg,#f59f00,#e64980)}
+#fnBox{display:none;margin-top:8px}
+#fnBox h4{margin:2px 0}
+#code{display:none;direction:ltr;text-align:left;background:#0b1e2d;color:#b7f5d8;border-radius:12px;padding:10px;font:14px/1.45 Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;margin-top:8px}
+#code .k{color:#ff9ec7}#code .fn{color:#ffd166}#code .nm{color:#8fd3ff}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+.modal.on{display:flex}
+.box{background:var(--card);border-radius:18px;padding:18px;max-width:460px;width:100%;text-align:center;max-height:92vh;overflow:auto}
+.box pre{direction:ltr;text-align:left;background:#0b1e2d;color:#b7f5d8;border-radius:10px;padding:8px;font-size:13px;overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a class="chip" href="../">🏠 דף הבית</a><h1>🤖 ביטי והאי של הקוד</h1><span class="chip" id="tot">⭐ 0</span></div>
+<div id="menu"></div>
+<div id="game">
+ <div class="top"><button class="alt" id="toMenu">→ לכל השלבים</button><h2 id="lvT"></h2><span></span></div>
+ <div class="wrap">
+  <div class="pane">
+   <div id="intro"></div>
+   <canvas id="cv"></canvas>
+   <div class="runbar"><button id="run">▶ הרצה</button><button class="alt" id="stop">⏹ עצור</button><button class="alt" id="spd">🐢 לאט</button></div>
+   <div id="msg"></div>
+  </div>
+  <div class="pane">
+   <div class="top"><b>🧩 הפקודות</b><span class="cnt" id="cnt"></span></div>
+   <div class="pal" id="pal"></div>
+   <div class="top"><b>📜 התוכנית של ביטי</b><span><button class="alt" id="clr">🗑️ נקה</button><button class="alt" id="showCode">👩‍💻 קוד אמיתי</button></span></div>
+   <div class="prog" id="prog"></div>
+   <div id="fnBox"><h4 id="fnT"></h4><div class="prog" id="fnProg"></div></div>
+   <div id="code"></div>
+  </div>
+ </div>
+</div>
+</main>
+<div class="modal" id="win"><div class="box" id="winB"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+/* ---------- שלבים ---------- */
+const WORLDS=[['🏝️ עולם 1: רצף פקודות','ביטי עושה בדיוק מה שכתוב, לפי הסדר'],['🔁 עולם 2: לולאות','לחזור על פקודות בלי לכתוב אותן שוב'],['❓ עולם 3: תנאים','ביטי בודק מה יש סביבו ומחליט'],['⭐ עולם 4: פונקציות','ממציאים פקודה חדשה משלכם']];
+const L=[
+{w:0,n:'יוצאים לדרך',e:'👣',m:['#######','#S...T#','#######'],d:1,pal:['f'],opt:4,
+ t:'ביטי הרובוט מחפש אוצרות על האי. כדי שיזוז צריך לתת לו פקודות. לחצו על «צעד קדימה» כדי להוסיף אותה לתוכנית, ואז על ▶ הרצה. ביטי מבצע את הפקודות לפי הסדר, אחת אחרי השנייה, עד האוצר 🏆.'},
+{w:0,n:'פנייה ראשונה',e:'↪️',m:['######','#S..##','###.##','###.##','###T##','######'],d:1,pal:['f','l','r'],opt:6,
+ t:'«פנה ימינה» ו«פנה שמאלה» מסובבים את ביטי במקום, בלי לזוז. ימין ושמאל הם לפי הכיוון של ביטי: תסתכלו לאן החץ הצהוב שלו מצביע.'},
+{w:0,n:'אוספים יהלומים',e:'💎',m:['#######','#S.G.##','####.##','####G##','####T##','#######'],d:1,pal:['f','l','r','g'],opt:9,
+ t:'צריך לאסוף את כל היהלומים 💎 לפני שמגיעים לאוצר. כשביטי עומד על יהלום, הפקודה «אסוף» מרימה אותו.'},
+{w:0,n:'מדרגות',e:'🪜',m:['########','#S.#####','##..####','###..###','####..##','#####T##','########'],d:1,pal:['f','l','r'],opt:15,
+ t:'שלב ארוך! תצטרכו הרבה פקודות. שימו לב שיש חלק שחוזר על עצמו שוב ושוב. בעולם הבא נלמד לכתוב את זה הרבה יותר קצר.'},
+{w:1,n:'מסדרון ארוך',e:'🔁',m:['#############','#S.........T#','#############'],d:1,pal:['f','rep'],max:2,opt:2,
+ t:'לולאה «חזור» מבצעת את מה שבתוכה כמה פעמים. הוסיפו «חזור», שנו את המספר עם − ו־+, והוסיפו לתוכה פקודה. מותר רק 2 בלוקים!'},
+{w:1,n:'מסביב לאגם',e:'🌊',m:['######','#G..G#','#.~~.#','#.~~.#','#S~~*#','######'],d:0,pal:['f','l','r','g','rep'],max:6,opt:5,
+ t:'כל צד של האגם הוא אותו הדבר: שלושה צעדים, לאסוף יהלום ולפנות. אפשר לשים לולאה בתוך לולאה! לחצו על לולאה כדי לבחור להוסיף לתוכה.'},
+{w:1,n:'מדרגות עם לולאה',e:'🪜',m:['########','#S.#####','##..####','###..###','####..##','#####T##','########'],d:1,pal:['f','l','r','rep'],max:5,opt:5,
+ t:'זוכרים את המדרגות? הפעם מותר רק 5 בלוקים. מצאו את החלק שחוזר על עצמו ושימו אותו בתוך לולאה.'},
+{w:1,n:'שביל היהלומים',e:'✨',m:['##########','#SGGGGGG*#','##########'],d:1,pal:['f','g','rep'],max:3,opt:3,
+ t:'בכל משבצת יש יהלום, גם ליד האוצר. אפשר לשים כמה פקודות בתוך אותה לולאה.'},
+{w:2,n:'כמה צעדים?',e:'❔',gen:()=>{const n=3+Math.floor(Math.random()*8);return['#############','#S'+'.'.repeat(n-1)+'T'+'#'.repeat(11-n),'#############']},d:1,pal:['f','rep','until'],max:2,opt:2,
+ t:'בכל פעם שמתחילים, המסדרון באורך אחר! אי אפשר לדעת מראש כמה צעדים. «חזור עד האוצר» ממשיך שוב ושוב, עד שביטי מגיע לאוצר.'},
+{w:2,n:'מבוך מתפתל',e:'🌀',m:['#########','#S.....##','######.##','#..T##.##','#.####.##','#......##','#########'],d:1,pal:['f','l','r','until','if'],conds:['wall'],max:4,opt:4,
+ t:'«אם» בודק משהו ומחליט. אם יש מכשול לפני ביטי, הוא עושה את מה שבחלק הראשון. אחרת, הוא עושה את מה שבחלק «אחרת». במבוך הזה תמיד פונים ימינה. מותר רק 4 בלוקים!'},
+{w:2,n:'יהלומים מוסתרים',e:'🔎',gen:()=>{let s;do{s='';for(let i=0;i<7;i++)s+=Math.random()<.5?'G':'.'}while(!s.includes('G'));return['###########','#S'+s+'T##','###########']},d:1,pal:['f','g','rep','until','if'],conds:['gem','wall'],max:4,opt:4,
+ t:'היהלומים במקום אחר בכל פעם! אם ביטי מנסה לאסוף במקום שאין בו יהלום, זו טעות. השתמשו ב«אם יש כאן יהלום».'},
+{w:3,n:'פונקציה ראשונה',e:'⭐',m:['#############','#############','##...#.....##','#S.^...^.^.T#','#############'],d:1,pal:['f','l','r','call'],fn:1,max:17,opt:15,
+ t:'פונקציה היא פקודה חדשה שאתם ממציאים! בנו בתיבה «⭐ עקיפה» את הדרך לעקוף סלע: למעלה, מעל הסלע, ובחזרה למטה. אחר כך הוסיפו «⭐ עקיפה» לתוכנית בכל פעם שיש סלע.'},
+{w:3,n:'האתגר הגדול',e:'🏆',gen:()=>{const r=Array(11).fill('.');let c=1+Math.floor(Math.random()*2);while(c<10){r[c]='^';c+=2+Math.floor(Math.random()*3)}return['###############','#.............#','#S'+r.join('')+'T#','###############']},d:1,pal:['f','l','r','until','if','call'],conds:['wall'],fn:1,max:14,opt:12,
+ t:'האתגר האחרון! הסלעים במקום אחר בכל פעם. חברו הכל: לולאה עד האוצר, «אם» שבודק אם יש סלע, ופונקציית עקיפה.'}];
+const B={f:['⬆️ צעד קדימה','c-f'],l:['↰ פנה שמאלה','c-l'],r:['↱ פנה ימינה','c-r'],g:['💎 אסוף','c-g'],rep:['🔁 חזור','c-rep'],until:['🔂 חזור עד האוצר','c-until'],if:['❓ אם','c-if'],call:['⭐ עקיפה','c-call']};
+const CONDS={wall:['יש מכשול לפניי','wallAhead()'],gem:['יש כאן יהלום','gemHere()']};
+let SV={};try{SV=JSON.parse(localStorage.getItem('codeStars'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('codeStars',JSON.stringify(SV))}catch(e){}tot()};
+const tot=()=>$('#tot').textContent='⭐ '+Object.values(SV).reduce((a,b)=>a+b,0);tot();
+const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
+
+/* ---------- תפריט ---------- */
+function menu(){stopRun();$('#game').style.display='none';$('#menu').style.display='block';
+ $('#menu').innerHTML='<p class="story">ביטי הרובוט 🤖 נחת על אי מלא אוצרות. הוא יודע לזוז רק לפי תוכנית שאתם כותבים. בכל עולם לומדים רעיון חדש מעולם התכנות.</p>'+
+ WORLDS.map((w,wi)=>'<div class="world"><h3>'+w[0]+' <small>· '+w[1]+'</small></h3><div class="lvls">'+L.map((l,i)=>l.w!=wi?'':(()=>{const op=i==0||SV[i-1]>0;
+  return '<button class="lv'+(op?'':' lk')+'" data-i="'+i+'"'+(op?'':' disabled')+'><b>'+(op?l.e:'🔒')+'</b>'+(i+1)+'. '+l.n+'<span>'+(SV[i]?stars(SV[i]):'')+'</span></button>'})()).join('')+'</div></div>').join('')}
+$('#menu').onclick=e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)open(+b.dataset.i)};
+$('#toMenu').onclick=menu;
+
+/* ---------- עולם ---------- */
+let LI=0,lv,map,W,H,st,vis,P={main:[],fn:[]},tgt='main',uid=1,running=false,stopFlag=false,slow=false,showCode=false,fx=[];
+const DX=[0,1,0,-1],DY=[-1,0,1,0];
+function build(rows){map=rows.map(r=>r.split(''));H=map.length;W=map[0].length;const s={gems:new Set(),d:lv.d};
+ map.forEach((r,y)=>r.forEach((ch,x)=>{if(ch=='S'){s.x=x;s.y=y;r[x]='.'}if(ch=='G'||ch=='*')s.gems.add(x+','+y);if(ch=='T'||ch=='*'){s.tx=x;s.ty=y;r[x]='T'}if(ch=='G')r[x]='.'}));
+ s.total=s.gems.size;return s}
+function reset(newMap){if(newMap||!st)st0=build(lv.gen?lv.gen():lv.m);st={...st0,gems:new Set(st0.gems)};vis={x:st.x,y:st.y,a:st.d*Math.PI/2,hop:0,shake:0};fx=[];size();paint()}
+let st0;
+const blocked=(x,y)=>x<0||y<0||x>=W||y>=H||'#~^'.includes(map[y][x]);
+const what=(x,y)=>x<0||y<0||x>=W||y>=H?'קצה האי':map[y][x]=='~'?'מים':map[y][x]=='^'?'סלע':'עץ';
+const atGoal=()=>st.x==st.tx&&st.y==st.ty;
+function cond(c){return c=='wall'?blocked(st.x+DX[st.d],st.y+DY[st.d]):st.gems.has(st.x+','+st.y)}
+
+/* ---------- ציור ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d');let TS=48;
+function size(){const w=cv.clientWidth||600,dpr=Math.min(2,devicePixelRatio||1);TS=Math.min(72,w/W);cv.width=W*TS*dpr;cv.height=H*TS*dpr;cv.style.height=(H*TS)+'px';cx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',()=>{if(lv){size();paint()}});
+function emo(e,x,y,s){cx.font=Math.round(s)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(e,x,y)}
+function paint(){const t=performance.now()/1000;cx.clearRect(0,0,W*TS,H*TS);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ch=map[y][x],X=x*TS,Y=y*TS;
+  cx.fillStyle=(x+y)%2?'#6cc35a':'#79cd66';cx.fillRect(X,Y,TS,TS);
+  if(ch=='~'){cx.fillStyle='#3d9be9';cx.fillRect(X,Y,TS,TS);cx.strokeStyle='#ffffff88';cx.lineWidth=2;for(let k=0;k<2;k++){cx.beginPath();const yy=Y+TS*(.35+k*.35)+Math.sin(t*2+x+k)*2;cx.moveTo(X+TS*.15,yy);cx.quadraticCurveTo(X+TS*.32,yy-5,X+TS*.5,yy);cx.quadraticCurveTo(X+TS*.68,yy+5,X+TS*.85,yy);cx.stroke()}}
+  else if(ch!='#'){cx.fillStyle='#f3dca2';cx.beginPath();cx.roundRect?cx.roundRect(X+2,Y+2,TS-4,TS-4,TS*.18):cx.rect(X+2,Y+2,TS-4,TS-4);cx.fill();cx.fillStyle='#e6c98288';cx.beginPath();cx.arc(X+TS*.3,Y+TS*.7,TS*.05,0,7);cx.arc(X+TS*.72,Y+TS*.3,TS*.04,0,7);cx.fill()}
+  if(ch=='#')emo((x*7+y*3)%5==0?'🌴':'🌳',X+TS/2,Y+TS/2+2,TS*.78);
+  if(ch=='^')emo('🪨',X+TS/2,Y+TS/2+2,TS*.72);
+  if(ch=='T'){cx.fillStyle='rgba(255,215,0,'+(.25+.15*Math.sin(t*3))+')';cx.beginPath();cx.arc(X+TS/2,Y+TS/2,TS*.45,0,7);cx.fill();emo('🏆',X+TS/2,Y+TS/2,TS*.6)}}
+ st.gems.forEach(k=>{const[x,y]=k.split(',').map(Number);emo('💎',x*TS+TS/2,y*TS+TS/2+Math.sin(t*3+x)*2-(map[y][x]=='T'?TS*.22:0),TS*.48)});
+ // ביטי
+ const px=vis.x*TS+TS/2+Math.sin(t*40)*vis.shake*6,py=vis.y*TS+TS/2-vis.hop*TS*.25;
+ cx.fillStyle='#0003';cx.beginPath();cx.ellipse(vis.x*TS+TS/2,vis.y*TS+TS*.82,TS*.28,TS*.09,0,0,7);cx.fill();
+ robot(px,py,TS*.62,vis.a);
+ const a=vis.a-Math.PI/2;cx.save();cx.translate(px,py);cx.rotate(a);cx.fillStyle='#ffd43b';cx.strokeStyle='#7a5a00';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(TS*.49,0);cx.lineTo(TS*.37,-TS*.11);cx.lineTo(TS*.37,TS*.11);cx.closePath();cx.fill();cx.stroke();cx.restore();
+
+ fx=fx.filter(p=>(p.l-=.016)>0);fx.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.15;cx.globalAlpha=Math.min(1,p.l*2);emo(p.e,p.x,p.y,TS*.3);cx.globalAlpha=1})}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function robot(x,y,s,a){const ex=Math.sin(a)*s*.09,ey=-Math.cos(a)*s*.07;cx.lineWidth=Math.max(1.5,s*.05);cx.strokeStyle='#1d3b53';
+ cx.beginPath();cx.moveTo(x,y-s*.42);cx.lineTo(x,y-s*.56);cx.stroke();cx.fillStyle='#ff6b6b';cx.beginPath();cx.arc(x,y-s*.58,s*.07,0,7);cx.fill();cx.stroke();
+ cx.fillStyle='#4dabf7';rr(x-s*.32,y+s*.02,s*.64,s*.4,s*.1);cx.fill();cx.stroke();
+ cx.fillStyle='#a5d8ff';rr(x-s*.4,y-s*.42,s*.8,s*.48,s*.14);cx.fill();cx.stroke();
+ cx.fillStyle='#1d3b53';rr(x-s*.3,y-s*.34,s*.6,s*.3,s*.08);cx.fill();
+ cx.fillStyle='#69f0ae';[-1,1].forEach(k=>{cx.beginPath();cx.arc(x+k*s*.13+ex,y-s*.19+ey,s*.06,0,7);cx.fill()});
+ cx.fillStyle='#ffd43b';cx.beginPath();cx.arc(x,y+s*.22,s*.06,0,7);cx.fill()}
+(function loop(){if(lv&&$('#game').style.display!='none')paint();requestAnimationFrame(loop)})();
+function burst(e,x,y,n){for(let i=0;i<n;i++)fx.push({e,x:x*TS+TS/2,y:y*TS+TS/2,vx:(Math.random()-.5)*6,vy:-Math.random()*6-2,l:1+Math.random()*.6})}
+
+/* ---------- עורך ---------- */
+const nodes={};
+function mk(t){const n={id:uid++,t};if(t=='rep'){n.n=t=='rep'?3:0;n.body=[]}if(t=='until')n.body=[];if(t=='if'){n.c=lv.conds[0];n.body=[];n.els=[]}nodes[n.id]=n;return n}
+const slotArr=k=>k=='main'?P.main:k=='fn'?P.fn:(([id,p])=>nodes[id]&&nodes[id][p=='b'?'body':'els'])(k.split(':'));
+const count=a=>a.reduce((s,n)=>s+1+(n.body?count(n.body):0)+(n.els?count(n.els):0),0);
+const used=()=>count(P.main)+count(P.fn);
+function palette(){$('#pal').innerHTML=lv.pal.map(k=>'<button class="'+B[k][1]+'" data-k="'+k+'">'+B[k][0]+(k=='rep'?' N פעמים':k=='if'?' … אחרת':'')+'</button>').join('');}
+$('#pal').onclick=e=>{const b=e.target.closest('button');if(!b||running)return;if(lv.max&&used()>=lv.max){note('אפשר רק '+lv.max+' בלוקים בשלב הזה. נסו למחוק משהו או להשתמש בלולאה 🙂','#d9480f');return}
+ const arr=slotArr(tgt)||P.main,n=mk(b.dataset.k);arr.push(n);if(n.body)tgt=n.id+':b';prog()};
+function lst(arr,key){return '<div class="slot'+(tgt==key?' tgt':'')+'" data-s="'+key+'">'+arr.map(blk).join('')+(tgt==key?'<div class="cur">◀ הפקודה הבאה תתווסף כאן</div>':'')+'</div>'}
+function blk(n){let h='<div class="blk '+B[n.t][1]+'" data-id="'+n.id+'"><div class="hd">';
+ if(n.t=='rep')h+='🔁 חזור <button class="num" data-a="-">−</button><b>'+n.n+'</b><button class="num" data-a="+">+</button> פעמים';
+ else if(n.t=='if')h+='❓ אם '+(lv.conds.length>1?'<select>'+lv.conds.map(c=>'<option value="'+c+'"'+(c==n.c?' selected':'')+'>'+CONDS[c][0]+'</option>').join('')+'</select>':CONDS[n.c][0]);
+ else h+=B[n.t][0];
+ h+='<button class="x" title="מחק">✕</button></div>';
+ if(n.body)h+='<div class="in">'+lst(n.body,n.id+':b')+'</div>';
+ if(n.els)h+='<div class="el">אחרת:</div><div class="in">'+lst(n.els,n.id+':e')+'</div>';
+ return h+'</div>'}
+function prog(){if(!slotArr(tgt))tgt='main';$('#prog').innerHTML=lst(P.main,'main');$('#fnProg').innerHTML=lv.fn?lst(P.fn,'fn'):'';
+ const u=used();$('#cnt').textContent='בלוקים: '+u+(lv.max?' / '+lv.max:'');$('#cnt').classList.toggle('full',!!lv.max&&u>=lv.max);if(showCode)code()}
+function findParent(id,arr=P.main){for(const n of arr){if(n.id==id)return arr;for(const k of['body','els'])if(n[k]){const r=findParent(id,n[k]);if(r)return r}}return arr==P.main?findParent2(id):null}
+function findParent2(id,arr=P.fn){for(const n of arr){if(n.id==id)return arr;for(const k of['body','els'])if(n[k]){const r=findParent2(id,n[k]);if(r)return r}}return null}
+function edit(e){if(running)return;const b=e.target.closest('.blk'),x=e.target.closest('.x'),num=e.target.closest('.num');
+ if(e.target.tagName=='SELECT')return;
+ if(b&&x){const n=nodes[b.dataset.id],arr=findParent(n.id);arr.splice(arr.indexOf(n),1);prog();return}
+ if(b&&num){const n=nodes[b.dataset.id];n.n=Math.max(1,Math.min(20,n.n+(num.dataset.a=='+'?1:-1)));prog();return}
+ const hd=e.target.closest('.hd');if(hd&&b){const n=nodes[b.dataset.id];if(n.body){tgt=n.id+':b';prog();return}}
+ const s=e.target.closest('.slot');tgt=s?s.dataset.s:(e.currentTarget.id=='fnProg'?'fn':'main');prog()}
+$('#prog').onclick=edit;$('#fnProg').onclick=edit;
+const onSel=e=>{if(e.target.tagName=='SELECT'){nodes[e.target.closest('.blk').dataset.id].c=e.target.value;if(showCode)code()}};
+$('#prog').onchange=onSel;$('#fnProg').onchange=onSel;
+$('#clr').onclick=()=>{if(running)return;P.main.length=0;P.fn.length=0;tgt='main';prog()};
+$('#showCode').onclick=()=>{showCode=!showCode;$('#code').style.display=showCode?'block':'none';$('#showCode').className=showCode?'':'alt';if(showCode)code()};
+const VARS='ijkmn';
+function js(arr,ind,d){const p='  '.repeat(ind);let o='';for(const n of arr){
+ if(n.t=='f')o+=p+'<span class="fn">moveForward</span>();\n';if(n.t=='l')o+=p+'<span class="fn">turnLeft</span>();\n';if(n.t=='r')o+=p+'<span class="fn">turnRight</span>();\n';if(n.t=='g')o+=p+'<span class="fn">collect</span>();\n';
+ if(n.t=='call')o+=p+'<span class="fn">detour</span>();\n';
+ if(n.t=='rep'){const v=VARS[d]||'v';o+=p+'<span class="k">for</span> (<span class="k">let</span> '+v+' = 0; '+v+' &lt; <span class="nm">'+n.n+'</span>; '+v+'++) {\n'+js(n.body,ind+1,d+1)+p+'}\n'}
+ if(n.t=='until')o+=p+'<span class="k">while</span> (!<span class="fn">atTreasure</span>()) {\n'+js(n.body,ind+1,d)+p+'}\n';
+ if(n.t=='if'){o+=p+'<span class="k">if</span> (<span class="fn">'+CONDS[n.c][1].replace('()','')+'</span>()) {\n'+js(n.body,ind+1,d)+p+'}';o+=n.els.length?' <span class="k">else</span> {\n'+js(n.els,ind+1,d)+p+'}\n':'\n'}}return o}
+function code(){let o='';if(lv.fn)o+='<span class="k">function</span> <span class="fn">detour</span>() {\n'+js(P.fn,1,0)+'}\n\n';o+=js(P.main,0,0)||'// התוכנית ריקה\n';$('#code').innerHTML=o;return o}
+
+/* ---------- הרצה ---------- */
+class Oops{constructor(m,id){this.m=m;this.id=id}}
+let steps=0,calls=0;
+function* ex(arr){for(const n of arr){if(stopFlag)return;if(++steps>800)throw new Oops('ביטי עשה יותר מדי צעדים. אולי יש לולאה שלא נגמרת?',n.id);
+ if(n.t=='f'){const nx=st.x+DX[st.d],ny=st.y+DY[st.d];if(blocked(nx,ny))throw new Oops('בום! ביטי נתקע ב'+what(nx,ny)+'.',n.id);st.x=nx;st.y=ny;yield[n.id,'mv']}
+ else if(n.t=='l'){st.d=(st.d+3)%4;yield[n.id,'tl']}
+ else if(n.t=='r'){st.d=(st.d+1)%4;yield[n.id,'tr']}
+ else if(n.t=='g'){const k=st.x+','+st.y;if(!st.gems.has(k))throw new Oops('אין כאן יהלום לאסוף!',n.id);st.gems.delete(k);yield[n.id,'gem']}
+ else if(n.t=='rep'){for(let i=0;i<n.n;i++){yield[n.id,'chk'];yield*ex(n.body)}}
+ else if(n.t=='until'){let g=0;while(!atGoal()){if(++g>150||!n.body.length)throw new Oops('הלולאה לא נגמרת: ביטי לא מגיע לאוצר.',n.id);yield[n.id,'chk'];yield*ex(n.body)}}
+ else if(n.t=='if'){yield[n.id,'chk'];yield*ex(cond(n.c)?n.body:n.els)}
+ else if(n.t=='call'){if(++calls>60)throw new Oops('הפונקציה קוראת לעצמה בלי סוף.',n.id);yield[n.id,'chk'];yield*ex(P.fn)}}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function tween(to,ms){const fr={...vis},t0=performance.now();return new Promise(r=>{(function f(){const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+ for(const p in to)vis[p]=fr[p]+(to[p]-fr[p])*e;if(to.x!=null)vis.hop=Math.sin(k*Math.PI);if(k<1&&!stopFlag)requestAnimationFrame(f);else{vis.hop=0;r()}})()})}
+const mark=(id,c)=>{document.querySelectorAll('.blk.run,.blk.bad').forEach(e=>e.classList.remove('run','bad'));if(id){const e=document.querySelector('.blk[data-id="'+id+'"]');if(e){e.classList.add(c||'run');if(c=='bad')e.scrollIntoView({block:'nearest'})}}};
+function note(t,c){$('#msg').textContent=t;$('#msg').style.color=c||''}
+async function runOnce(fast){steps=0;calls=0;const it=ex(P.main),sp=fast?.35:slow?1.8:1;
+ try{for(const[id,a]of it){if(stopFlag)return 'stop';mark(id);
+  if(a=='mv')await tween({x:st.x,y:st.y},300*sp);
+  else if(a=='tl'||a=='tr'){await tween({a:vis.a+(a=='tl'?-1:1)*Math.PI/2},240*sp)}
+  else if(a=='gem'){burst('✨',st.x,st.y,8);await sleep(220*sp)}
+  else await sleep(110*sp)}}
+ catch(e){if(!(e instanceof Oops))throw e;mark(e.id,'bad');vis.shake=1;await sleep(450);vis.shake=0;return e.m}
+ if(stopFlag)return 'stop';mark(null);
+ if(!atGoal())return 'התוכנית נגמרה, אבל ביטי לא הגיע לאוצר 🏆.';
+ if(st.gems.size)return 'ביטי הגיע לאוצר, אבל נשארו '+st.gems.size+' יהלומים לאסוף.';
+ return null}
+async function run(){if(running)return;if(!P.main.length){note('התוכנית ריקה. הוסיפו פקודות מהרשימה 🧩','#d9480f');return}
+ running=true;stopFlag=false;$('#run').disabled=true;note('▶ ביטי מריץ את התוכנית...');reset(false);
+ let r=await runOnce(false);
+ if(r===null&&lv.gen){for(let k=2;k<=3&&r===null;k++){note('✔️ עבד! בודקים את אותה תוכנית במפה '+k+' מתוך 3...','#14866d');await sleep(900);if(stopFlag)break;reset(true);r=await runOnce(true)}}
+ running=false;$('#run').disabled=false;
+ if(r=='stop'){note('');return}
+ if(r){note('🤔 '+r+' תקנו את התוכנית ונסו שוב.','#d9480f');return}
+ win()}
+function stopRun(){stopFlag=true;running=false;$('#run').disabled=false;mark(null)}
+$('#run').onclick=run;
+$('#stop').onclick=()=>{stopRun();note('');setTimeout(()=>{stopFlag=false;reset(false)},50)};
+$('#spd').onclick=()=>{slow=!slow;$('#spd').textContent=slow?'🐇 מהר':'🐢 לאט'};
+function win(){const u=used(),s=u<=lv.opt?3:u<=lv.opt+2?2:1;if(s>(SV[LI]||0)){SV[LI]=s;save()}burst('🎉',st.x,st.y,14);burst('⭐',st.x,st.y,10);note('🎉 ביטי מצא את האוצר!','#14866d');
+ const last=LI==L.length-1;
+ $('#winB').innerHTML='<div style="font-size:50px">🏆</div><h2>כל הכבוד!</h2><div style="font-size:30px">'+stars(s)+'</div><p>'+(s==3?'תוכנית קצרה ומושלמת: '+u+' בלוקים.':'השתמשתם ב־'+u+' בלוקים. אפשר גם ב־'+lv.opt+' בלבד. רוצים לנסות?')+'</p>'+
+ '<p style="font-size:14px;margin-bottom:2px">ככה התוכנית שלכם נראית בשפת התכנות JavaScript:</p><pre>'+code()+'</pre>'+
+ (last?'<p>🎓 סיימתם את כל האי! עכשיו אתם יודעים רצף, לולאות, תנאים ופונקציות. אלה הרעיונות שכל המתכנתים משתמשים בהם.</p>':'')+
+ (last?'':'<button id="wN">השלב הבא ←</button>')+'<button class="alt" id="wA">🔄 עוד פעם</button><button class="alt" id="wM">לכל השלבים</button>';
+ setTimeout(()=>$('#win').classList.add('on'),700);
+ const c=()=>$('#win').classList.remove('on');if(!last)$('#wN').onclick=()=>{c();open(LI+1)};$('#wA').onclick=()=>{c();reset(true)};$('#wM').onclick=()=>{c();menu()}}
+
+function open(i){stopRun();stopFlag=false;LI=i;lv=L[i];P={main:[],fn:[]};tgt='main';for(const k in nodes)delete nodes[k];
+ $('#menu').style.display='none';$('#game').style.display='block';$('#lvT').textContent=lv.e+' שלב '+(i+1)+': '+lv.n;$('#intro').textContent=lv.t;
+ $('#fnBox').style.display=lv.fn?'block':'none';$('#fnT').textContent='⭐ הפונקציה «עקיפה» (לחצו כאן כדי להוסיף לתוכה)';note('');palette();prog();st=null;reset(true);scrollTo(0,0)}
+$('#fnT').onclick=()=>{tgt='fn';prog()};
+menu();
+</script>
+</body>
+</html>
