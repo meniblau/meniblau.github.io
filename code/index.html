@@ -126,11 +126,14 @@ let SV={};try{SV=JSON.parse(localStorage.getItem('codeStars'))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem('codeStars',JSON.stringify(SV))}catch(e){}tot()};
 const tot=()=>$('#tot').textContent='⭐ '+Object.values(SV).reduce((a,b)=>a+b,0);tot();
 const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
+const codeDone=()=>{try{return localStorage.getItem('codeDone')=='1'}catch(e){return false}};
+const setDone=()=>{try{localStorage.setItem('codeDone','1')}catch(e){}};
+if(SV[12]>0&&!codeDone())setDone();
 
 /* ---------- תפריט ---------- */
 function menu(){stopRun();$('#game').style.display='none';$('#menu').style.display='block';
  $('#menu').innerHTML='<p class="story">ביטי הרובוט 🤖 נחת על אי מלא אוצרות. הוא יודע לזוז רק לפי תוכנית שאתם כותבים. בכל עולם לומדים רעיון חדש מעולם התכנות.</p>'+
- WORLDS.map((w,wi)=>'<div class="world"><h3>'+w[0]+' <small>· '+w[1]+'</small></h3><div class="lvls">'+L.map((l,i)=>l.w!=wi?'':(()=>{const op=i==0||SV[i-1]>0;
+ (codeDone()?'<p class="story"><a class="chip" href="../space/">🚀 נפתח לכם משחק חדש: ביטי בחלל, עם קוד JavaScript אמיתי ←</a></p>':'<p class="story">🔒 כשתסיימו את כל 13 השלבים ייפתח משחק חדש: <b>ביטי בחלל</b>, שבו כותבים קוד JavaScript אמיתי.</p>')+WORLDS.map((w,wi)=>'<div class="world"><h3>'+w[0]+' <small>· '+w[1]+'</small></h3><div class="lvls">'+L.map((l,i)=>l.w!=wi?'':(()=>{const op=i==0||SV[i-1]>0;
   return '<button class="lv'+(op?'':' lk')+'" data-i="'+i+'"'+(op?'':' disabled')+'><b>'+(op?l.e:'🔒')+'</b>'+(i+1)+'. '+l.n+'<span>'+(SV[i]?stars(SV[i]):'')+'</span></button>'})()).join('')+'</div></div>').join('')}
 $('#menu').onclick=e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)open(+b.dataset.i)};
 $('#toMenu').onclick=menu;
@@ -263,10 +266,10 @@ $('#run').onclick=run;
 $('#stop').onclick=()=>{stopRun();note('');setTimeout(()=>{stopFlag=false;reset(false)},50)};
 $('#spd').onclick=()=>{slow=!slow;$('#spd').textContent=slow?'🐇 מהר':'🐢 לאט'};
 function win(){const u=used(),s=u<=lv.opt?3:u<=lv.opt+2?2:1;if(s>(SV[LI]||0)){SV[LI]=s;save()}burst('🎉',st.x,st.y,14);burst('⭐',st.x,st.y,10);note('🎉 ביטי מצא את האוצר!','#14866d');
- const last=LI==L.length-1;
+ const last=LI==L.length-1,first=last&&!codeDone();if(last)setDone();
  $('#winB').innerHTML='<div style="font-size:50px">🏆</div><h2>כל הכבוד!</h2><div style="font-size:30px">'+stars(s)+'</div><p>'+(s==3?'תוכנית קצרה ומושלמת: '+u+' בלוקים.':'השתמשתם ב־'+u+' בלוקים. אפשר גם ב־'+lv.opt+' בלבד. רוצים לנסות?')+'</p>'+
  '<p style="font-size:14px;margin-bottom:2px">ככה התוכנית שלכם נראית בשפת התכנות JavaScript:</p><pre>'+code()+'</pre>'+
- (last?'<p>🎓 סיימתם את כל האי! עכשיו אתם יודעים רצף, לולאות, תנאים ופונקציות. אלה הרעיונות שכל המתכנתים משתמשים בהם.</p>':'')+
+ (last?'<p>🎓 סיימתם את כל האי! עכשיו אתם יודעים רצף, לולאות, תנאים ופונקציות. אלה הרעיונות שכל המתכנתים משתמשים בהם.</p><p><b>'+(first?'🔓 נפתח משחק חדש: ':'')+'🚀 ביטי בחלל</b>: עכשיו תכתבו את אותם רעיונות בקוד JavaScript אמיתי!</p><a href="../space/"><button>🚀 לביטי בחלל</button></a>':'')+
  (last?'':'<button id="wN">השלב הבא ←</button>')+'<button class="alt" id="wA">🔄 עוד פעם</button><button class="alt" id="wM">לכל השלבים</button>';
  setTimeout(()=>$('#win').classList.add('on'),700);
  const c=()=>$('#win').classList.remove('on');if(!last)$('#wN').onclick=()=>{c();open(LI+1)};$('#wA').onclick=()=>{c();reset(true)};$('#wM').onclick=()=>{c();menu()}}

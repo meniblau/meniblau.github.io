@@ -343,7 +343,9 @@ function win(n){const s=n<=lv.opt?3:n<=lv.opt+2?2:1;if(s>(SV[LI]||0)){SV[LI]=s;s
 function open(i){stopRun();stopFlag=false;LI=i;lv=L[i];$('#menu').style.display='none';$('#game').style.display='block';
  $('#lvT').textContent=lv.e+' שלב '+(i+1)+': '+lv.n;$('#intro').textContent=lv.t;note('');palette();ta.value=DR[i]||'';delete ta.dataset.touched;mark(0);st0=null;reset(true);refresh();scrollTo(0,0);
  if(!SEEN[lv.w])lesson(lv.w)}
-menu();
+const codeDone=()=>{try{return localStorage.getItem('codeDone')=='1'}catch(e){return false}};
+if(codeDone())menu();else{$('#menu').innerHTML='';$('#winB').innerHTML='<div class="center"><div style="font-size:60px">🔒</div><h2>המשחק עוד נעול</h2><p>ביטי בחלל נפתח אחרי שמסיימים את <b>ביטי והאי של הקוד</b>. שם לומדים עם בלוקים צבעוניים את כל הרעיונות: פקודות, לולאות, תנאים ופונקציות. כאן כותבים אותם בקוד אמיתי.</p><a href="../code/"><button>🤖 לביטי והאי של הקוד</button></a><a href="../"><button class="alt">🏠 דף הבית</button></a></div>';$('#win').classList.add('on')}
+addEventListener('pageshow',()=>{if(codeDone()&&!$('#menu').innerHTML){$('#win').classList.remove('on');menu()}});
 </script>
 </body>
 </html>
