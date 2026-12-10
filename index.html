@@ -38,18 +38,20 @@ const GAMES=[
 ['chess','♟️','שחמט תלתימדי','משחקים נגד המחשב על לוח שיש ועץ שאפשר לסובב.',['תלתימד','חשיבה'],'board/#chess'],
 ['checkers','⚪','דמקה תלתימדית','קפיצות, אכילה חובה והכתרת מלכים.',['תלתימד','חשיבה'],'board/#checkers'],
 ['photo','📷','צלמים צעירים','ששה שיעורי צילום וסטודיו חופשי בחמשה נופים.',['לימוד','יצירה'],'photo/'],
-['mission','🏘️','משימה בשכונה','מסע צילום בחמישה נופים: יער, מדבר, הרי שלג, חוף וכפר. מצלמים אנשים, חיות ודברים כמו צלם אמיתי.',['תלתימד','צילום'],'mission/',1],
+['mission','🏘️','משימה בשכונה','מסע צילום בחמישה נופים: יער, מדבר, הרי שלג, חוף וכפר. מצלמים אנשים, חיות ודברים כמו צלם אמיתי.',['תלתימד','צילום'],'mission/',['photoDone','צלמים צעירים','photo/']],
 ['music','🎵','מנגנים! גיטרה ואורגן','לומדים לנגן באורגן ובגיטרה: תווים, אקורדים, קצב ושירים, עם צליל אמיתי.',['מוזיקה','לימוד'],'music/'],
-['code','🤖','ביטי והאי של הקוד','הרפתקה על אי של אוצרות: כותבים תוכנית לרובוט ולומדים לתכנת עם לולאות, תנאים ופונקציות.',['תכנות','הרפתקה'],'code/']];
-const photoDone=()=>{try{return localStorage.getItem('photoDone')=='1'}catch(e){return false}};
-function draw(){const open=photoDone();
- document.getElementById('list').innerHTML=GAMES.map(g=>{const lk=g[6]&&!open;
-  return '<div class="pc2'+(lk?' lock':'')+'"><div class="sc"><video src="preview/'+g[0]+'.mp4" autoplay muted loop playsinline></video>'+(lk?'<div class="lk"><b>🔒</b>נפתח אחרי שמסיימים את צלמים צעירים</div>':'<span class="rec">● מתוך המשחק</span>')+'</div>'
+['code','🤖','ביטי והאי של הקוד','הרפתקה על אי של אוצרות: כותבים תוכנית לרובוט ולומדים לתכנת עם לולאות, תנאים ופונקציות.',['תכנות','הרפתקה'],'code/'],
+['space','🚀','ביטי בחלל: קוד אמיתי','כותבים קוד JavaScript אמיתי במקלדת או בבלוקים, עם הסבר לפני כל עולם: פקודות, for, while, if ופונקציות.',['תכנות','JavaScript'],'space/',['codeDone','ביטי והאי של הקוד','code/']]];
+const done=k=>{try{return localStorage.getItem(k)=='1'}catch(e){return false}};
+const state=()=>GAMES.map(g=>g[6]?+done(g[6][0]):1).join('');
+function draw(){
+ document.getElementById('list').innerHTML=GAMES.map(g=>{const lk=g[6]&&!done(g[6][0]);
+  return '<div class="pc2'+(lk?' lock':'')+'"><div class="sc"><video src="preview/'+g[0]+'.mp4" autoplay muted loop playsinline></video>'+(lk?'<div class="lk"><b>🔒</b>נפתח אחרי שמסיימים את '+g[6][1]+'</div>':'<span class="rec">● מתוך המשחק</span>')+'</div>'
   +'<div class="tx"><h4>'+g[1]+' '+g[2]+'</h4><p>'+g[3]+'</p><div>'+g[4].map(t=>'<span class="tg">'+t+'</span>').join('')+'</div>'
-  +(lk?'<a class="btn" href="photo/">🔒 קודם מסיימים את צלמים צעירים</a>':'<a class="btn" href="'+g[5]+'">שחק ▶</a>')+'</div></div>'}).join('')}
-draw();let last=photoDone();
-addEventListener('pageshow',()=>{if(photoDone()!=last){last=photoDone();draw()}});
-addEventListener('storage',e=>{if(e.key=='photoDone'){last=photoDone();draw()}});
+  +(lk?'<a class="btn" href="'+g[6][2]+'">🔒 קודם מסיימים את '+g[6][1]+'</a>':'<a class="btn" href="'+g[5]+'">שחק ▶</a>')+'</div></div>'}).join('')}
+draw();let last=state();
+addEventListener('pageshow',()=>{if(state()!=last){last=state();draw()}});
+addEventListener('storage',()=>{if(state()!=last){last=state();draw()}});
 </script>
 </body>
 </html>
