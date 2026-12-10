@@ -195,6 +195,8 @@ const PAL={mf:['moveForward();','צעד קדימה','cmd'],tl:['turnLeft();','פ
 const ACT=['moveForward','turnLeft','turnRight','collect','openDoor','say'],QU=['wallAhead','wallLeft','wallRight','gemHere','atChest','readMap'],
  KW=['let','const','var','if','else','while','for','of','function','return','break','true','false'];
 let SV={},DR={},SEEN={};try{SV=JSON.parse(localStorage.getItem('deepStars'))||{};DR=JSON.parse(localStorage.getItem('deepCode'))||{};SEEN=JSON.parse(localStorage.getItem('deepSeen'))||{}}catch(e){}
+const deepDone=()=>{try{return localStorage.getItem('deepDone')=='1'}catch(e){return false}},setDeepDone=()=>{try{localStorage.setItem('deepDone','1')}catch(e){}};
+if(SV[10]>0&&!deepDone())setDeepDone();
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const tot=()=>$('#tot').textContent='⭐ '+Object.values(SV).reduce((a,b)=>a+b,0);tot();
 const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
@@ -203,7 +205,8 @@ const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
 function menu(){stopRun();$('#game').style.display='none';$('#menu').style.display='block';
  $('#menu').innerHTML='<p class="story">ביטי צולל למעמקי הים 🌊 כדי למצוא תיבות אוצר. בדרך יש דלתות נעולות, מבוכים ומנהרות. כאן לומדים את הכלים של מתכנתים אמיתיים: משתנים, פונקציות עם פרמטרים, תנאים מתקדמים ומערכים.</p>'+
  WORLDS.map((w,wi)=>'<div class="world"><div class="top"><h3>'+w.t+' <small>· '+w.s+'</small></h3><button class="alt" data-les="'+wi+'">📖 הסבר</button></div><div class="lvls">'+L.map((l,i)=>{if(l.w!=wi)return '';const op=i==0||SV[i-1]>0;
-  return '<button class="lv'+(op?'':' lk')+'" data-i="'+i+'"'+(op?'':' disabled')+'><b>'+(op?l.e:'🔒')+'</b>'+(i+1)+'. '+l.n+'<span>'+(SV[i]?stars(SV[i]):'')+'</span></button>'}).join('')+'</div></div>').join('')}
+  return '<button class="lv'+(op?'':' lk')+'" data-i="'+i+'"'+(op?'':' disabled')+'><b>'+(op?l.e:'🔒')+'</b>'+(i+1)+'. '+l.n+'<span>'+(SV[i]?stars(SV[i]):'')+'</span></button>'}).join('')+'</div></div>').join('')+
+ (deepDone()?'<div class="world center"><h3>🏗️ נפתח החלק הבא: ביטי בונה אתר</h3><p>לומדים HTML ו־CSS ובונים אתר אמיתי למוזיאון הים.</p><a href="../html1/"><button>🏗️ לביטי בונה אתר</button></a></div>':'<div class="world center" style="opacity:.75"><h3>🔒 החלק הבא: ביטי בונה אתר (HTML ו־CSS)</h3><p>נפתח אחרי שמסיימים את כל 11 השלבים כאן.</p></div>')}
 $('#menu').onclick=e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)return open(+b.dataset.i);const ls=e.target.closest('[data-les]');if(ls)lesson(+ls.dataset.les)};
 $('#toMenu').onclick=menu;
 function lesson(wi,then){const w=WORLDS[wi];SEEN[wi]=1;store('deepSeen',SEEN);
@@ -463,9 +466,9 @@ const SPD=[[1.8,'🐢 לאט'],[1,'🐇 רגיל'],[.35,'⚡ מהיר']];
 $('#spd').onclick=()=>{const i=(SPD.findIndex(s=>s[0]==speed)+1)%3;speed=SPD[i][0];$('#spd').textContent=SPD[i][1]};
 const spaceDone=()=>{try{return localStorage.getItem('spaceDone')=='1'}catch(e){return false}};
 function win(n){const s=n<=lv.opt?3:n<=lv.opt+3?2:1;if(s>(SV[LI]||0)){SV[LI]=s;store('deepStars',SV);tot()}burst('🎉',st.x,st.y,14);burst('⭐',st.x,st.y,10);note('🏆 ביטי מצא את האוצר!','#2b9a66');
- const last=LI==L.length-1,nw=!last&&L[LI+1].w!=lv.w;
+ const last=LI==L.length-1,nw=!last&&L[LI+1].w!=lv.w,first=last&&!deepDone();if(last)setDeepDone();
  $('#winB').innerHTML='<div class="center"><div style="font-size:50px">🏆</div><h2>כל הכבוד!</h2><div style="font-size:30px">'+stars(s)+'</div><p>'+(s==3?'קוד קצר ומושלם: '+n+' פקודות.':'כתבתם '+n+' פקודות. אפשר גם ב־'+lv.opt+'. רוצים לנסות?')+'</p><p style="font-size:14px">הקוד עבד על 3 מפות שונות ✔️</p></div>'+
- (last?'<p>🎓 סיימתם את כל המעמקים! משתנים, פרמטרים, return, else if, &&, || ומערכים: אתם כבר כותבים קוד כמו מתכנתים אמיתיים.</p>':'')+(nw?'<p>🌟 סיימתם את העולם! בעולם הבא תלמדו מושג חדש.</p>':'')+
+ (last?'<p>🎓 סיימתם את כל המעמקים! משתנים, פרמטרים, return, else if, &&, || ומערכים: אתם כבר כותבים קוד כמו מתכנתים אמיתיים.</p>'+(first?'<p>🔓 <b>נפתח החלק הבא: ביטי בונה אתר!</b> שם לומדים HTML ו־CSS.</p>':'')+'<div class="center"><a href="../html1/"><button>🏗️ לביטי בונה אתר</button></a></div>':'')+(nw?'<p>🌟 סיימתם את העולם! בעולם הבא תלמדו מושג חדש.</p>':'')+
  '<div class="center">'+(last?'':'<button id="wN">השלב הבא ←</button>')+'<button class="alt" id="wA">🔄 עוד פעם</button><button class="alt" id="wM">לכל השלבים</button></div>';
  setTimeout(()=>$('#win').classList.add('on'),700);
  const c=()=>$('#win').classList.remove('on');if(!last)$('#wN').onclick=()=>{c();open(LI+1)};$('#wA').onclick=()=>{c();reset(true)};$('#wM').onclick=()=>{c();menu()}}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ביטי מעצב אתר: CSS חלק 2</title>
+<link rel="stylesheet" href="../web/engine.css">
+</head>
+<body>
+<script>
+window.PART={id:'css2',mode:'css',flag:'css2Done',emoji:'📦',title:'ביטי מעצב אתר: CSS חלק 2',
+story:'לכל אגף במוזיאון יש עכשיו <b>כרטיס</b> משלו, עם כותרת, תמונה ופסקה. ביטי רוצה שהכרטיסים ייראו כמו קופסאות יפות: עם מסגרת, פינות עגולות, רווחים וצל 📦 בחלק הזה לומדים לבחור לפי class ו־id, ואת «מודל הקופסה».',
+done:'סיימתם את CSS חלק 2! class, id, border, padding, margin, border-radius, width, margin auto ו־box-shadow: אתם מעצבים כמו מעצבי אתרים.',
+html:'<header>\n  <h1>מוזיאון הים</h1>\n</header>\n<main>\n  <section id="fish" class="card">\n    <h2>אגף הדגים</h2>\n    <img src="fish.svg" alt="דג">\n    <p>דגים צבעוניים שוחים בין האלמוגים.</p>\n  </section>\n  <section id="shells" class="card">\n    <h2>אגף הצדפים</h2>\n    <img src="shell.svg" alt="צדף">\n    <p>צדפים נוצצים מכל חופי הים.</p>\n  </section>\n  <section id="crabs" class="card special">\n    <h2>אגף הסרטנים</h2>\n    <img src="crab.svg" alt="סרטן">\n    <p>סרטנים הולכים הצידה!</p>\n  </section>\n</main>',
+worlds:[
+ {t:'🏷️ עולם 1: class ו־id',s:'בוחרים בדיוק את מה שרוצים',
+  intro:'ב־HTML של הדף יש לתגיות מאפיינים <code>class</code> ו־<code>id</code>. ב־CSS משתמשים בהם כדי לבחור בדיוק את התגיות שרוצים לעצב. פתחו את «ה־HTML של הדף» וחפשו אותם!',
+  items:[['.card {\n  background-color: white;\n}','נקודה ואחריה שם: כל התגיות עם <code>class="card"</code>. הרבה תגיות יכולות לקבל את אותו class.','<style>.card{background-color:lightyellow}</style><p class="card">class="card"</p><p>בלי class</p>'],
+   ['.special {\n  background-color: gold;\n}','לתגית יכולים להיות כמה class, עם רווח ביניהם: <code>class="card special"</code>. אז גם הכלל של <code>.card</code> וגם של <code>.special</code> חלים עליה.','<style>.card{background-color:lightyellow}.special{background-color:gold}</style><p class="card">card</p><p class="card special">card special</p>'],
+   ['#fish h2 {\n  color: orange;\n}','<code>#</code> ואחריו שם: התגית עם <code>id="fish"</code>. id הוא מיוחד: רק תגית אחת בדף מקבלת אותו. כאן: רק ה־h2 שבתוך האגף של הדגים.','<style>#fsh h2{color:orange}</style><div id="fsh"><h2>בתוך fish</h2></div><h2>אחרת</h2>']],
+  tips:'כשכמה כללים חלים על אותה תגית: id מנצח את class, ו־class מנצח שם של תגית.'},
+ {t:'📦 עולם 2: מודל הקופסה',s:'border, padding, margin ו־border-radius',
+  intro:'בעיני הדפדפן, כל תגית היא <b>קופסה</b>. בפנים יש את התוכן. סביבו יש ריווח פנימי (padding), אחריו מסגרת (border), ובחוץ רווח מהקופסאות האחרות (margin).',
+  items:[['.card {\n  border: 3px solid teal;\n}','<code>border</code> הוא מסגרת. כותבים שלושה דברים: עובי, סוג (<code>solid</code> קו מלא, <code>dashed</code> מקווקו, <code>dotted</code> נקודות) וצבע.','<style>p{border:3px solid teal}</style><p>מסגרת</p>'],
+   ['.card {\n  padding: 15px;\n}','<code>padding</code> הוא ריווח <b>בתוך</b> הקופסה, בין המסגרת לתוכן.','<style>p{border:3px solid teal;padding:15px}</style><p>עם padding</p>'],
+   ['.card {\n  margin-bottom: 20px;\n}','<code>margin</code> הוא רווח <b>מחוץ</b> לקופסה, בינה לבין הקופסאות שסביבה. אפשר גם רק לצד אחד: <code>margin-top</code>, <code>margin-bottom</code>...','<style>p{border:3px solid teal;margin-bottom:20px}</style><p>קופסה 1</p><p>קופסה 2</p>'],
+   ['.card {\n  border-radius: 12px;\n}','<code>border-radius</code> מעגל את הפינות. מספר גדול נותן פינות עגולות יותר.','<style>p{border:3px solid teal;border-radius:12px;padding:8px}</style><p>פינות עגולות</p>']],
+  tips:'padding = בפנים, margin = בחוץ. קל להתבלבל, אז כדאי לנסות את שניהם ולראות מה קורה.'},
+ {t:'📐 עולם 3: גודל ומיקום',s:'width, max-width, margin auto ו־box-shadow',
+  intro:'עכשיו קובעים כמה מקום כל קופסה תופסת, ואיפה היא עומדת בדף.',
+  items:[['.card img {\n  width: 80px;\n}','<code>width</code> קובע רוחב. כאן: כל התמונות שבתוך כרטיס יהיו ברוחב 80 פיקסלים.','<style>img{width:80px}</style><img src="fish.svg" alt="">'],
+   ['main {\n  max-width: 400px;\n  margin: 0 auto;\n}','<code>max-width</code> הוא הרוחב הכי גדול שמותר. <code>margin: 0 auto</code> אומר: 0 למעלה ולמטה, ו«אוטומטי» בצדדים, וזה שם את הקופסה באמצע!'],
+   ['.card {\n  box-shadow: 0 4px 10px gray;\n}','<code>box-shadow</code> מוסיף צל: כמה הוא זז הצידה, כמה למטה, כמה הוא מטושטש, ובאיזה צבע.','<style>p{box-shadow:0 4px 10px gray;padding:8px;border-radius:8px}</style><p>קופסה עם צל</p>']],
+  tips:'גם ל־px יש חברים: <code>%</code> הוא אחוז מהרוחב של מה שמסביב.'}],
+pal:{card:['.card {\n\t|\n}','כל הכרטיסים','t'],special:['.special {\n\t|\n}','class מיוחד','t'],fishh2:['#fish h2 {\n\t|\n}','לפי id','t'],img:['.card img {\n\t|\n}','תמונות בכרטיס','t'],main:['main {\n\t|\n}','main','t'],
+ bg:['background-color: |;','צבע רקע','c'],color:['color: |;','צבע טקסט','c'],
+ border:['border: 3px solid |;','מסגרת','x'],padding:['padding: |px;','ריווח פנימי','x'],radius:['border-radius: |px;','פינות עגולות','x'],margin:['margin-bottom: |px;','רווח בחוץ','x'],
+ width:['width: |px;','רוחב','l'],maxw:['max-width: 400px;','רוחב מקסימלי','l'],auto:['margin: 0 auto;','באמצע','l'],shadow:['box-shadow: 0 4px 10px |;','צל','l']},
+levels:[
+{w:0,n:'כל הכרטיסים',e:'🗂️',pal:['card','bg'],t:'לכל שלושת האגפים יש <code>class="card"</code>. כתבו כלל <code>.card</code> שנותן לכולם צבע רקע (לא לבן).',
+ start:'',sol:'.card {\n  background-color: lightyellow;\n}\n',hint:'.card { background-color: lightyellow; }. אל תשכחו את הנקודה לפני card!',
+ chk:[['לכל הכרטיסים יש רקע צבעוני',(d,S)=>qa(d,'.card').every(c=>notWhite(S(c).backgroundColor))],['כל הכרטיסים באותו צבע',(d,S)=>new Set(qa(d,'.card').map(c=>S(c).backgroundColor)).size==1]]},
+{w:0,n:'הכרטיס המיוחד',e:'⭐',pal:['special','bg'],t:'לאגף הסרטנים יש גם <code>class="special"</code>. תנו ל־<code>.special</code> צבע רקע אחר, כדי שהוא יבלוט.',
+ start:'.card {\n  background-color: lightyellow;\n}\n',sol:'.card {\n  background-color: lightyellow;\n}\n\n.special {\n  background-color: gold;\n}\n',hint:'כלל חדש מתחת לכלל של .card: .special { background-color: gold; }',
+ chk:[['שאר הכרטיסים עדיין צבעוניים',(d,S)=>notWhite(S(q(d,'#fish')).backgroundColor)],['הכרטיס המיוחד בצבע אחר',(d,S)=>notWhite(S(q(d,'#crabs')).backgroundColor)&&S(q(d,'#crabs')).backgroundColor!=S(q(d,'#fish')).backgroundColor]]},
+{w:0,n:'לפי id',e:'🐠',pal:['fishh2','color'],t:'צבעו <b>רק</b> את הכותרת של אגף הדגים בכתום. לאגף הזה יש <code>id="fish"</code>, אז הבורר הוא <code>#fish h2</code>.',
+ start:'.card {\n  background-color: lightyellow;\n}\n',sol:'.card {\n  background-color: lightyellow;\n}\n\n#fish h2 {\n  color: orange;\n}\n',hint:'#fish h2 { color: orange; }. סולמית לפני fish, ורווח לפני h2.',
+ chk:[['הכותרת של הדגים צבועה',(d,S)=>notBlack(S(q(d,'#fish h2')).color)],['שאר הכותרות לא השתנו',(d,S)=>S(q(d,'#shells h2')).color=='rgb(0, 0, 0)'&&S(q(d,'#crabs h2')).color=='rgb(0, 0, 0)']]},
+{w:1,n:'מסגרת',e:'🖼️',pal:['card','border'],t:'תנו לכל כרטיס מסגרת: <code>border</code> עם עובי, סוג וצבע. למשל <code>border: 3px solid teal;</code>',
+ start:'.card {\n  background-color: lightyellow;\n}\n',sol:'.card {\n  background-color: lightyellow;\n  border: 3px solid teal;\n}\n',hint:'בתוך הכלל של .card הוסיפו שורה: border: 3px solid teal;',
+ chk:[['לכל כרטיס יש מסגרת',(d,S)=>qa(d,'.card').every(c=>px(S(c).borderTopWidth)>=1&&S(c).borderTopStyle!='none')]]},
+{w:1,n:'ריווח ופינות',e:'🍬',pal:['padding','radius'],t:'הטקסט נדבק למסגרת! תנו לכרטיסים <code>padding</code> של לפחות 10px, ופינות עגולות עם <code>border-radius</code> של לפחות 8px.',
+ start:'.card {\n  background-color: lightyellow;\n  border: 3px solid teal;\n}\n',sol:'.card {\n  background-color: lightyellow;\n  border: 3px solid teal;\n  padding: 15px;\n  border-radius: 12px;\n}\n',hint:'עוד שתי שורות בכלל של .card: padding: 15px; ו־border-radius: 12px;',
+ chk:[['padding של לפחות 10px',(d,S)=>qa(d,'.card').every(c=>px(S(c).paddingTop)>=10&&px(S(c).paddingRight)>=10)],['פינות עגולות (לפחות 8px)',(d,S)=>qa(d,'.card').every(c=>px(S(c).borderTopLeftRadius)>=8)],['המסגרת עדיין שם',(d,S)=>px(S(q(d,'.card')).borderTopWidth)>=1]]},
+{w:1,n:'רווח בין כרטיסים',e:'↕️',pal:['margin'],t:'הכרטיסים צמודים זה לזה. הוסיפו להם <code>margin-bottom</code> של לפחות 12px, כדי שיהיה רווח ביניהם.',
+ start:'.card {\n  background-color: lightyellow;\n  border: 3px solid teal;\n  padding: 15px;\n  border-radius: 12px;\n}\n',sol:'.card {\n  background-color: lightyellow;\n  border: 3px solid teal;\n  padding: 15px;\n  border-radius: 12px;\n  margin-bottom: 20px;\n}\n',hint:'margin-bottom: 20px; בתוך הכלל של .card. margin הוא רווח בחוץ.',
+ chk:[['רווח של לפחות 12px בין הכרטיסים',(d,S)=>{const c=qa(d,'.card');return c[1].getBoundingClientRect().top-c[0].getBoundingClientRect().bottom>=12}]]},
+{w:2,n:'תמונות קטנות',e:'🔍',pal:['img','width'],t:'התמונות גדולות מדי. כתבו כלל <code>.card img</code> שקובע להן <code>width</code> של 80px.',
+ start:'.card {\n  background-color: lightyellow;\n  border: 3px solid teal;\n  padding: 15px;\n  border-radius: 12px;\n  margin-bottom: 20px;\n}\n',sol:'.card {\n  background-color: lightyellow;\n  border: 3px solid teal;\n  padding: 15px;\n  border-radius: 12px;\n  margin-bottom: 20px;\n}\n\n.card img {\n  width: 80px;\n}\n',hint:'.card img { width: 80px; }. רווח בין .card ל־img: «img בתוך כרטיס».',
+ chk:[['כל התמונות ברוחב 80px',(d,S)=>qa(d,'.card img').every(i=>Math.abs(i.getBoundingClientRect().width-80)<1)]]},
+{w:2,n:'באמצע הדף',e:'🎯',pal:['main','maxw','auto'],t:'שימו את כל התוכן באמצע: כלל ל־<code>main</code> עם <code>max-width</code> של 400px לכל היותר, ו־<code>margin: 0 auto</code>.',
+ start:'.card {\n  background-color: lightyellow;\n  border: 3px solid teal;\n  padding: 15px;\n  border-radius: 12px;\n  margin-bottom: 20px;\n}\n\n.card img {\n  width: 80px;\n}\n',sol:'.card {\n  background-color: lightyellow;\n  border: 3px solid teal;\n  padding: 15px;\n  border-radius: 12px;\n  margin-bottom: 20px;\n}\n\n.card img {\n  width: 80px;\n}\n\nmain {\n  max-width: 400px;\n  margin: 0 auto;\n}\n',hint:'main { max-width: 400px; margin: 0 auto; }',
+ chk:[['main ברוחב של 400px לכל היותר',(d,S)=>{const m=S(q(d,'main')).maxWidth;return m!='none'&&px(m)<=400}],['main באמצע (margin auto)',(d,S,c)=>/main\s*\{[^}]*margin\s*:[^;}]*auto/.test(c)&&Math.abs(px(S(q(d,'main')).marginLeft)-px(S(q(d,'main')).marginRight))<=2]]},
+{w:2,n:'כרטיסים מושלמים',e:'🏆',pal:['card','shadow','radius','padding','bg'],t:'האתגר! תנו לכרטיסים צל עם <code>box-shadow</code>, וגם פינות עגולות, padding ורקע. ותנו ל־<code>.special</code> מסגרת בצבע אחר משאר הכרטיסים.',
+ start:'',sol:'.card {\n  background-color: white;\n  border: 3px solid teal;\n  border-radius: 14px;\n  padding: 15px;\n  margin-bottom: 20px;\n  box-shadow: 0 4px 10px gray;\n}\n\n.special {\n  border-color: gold;\n}\n',hint:'בכלל של .card: box-shadow, border-radius, padding ו־background-color. ואז .special { border-color: gold; }',
+ chk:[['לכרטיסים יש צל',(d,S)=>qa(d,'.card').every(c=>S(c).boxShadow!='none')],['פינות עגולות',(d,S)=>qa(d,'.card').every(c=>px(S(c).borderTopLeftRadius)>=8)],['padding של לפחות 10px',(d,S)=>qa(d,'.card').every(c=>px(S(c).paddingTop)>=10)],['רקע לכרטיסים',(d,S)=>qa(d,'.card').every(c=>filled(S(c).backgroundColor))],['למיוחד יש מסגרת בצבע אחר',(d,S)=>{const a=S(q(d,'#fish')),b=S(q(d,'#crabs'));return px(b.borderTopWidth)>=1&&b.borderTopStyle!='none'&&b.borderTopColor!=a.borderTopColor}]]}
+]};
+</script>
+<script src="../web/engine.js"></script>
+</body>
+</html>

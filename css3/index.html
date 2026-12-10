@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ביטי מעצב אתר: CSS חלק 3</title>
+<link rel="stylesheet" href="../web/engine.css">
+</head>
+<body>
+<script>
+window.PART={id:'css3',mode:'css',flag:'css3Done',emoji:'🧩',title:'ביטי מעצב אתר: CSS חלק 3',
+story:'החלק האחרון בסדרה! הכרטיסים של מוזיאון הים יפים, אבל הם עומדים אחד מתחת לשני. ביטי רוצה לסדר אותם בשורה, לבנות תפריט אמיתי, ולהוסיף תנועה כשמרחפים עם העכבר 🧩 בשביל זה לומדים <b>flex</b> ו־<b>:hover</b>.',
+done:'🎉 סיימתם את כל הסדרה של ביטי! למדתם JavaScript, HTML ו־CSS, בדיוק השפות שבהן בונים את האתרים והמשחקים שאתם משחקים בהם. עכשיו אתם יכולים לבנות אתר משלכם!',
+html:'<style>\n  /* עיצוב בסיסי שכבר קיים */\n  body { background-color: #e7f5ff; }\n  .card { background-color: white; border: 2px solid #74c0fc; padding: 10px; text-align: center; }\n  .card img { width: 70px; }\n</style>\n<header>\n  <img src="biti.svg" alt="ביטי" width="60">\n  <h1>מוזיאון הים</h1>\n</header>\n<nav>\n  <a href="#fish">דגים</a>\n  <a href="#shells">צדפים</a>\n  <a href="#crabs">סרטנים</a>\n</nav>\n<main>\n  <section id="fish" class="card">\n    <img src="fish.svg" alt="דג">\n    <h2>דגים</h2>\n    <p>שוחים בלהקות.</p>\n  </section>\n  <section id="shells" class="card">\n    <img src="shell.svg" alt="צדף">\n    <h2>צדפים</h2>\n    <p>נוצצים בחוף.</p>\n  </section>\n  <section id="crabs" class="card">\n    <img src="crab.svg" alt="סרטן">\n    <h2>סרטנים</h2>\n    <p>הולכים הצידה.</p>\n  </section>\n</main>',
+worlds:[
+ {t:'↔️ עולם 1: flex',s:'מסדרים קופסאות בשורה',
+  intro:'בדרך כלל כל קופסה עומדת מתחת לקודמת. <code>display: flex</code> הופך קופסה ל«מסדרת»: כל הקופסאות ש<b>בתוכה</b> עומדות בשורה אחת. את flex שמים על ה<b>הורה</b>, הקופסה שמסביב.',
+  items:[['main {\n  display: flex;\n}','כל מה שבתוך main עומד עכשיו בשורה.','<style>.m{display:flex}.m p{border:2px solid #74c0fc;padding:6px;margin:0}</style><div class="m"><p>1</p><p>2</p><p>3</p></div>'],
+   ['main {\n  display: flex;\n  gap: 15px;\n}','<code>gap</code> הוא רווח בין הקופסאות שבתוך ה־flex.','<style>.m{display:flex;gap:15px}.m p{border:2px solid #74c0fc;padding:6px;margin:0}</style><div class="m"><p>1</p><p>2</p><p>3</p></div>'],
+   ['main {\n  display: flex;\n  justify-content: center;\n}','<code>justify-content</code> קובע איך לפזר את הקופסאות בשורה: <code>center</code> באמצע, <code>space-between</code> רווחים ביניהן, <code>space-around</code> רווחים גם בצדדים.','<style>.m{display:flex;justify-content:space-between}.m p{border:2px solid #74c0fc;padding:6px;margin:0}</style><div class="m"><p>1</p><p>2</p><p>3</p></div>'],
+   ['main {\n  display: flex;\n  flex-wrap: wrap;\n}','<code>flex-wrap: wrap</code> מאפשר לקופסאות לרדת לשורה הבאה כשאין מקום. ככה האתר עובד גם בטלפון.']],
+  tips:'אם השורה מימין לשמאל, זה בגלל שהדף בעברית (dir="rtl").'},
+ {t:'🎚️ עולם 2: יישור',s:'align-items ו־flex-direction',
+  intro:'flex יודע גם ליישר קופסאות לגובה, ולסדר אותן בעמודה במקום בשורה.',
+  items:[['header {\n  display: flex;\n  align-items: center;\n}','<code>align-items: center</code> מיישר את הקופסאות לגובה, באמצע. ככה התמונה והכותרת עומדות באותו קו.','<style>.h{display:flex;align-items:center;gap:8px}.h h3{margin:0}</style><div class="h"><img src="biti.svg" width="40" alt=""><h3>ביטי</h3></div>'],
+   ['.card {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n}','<code>flex-direction: column</code> מסדר בעמודה, אחד מתחת לשני. בעמודה, <code>align-items: center</code> שם הכל באמצע לרוחב.','<style>.c{display:flex;flex-direction:column;align-items:center;border:2px solid #74c0fc}.c p{margin:2px}</style><div class="c"><img src="fish.svg" width="50" alt=""><p>דג</p></div>'],
+   ['nav a {\n  text-decoration: none;\n}','<code>text-decoration: none</code> מוריד את הקו מתחת לקישורים.','<style>a{text-decoration:none}</style><a href="#">קישור בלי קו</a>']],
+  tips:'justify-content מסדר לאורך הכיוון של ה־flex, ו־align-items לרוחב שלו.'},
+ {t:'✨ עולם 3: ריחוף ותנועה',s:':hover, transition ו־transform',
+  intro:'CSS יודע להגיב לעכבר! עם <code>:hover</code> כותבים עיצוב שעובד רק כשהעכבר עומד על התגית. נסו לרחף בדף שלכם אחרי שתכתבו.',
+  items:[['nav a:hover {\n  color: red;\n}','<code>:hover</code> אחרי הבורר: הכלל עובד רק כשהעכבר מעל. רחפו על הקישור!','<style>a:hover{color:red}</style><a href="#">רחפו עליי</a>'],
+   ['.card:hover {\n  transform: scale(1.1);\n}','<code>transform: scale(1.1)</code> מגדיל ל־110%. יש גם <code>rotate(10deg)</code> שמסובב.','<style>p{border:2px solid #74c0fc;padding:6px;width:120px}p:hover{transform:scale(1.1)}</style><p>רחפו עליי</p>'],
+   ['.card {\n  transition: transform 0.3s;\n}','<code>transition</code> הופך את השינוי לתנועה רכה: כמה זמן ייקח לו לקרות (0.3s זה שליש שנייה).','<style>p{border:2px solid #74c0fc;padding:6px;width:120px;transition:transform .3s}p:hover{transform:scale(1.1)}</style><p>רחפו עליי לאט</p>'],
+   ['.card {\n  cursor: pointer;\n}','<code>cursor: pointer</code> הופך את העכבר ליד, כמו על כפתור.']],
+  tips:'בטלפון אין ריחוף, אז :hover עובד כשנוגעים.'}],
+pal:{main:['main {\n\t|\n}','main','t'],nav:['nav {\n\t|\n}','nav','t'],header:['header {\n\t|\n}','header','t'],card:['.card {\n\t|\n}','כרטיס','t'],navA:['nav a {\n\t|\n}','קישורים בתפריט','t'],
+ hoverA:['nav a:hover {\n\t|\n}','ריחוף על קישור','p'],hoverC:['.card:hover {\n\t|\n}','ריחוף על כרטיס','p'],
+ flex:['display: flex;','בשורה','l'],gap:['gap: 15px;','רווח','l'],jc:['justify-content: center;','פיזור','l'],sb:['justify-content: space-between;','רווחים ביניהן','l'],wrap:['flex-wrap: wrap;','שורה חדשה','l'],
+ ai:['align-items: center;','יישור לגובה','x'],col:['flex-direction: column;','בעמודה','x'],nodec:['text-decoration: none;','בלי קו','x'],
+ color:['color: |;','צבע','c'],bg:['background-color: |;','רקע','c'],scale:['transform: scale(1.1);','הגדלה','a'],trans:['transition: transform 0.3s;','תנועה רכה','a'],cursor:['cursor: pointer;','יד של עכבר','a'],radius:['border-radius: |px;','פינות','a']},
+levels:[
+{w:0,n:'בשורה אחת',e:'↔️',pal:['main','flex'],t:'שלושת הכרטיסים עומדים אחד מתחת לשני. כתבו כלל ל־<code>main</code> עם <code>display: flex</code>, וכולם יעמדו בשורה אחת.',
+ start:'',sol:'main {\n  display: flex;\n}\n',hint:'main { display: flex; }',
+ chk:[['main הוא flex',(d,S)=>S(q(d,'main')).display=='flex'],['שלושת הכרטיסים בשורה אחת',d=>{const t=qa(d,'.card').map(c=>Math.round(c.getBoundingClientRect().top));return new Set(t).size==1}]]},
+{w:0,n:'רווח בין כרטיסים',e:'↔️',pal:['gap'],t:'הכרטיסים צמודים. הוסיפו <code>gap</code> של לפחות 10px.',
+ start:'main {\n  display: flex;\n}\n',sol:'main {\n  display: flex;\n  gap: 15px;\n}\n',hint:'בכלל של main: gap: 15px;',
+ chk:[['gap של לפחות 10px',(d,S)=>px(S(q(d,'main')).columnGap)>=10],['עדיין בשורה',d=>new Set(qa(d,'.card').map(c=>Math.round(c.getBoundingClientRect().top))).size==1]]},
+{w:0,n:'פיזור',e:'🎯',pal:['jc','sb','wrap'],t:'פזרו את הכרטיסים לרוחב הדף עם <code>justify-content</code>: נסו <code>center</code>, <code>space-between</code> ו־<code>space-around</code>, ובחרו מה שהכי יפה. הוסיפו גם <code>flex-wrap: wrap</code>.',
+ start:'main {\n  display: flex;\n  gap: 15px;\n}\n',sol:'main {\n  display: flex;\n  gap: 15px;\n  justify-content: center;\n  flex-wrap: wrap;\n}\n',hint:'שתי שורות חדשות ב־main: justify-content: center; ו־flex-wrap: wrap;',
+ chk:[['יש justify-content',(d,S)=>['center','space-between','space-around','space-evenly'].includes(S(q(d,'main')).justifyContent)],['flex-wrap: wrap',(d,S)=>S(q(d,'main')).flexWrap=='wrap']]},
+{w:1,n:'תפריט אמיתי',e:'🧭',pal:['nav','flex','gap','jc','navA','nodec','color'],t:'הפכו את <code>nav</code> לתפריט: <code>display: flex</code> עם <code>gap</code> של לפחות 10px, ולקישורים (<code>nav a</code>) הורידו את הקו עם <code>text-decoration: none</code>.',
+ start:'main {\n  display: flex;\n  gap: 15px;\n  justify-content: center;\n  flex-wrap: wrap;\n}\n',sol:'main {\n  display: flex;\n  gap: 15px;\n  justify-content: center;\n  flex-wrap: wrap;\n}\n\nnav {\n  display: flex;\n  gap: 20px;\n  justify-content: center;\n}\n\nnav a {\n  text-decoration: none;\n  color: navy;\n}\n',hint:'שני כללים: nav { display: flex; gap: 20px; } ו־nav a { text-decoration: none; }',
+ chk:[['nav הוא flex',(d,S)=>S(q(d,'nav')).display=='flex'],['רווח של לפחות 10px בין הקישורים',(d,S)=>px(S(q(d,'nav')).columnGap)>=10],['בלי קו מתחת לקישורים',(d,S)=>qa(d,'nav a').every(a=>S(a).textDecorationLine=='none')]]},
+{w:1,n:'ביטי ליד הכותרת',e:'🤖',pal:['header','flex','ai','gap'],t:'התמונה של ביטי והכותרת צריכות לעמוד באותה שורה, וביחד באמצע לגובה: <code>header</code> עם <code>display: flex</code> ו־<code>align-items: center</code>.',
+ start:'',sol:'header {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n',hint:'header { display: flex; align-items: center; }',
+ chk:[['header הוא flex',(d,S)=>S(q(d,'header')).display=='flex'],['align-items: center',(d,S)=>S(q(d,'header')).alignItems=='center'],['ביטי והכותרת באותה שורה',d=>{const a=q(d,'header img').getBoundingClientRect(),b=q(d,'header h1').getBoundingClientRect();return Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<4}]]},
+{w:1,n:'כרטיס בעמודה',e:'⬇️',pal:['card','flex','col','ai'],t:'בתוך כל כרטיס, סדרו את התמונה, הכותרת והפסקה בעמודה ובאמצע: <code>.card</code> עם <code>display: flex</code>, <code>flex-direction: column</code> ו־<code>align-items: center</code>.',
+ start:'main {\n  display: flex;\n  gap: 15px;\n}\n',sol:'main {\n  display: flex;\n  gap: 15px;\n}\n\n.card {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n}\n',hint:'.card { display: flex; flex-direction: column; align-items: center; }',
+ chk:[['הכרטיס הוא flex',(d,S)=>qa(d,'.card').every(c=>S(c).display=='flex')],['בעמודה',(d,S)=>qa(d,'.card').every(c=>S(c).flexDirection=='column')],['באמצע',(d,S)=>qa(d,'.card').every(c=>S(c).alignItems=='center')],['הכרטיסים עדיין בשורה',d=>new Set(qa(d,'.card').map(c=>Math.round(c.getBoundingClientRect().top))).size==1]]},
+{w:2,n:'קישורים שמגיבים',e:'🖱️',pal:['hoverA','color','bg'],t:'כשמרחפים עם העכבר על קישור בתפריט, הוא צריך להחליף צבע. כתבו כלל <code>nav a:hover</code> עם <code>color</code> (ואם בא לכם, גם <code>background-color</code>). אחר כך רחפו בדף שלכם!',
+ start:'nav {\n  display: flex;\n  gap: 20px;\n}\n',sol:'nav {\n  display: flex;\n  gap: 20px;\n}\n\nnav a:hover {\n  color: red;\n}\n',hint:'nav a:hover { color: red; }. בלי רווח לפני :hover!',
+ chk:[['יש כלל a:hover',d=>rulesFor(d,/a:hover/).length>0],['הכלל משנה צבע',d=>rulesFor(d,/a:hover/).some(r=>r.style.color||r.style.backgroundColor)]]},
+{w:2,n:'כרטיס שגדל',e:'🔎',pal:['card','hoverC','scale','trans','cursor'],t:'כשמרחפים על כרטיס, הוא צריך לגדול לאט. <code>.card:hover</code> עם <code>transform: scale(1.1)</code>, ול־<code>.card</code> תנו <code>transition</code> ו־<code>cursor: pointer</code>.',
+ start:'main {\n  display: flex;\n  gap: 15px;\n  justify-content: center;\n}\n',sol:'main {\n  display: flex;\n  gap: 15px;\n  justify-content: center;\n}\n\n.card {\n  transition: transform 0.3s;\n  cursor: pointer;\n}\n\n.card:hover {\n  transform: scale(1.1);\n}\n',hint:'שני כללים: .card { transition: transform 0.3s; cursor: pointer; } ו־.card:hover { transform: scale(1.1); }',
+ chk:[['יש .card:hover עם transform',d=>rulesFor(d,/\.card:hover/).some(r=>r.style.transform&&r.style.transform!='none')],['לכרטיס יש transition',(d,S)=>px(S(q(d,'.card')).transitionDuration)>0],['העכבר הופך ליד',(d,S)=>S(q(d,'.card')).cursor=='pointer']]},
+{w:2,n:'האתר המושלם',e:'🏆',pal:['header','nav','main','card','navA','hoverA','hoverC','flex','gap','jc','wrap','ai','col','nodec','scale','trans','radius'],t:'האתגר האחרון של כל הסדרה! header עם flex ו־align-items, nav עם flex ו־gap, main עם flex, gap ו־flex-wrap, כרטיסים עם פינות עגולות שגדלים בריחוף, וקישורים שמחליפים צבע בריחוף.',
+ start:'',sol:'header {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n}\n\nnav {\n  display: flex;\n  gap: 20px;\n  justify-content: center;\n}\n\nnav a {\n  text-decoration: none;\n}\n\nnav a:hover {\n  color: red;\n}\n\nmain {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 15px;\n  justify-content: center;\n}\n\n.card {\n  border-radius: 14px;\n  transition: transform 0.3s;\n}\n\n.card:hover {\n  transform: scale(1.1);\n}\n',hint:'עברו חלק אחרי חלק: header, nav, main, .card ושני כללי :hover. כל מה שצריך כבר למדתם!',
+ chk:[['header: flex ו־align-items',(d,S)=>S(q(d,'header')).display=='flex'&&S(q(d,'header')).alignItems=='center'],['nav: flex עם gap',(d,S)=>S(q(d,'nav')).display=='flex'&&px(S(q(d,'nav')).columnGap)>=10],['main: flex, gap ו־wrap',(d,S)=>{const m=S(q(d,'main'));return m.display=='flex'&&px(m.columnGap)>=10&&m.flexWrap=='wrap'}],['כרטיסים עם פינות עגולות',(d,S)=>qa(d,'.card').every(c=>px(S(c).borderTopLeftRadius)>=8)],['כרטיס שגדל בריחוף',d=>rulesFor(d,/\.card:hover/).some(r=>r.style.transform&&r.style.transform!='none')],['קישור שמחליף צבע בריחוף',d=>rulesFor(d,/a:hover/).some(r=>r.style.color||r.style.backgroundColor)]]}
+]};
+</script>
+<script src="../web/engine.js"></script>
+</body>
+</html>
