@@ -181,6 +181,7 @@ function lintAll(code){if(!WEB){const e=CSSM?lintCSS(code):lintHTML(code);return
  let e=lintHTML(code.html);if(e)return{...e,f:'html'};e=lintCSS(code.css);if(e)return{...e,f:'css'};
  if(jsErr)return{f:'js',ln:jsErr.ln||1,m:jsMsg(jsErr.m,code.js)};return null}
 function warnAll(code){if(!WEB)return '';const w=[];
+ const lk=code.html.search(LINKRE),bd=code.html.search(/<body\b/i);if(lk>=0&&bd>=0&&lk>bd)w.push('⚠️ ה־<link> נמצא בתוך <body>. את החיבור ל־CSS שמים בתוך <head>, מתחת ל־<title>.');
  if(code.css.trim()&&!LINKRE.test(code.html))w.push('⚠️ ה־CSS לא מחובר לדף: ב־index.html, בתוך <head>, צריך <link rel="stylesheet" href="style.css">');
  if(code.js.trim()&&!SCRRE.test(code.html))w.push('⚠️ ה־JS לא מחובר לדף: ב־index.html, לפני </body>, צריך <script src="script.js"></script>');return w.join('\n')}
 const LINKRE=/<link\b[^>]*\bhref\s*=\s*["']?style\.css["']?[^>]*>/i,SCRRE=/<script\b[^>]*\bsrc\s*=\s*["']?script\.js["']?[^>]*>\s*<\/script>/i;
@@ -282,8 +283,15 @@ ta.addEventListener('keydown',e=>{const v=ta.value,s=ta.selectionStart,ls=v.last
   closeNext=ft=='js'?/^\s*[})\]]/.test(after):ft=='css'?/^\s*\}/.test(after):/^\s*<\//.test(after);
   if(open&&closeNext){ins('\n'+ind+'  \n'+ind);const c=ta.selectionStart-ind.length-1;ta.setSelectionRange(c,c)}else ins('\n'+ind+(open?'  ':''))}});
 $('#pal').onclick=e=>{const b=e.target.closest('.pb');if(!b)return;const[code,,,inline,file]=P.pal[b.dataset.k];if(WEB&&file&&file!=ft)tab(file);mark(0);if(inline){ins(code);return}
- const v=ta.value;let s=ta.selectionStart;if(document.activeElement!==ta&&!ta.dataset.touched){s=v.length;
-  if(WEB&&ft=='html'){const m=v.search(/^[ \t]*(<script\b[^>]*src=|<\/body>)/m);if(m>=0){const ind=v.slice(m).match(/^[ \t]*/)[0],extra=/^[ \t]*<\/body>/.test(v.slice(m))?'  ':'';
+ const v=ta.value;let s=ta.selectionStart;
+ /* באתר שלם: לבלוק שיש לו מקום קבוע (תגיות של head, חיבור ה־JS, או יעד משלו כמו </header>) הוא נכנס תמיד לשם, גם אם הסמן במקום אחר.
+    בלוק אחר נכנס לסמן, ואם עוד לא נגעו בעורך, לפני ה־script שבסוף body */
+ const where=WEB&&ft=='html'?(P.pal[b.dataset.k][5]||(/^<(link|meta|title|style)\b/.test(code)?'</head>':/^<script\b/.test(code)?'</body>':null)):null;
+ const fixed=where&&v.includes(where),fresh=document.activeElement!==ta&&!ta.dataset.touched;
+ if(fixed||fresh){s=v.length;
+  if(WEB&&ft=='html'){
+   const m=fixed?v.lastIndexOf('\n',v.indexOf(where))+1:v.search(/^[ \t]*(<script\b[^>]*src=|<\/body>)/m);
+   if(m>=0){const ind=v.slice(m).match(/^[ \t]*/)[0],extra=/^[ \t]*<\/[a-z]+>/.test(v.slice(m))?'  ':'';
    const txt=code.split('\n').map(l=>ind+extra+l.replace(/\t/g,'  ')).join('\n')+'\n',c=txt.indexOf('|');ta.focus();ta.setSelectionRange(m,m);ins(txt.replace('|',''));
    const pos=c>=0?m+c:m+txt.length-2;ta.setSelectionRange(pos,pos);ta.dataset.touched=1;refresh();return}}}
  const ls=v.lastIndexOf('\n',s-1)+1,le=v.indexOf('\n',s)<0?v.length:v.indexOf('\n',s),line=v.slice(ls,le);let ind=line.match(/^ */)[0],pre='';
