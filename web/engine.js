@@ -211,8 +211,10 @@ function frameHooks(f){const d=f.contentDocument;if(!d)return;d.addEventListener
  if(h.startsWith('#')){const t=d.getElementById(h.slice(1));if(t)t.scrollIntoView({behavior:'smooth'});return}note('🔗 בדף אמיתי, הקישור היה פותח את: '+(h||'(אין href)'),'#1971c2')});
  d.addEventListener('submit',e=>e.preventDefault())}
 let rendering=null;
-function renderIn(fr,code){return new Promise(r=>{const b=WEB&&code.js?URL.createObjectURL(new Blob([guard(code.js)],{type:'text/javascript'})):'';
- fr.onload=()=>{fr.onload=null;frameHooks(fr);if(b)URL.revokeObjectURL(b);r()};fr.srcdoc=doc(code,b)})}
+/* כל טעינה חדשה של אותה מסגרת מסיימת את הקודמת, כדי שבדיקה ישנה לא תחכה לנצח */
+function renderIn(fr,code){if(fr.__end)fr.__end();return new Promise(r=>{const b=WEB&&code.js?URL.createObjectURL(new Blob([guard(code.js)],{type:'text/javascript'})):'';
+ let done=false;const end=()=>{if(done)return;done=true;clearTimeout(t);fr.onload=null;if(fr.__end==end)fr.__end=null;if(b)URL.revokeObjectURL(b);r()},t=setTimeout(end,6000);
+ fr.__end=end;fr.onload=()=>{frameHooks(fr);end()};fr.srcdoc=doc(code,b)})}
 const render=code=>renderIn(view,code);
 const snap=()=>WEB?{...CODE}:ta.value;
 function conShow(){const w=view.contentWindow,o=$('#conO');if(!o||!w)return;const L=(w.__logs||[]).slice(-60);
@@ -294,7 +296,10 @@ function palette(){$('#pal').innerHTML=(lv.pal||[]).map(k=>{const[c,d,ty,,f]=P.p
 /* ---------- שלבים ---------- */
 let LI=0,lv,fails=0,usedSol=false;
 function note(t,c){$('#msg').textContent=t;$('#msg').style.color=c||''}
-async function check(){let r;while(!(r=await evaluate()));const{res,e}=r;
+let checking=false;
+async function check(){if(checking)return;checking=true;clearTimeout(tm);$('#check').disabled=true;note('⏳ בודקים...','#1971c2');
+ try{await check2()}finally{checking=false;$('#check').disabled=false}}
+async function check2(){let r;while(!(r=await evaluate()));const{res,e}=r;
  if(e){if(WEB&&e.f!=ft)tab(e.f);note('🐞 יש שגיאה '+(WEB?'ב־'+FN[e.f]+' ':'')+'בשורה '+e.ln+'. תקנו אותה ונסו שוב.','#e8590c');const top=8+(e.ln-1)*22;if(top<ta.scrollTop||top>ta.scrollTop+ta.clientHeight-30){ta.scrollTop=top-60;sync()}$('.ed').classList.remove('shake');void $('.ed').offsetWidth;$('.ed').classList.add('shake');fails++;solBtn();return}
  const bad=res.findIndex(x=>!x);if(bad<0)return win();
  fails++;solBtn();note('🤔 כמעט! עוד חסר: '+lv.chk[bad][0]+(WEB&&scrErr?'\n🐞 כשבדקנו את הדף (למשל לחצנו על כפתור), הייתה שגיאה ב־'+FN.js+(scrErr.ln?' שורה '+scrErr.ln:'')+': '+jsMsg(scrErr.m,CODE.js):''),'#e8590c')}
