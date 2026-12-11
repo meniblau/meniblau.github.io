@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ביטי בונה אתר שלם: חלק 2</title>
+<link rel="stylesheet" href="../web/engine.css">
+</head>
+<body>
+<script>
+const PG=body=>`<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>מוזיאון הים</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+${body}
+  <script src="script.js"><\/script>
+</body>
+</html>
+`;
+const BASE=`body {
+  background-color: #e7f5ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  color: #1971c2;
+}
+
+input, button {
+  font-size: 18px;
+  padding: 4px 8px;
+}
+`;
+const HID='\n.hidden {\n  display: none;\n}\n';
+const QUIZ=`  <h1>חידון הים 🐳</h1>
+  <h2>מי היונק הגדול ביותר בעולם?</h2>
+  <button class="answer">כריש לבן</button>
+  <button class="answer">לווייתן כחול</button>
+  <button class="answer">תמנון ענק</button>
+  <p id="result"></p>`;
+const GAL=`  <h1>גלריית הים</h1>
+  <img id="big" src="whale.svg" alt="תמונה גדולה" width="160">
+  <div>
+    <img class="thumb" src="fish.svg" alt="דג">
+    <img class="thumb" src="shell.svg" alt="צדף">
+    <img class="thumb" src="crab.svg" alt="סרטן">
+    <img class="thumb" src="octopus.svg" alt="תמנון">
+  </div>`;
+window.PART={id:'web2',mode:'web',flag:'web2Done',emoji:'⚡',title:'ביטי בונה אתר שלם: חלק 2',
+story:'האתר של ביטי מגיב ללחיצות, ועכשיו הוא ילמד <b>לדבר</b> עם המבקרים: לקרוא מה הם כותבים, להחליט לפי תנאים, ולבנות תגיות חדשות מ־JS. בסוף החלק תבנו חידון אמיתי ⚡',
+done:'🎉 האתר של ביטי מדבר עם המבקרים! הוא קורא תיבות טקסט, מחליט עם if, בונה רשימות ומראה ומסתיר דברים. בחלק האחרון תבנו מכל זה אתר שלם.',
+worlds:[
+ {t:'⌨️ עולם 1: קלט מהמבקרים',s:'input, value ו־if',
+  intro:'תיבת <code>&lt;input&gt;</code> מאפשרת למבקרים לכתוב. JS קורא מה כתבו, ומחליט מה לעשות עם זה.',
+  items:[['const name = document.querySelector("#name").value;','<code>value</code> הוא מה שכתוב עכשיו בתיבה. קוראים אותו <b>בתוך</b> הפונקציה של הלחיצה, כדי לקבל את מה שכתבו עד הרגע של הלחיצה.',0,'js'],
+   ['out.textContent = "שלום " + name + "!";','<code>+</code> מחבר טקסטים. שימו לב לרווח שבתוך המירכאות, אחרי «שלום».',{html:'<input id="name" placeholder="איך קוראים לך?"> <button id="b">שלום</button><p id="out"></p>',js:'document.querySelector("#b").addEventListener("click", function () {\n  const name = document.querySelector("#name").value;\n  document.querySelector("#out").textContent = "שלום " + name + "!";\n});'},'js'],
+   ['const n = Number(input.value);','מה שכתוב בתיבה הוא תמיד <b>טקסט</b>, גם כשכתבו מספר. <code>Number()</code> הופך אותו למספר. בלי זה, "2" + "3" נותן "23" (מדביק), ועם זה 2 + 3 נותן 5.',0,'js'],
+   ['if (n == 7) {\n  out.textContent = "נכון!";\n} else {\n  out.textContent = "נסו שוב";\n}','<code>if</code> בודק תנאי. אם הוא נכון, רץ הקוד הראשון. אחרת רץ הקוד של <code>else</code>. בודקים שוויון עם <code>==</code> (שני סימנים!), ויש גם <code>&gt;</code>, <code>&lt;</code> ו־<code>!=</code> (לא שווה).',{html:'<input id="g" type="number" placeholder="נחשו: 1 עד 10"> <button id="b">נחש</button><p id="out"></p>',js:'document.querySelector("#b").addEventListener("click", function () {\n  const n = Number(document.querySelector("#g").value);\n  const out = document.querySelector("#out");\n  if (n == 7) {\n    out.textContent = "נכון! 🎉";\n  } else {\n    out.textContent = "נסו שוב";\n  }\n});'},'js']],
+  tips:'= שם ערך במשתנה. == בודק אם שני דברים שווים.'},
+ {t:'🧱 עולם 2: תגיות חדשות',s:'createElement, appendChild ומערכים',
+  intro:'JS לא רק משנה תגיות שכבר קיימות: הוא יכול <b>ליצור</b> תגיות חדשות ולהכניס אותן לדף. ככה בונים רשימות, תגובות והודעות.',
+  items:[['const li = document.createElement("li");\nli.textContent = "כריש";\nlist.appendChild(li);','<code>createElement</code> יוצר תגית חדשה, אבל היא עוד לא בדף. <code>appendChild</code> מכניס אותה לסוף של תגית אחרת שכבר בדף.',{html:'<ul id="list"><li>דג ליצן</li></ul>',js:'const li = document.createElement("li");\nli.textContent = "כריש";\ndocument.querySelector("#list").appendChild(li);'},'js'],
+   ['const fish = ["דג ליצן", "כריש", "סוסון ים"];\nfor (const f of fish) {\n  console.log(f);\n}','<b>מערך</b> שומר כמה ערכים ברשימה אחת, בתוך <code>[ ]</code>. <code>for (const f of fish)</code> עובר על כל ערך, אחד אחרי השני, ובכל סיבוב <code>f</code> הוא הערך הנוכחי.',0,'js'],
+   ['input.value = "";','כך מרוקנים תיבת טקסט, אחרי שהשתמשו במה שכתוב בה.',0,'js'],
+   ['if (text.trim() == "") {\n  return;\n}','<code>trim()</code> מוריד רווחים מההתחלה ומהסוף. <code>return</code> יוצא מהפונקציה מייד, וכך לא מוסיפים פריט ריק.',0,'js']],
+  tips:'appendChild מוסיף לסוף. אם לוחצים 3 פעמים, יתווספו 3 תגיות.'},
+ {t:'👁️ עולם 3: מראים ומסתירים',s:'toggle, querySelectorAll ו־forEach',
+  intro:'הרבה דברים באתרים הם בעצם תגיות שמוסתרות ומוצגות: תפריטים, תשובות, חלונות. ויש פעמים שרוצים לטפל בהרבה תגיות בבת אחת.',
+  items:[['.hidden {\n  display: none;\n}','<code>display: none</code> מעלים תגית מהדף. JS מוסיף ומוריד את ה־class הזה.',0,'css'],
+   ['box.classList.toggle("hidden");','בכל לחיצה: מסתיר, מראה, מסתיר...',{html:'<button id="b">הצג / הסתר</button><p id="box">אני כאן! 👋</p>',css:'.hidden { display: none; }',js:'document.querySelector("#b").addEventListener("click", function () {\n  document.querySelector("#box").classList.toggle("hidden");\n});'},'js'],
+   ['const imgs = document.querySelectorAll(".thumb");\nimgs.forEach(function (img) {\n  img.addEventListener("click", function () {\n    big.src = img.src;\n  });\n});','<code>querySelectorAll</code> מוצא את <b>כל</b> התגיות שמתאימות לבורר. <code>forEach</code> מריץ פונקציה על כל אחת מהן, וכך לכל תמונה יש מאזין לחיצה משלה.',0,'js'],
+   ['if (btn.textContent == "לווייתן כחול") {\n  result.className = "right";\n}','אפשר לבדוק את הטקסט של כפתור כדי לדעת על מה לחצו. <code>className</code> מחליף את כל ה־class של התגית בבת אחת.',0,'js']],
+  tips:'querySelector מחזיר תגית אחת (הראשונה). querySelectorAll מחזיר את כולן.'}],
+pal:{qBtn:['const btn = document.querySelector("#|");','מצא כפתור','x',0,'js'],click:['btn.addEventListener("click", function () {\n\t|\n});','כשלוחצים','f',0,'js'],
+ val:['const name = document.querySelector("#name").value;','מה שכתבו','x',0,'js'],greet:['document.querySelector("#out").textContent = "שלום " + name + "!";','ברכה','a',0,'js'],
+ numA:['const a = Number(document.querySelector("#a").value);','מספר מ־#a','x',0,'js'],numB:['const b = Number(document.querySelector("#b").value);','מספר מ־#b','x',0,'js'],res:['document.querySelector("#res").textContent = a + b;','הצג סכום','a',0,'js'],
+ guess:['const n = Number(document.querySelector("#guess").value);','הניחוש','x',0,'js'],ifelse:['if (|) {\n\t\n} else {\n\t\n}','אם... אחרת','l',0,'js'],
+ out:['document.querySelector("#out").textContent = "|";','הודעה','a',0,'js'],
+ li:['const li = document.createElement("li");','תגית חדשה','a',0,'js'],liT:['li.textContent = "|";','טקסט','a',0,'js'],app:['document.querySelector("#list").appendChild(li);','הכנס לרשימה','a',0,'js'],
+ forOf:['for (const f of fish) {\n\t|\n}','על כל המערך','l',0,'js'],
+ wish:['const input = document.querySelector("#wish");','מצא את התיבה','x',0,'js'],trim:['if (input.value.trim() == "") {\n\treturn;\n}','לא ריק','l',0,'js'],clear:['input.value = "";','רוקן תיבה','a',0,'js'],
+ hid:['.hidden {\n\tdisplay: none;\n}','כלל .hidden','c',0,'css'],tog:['document.querySelector("#answer").classList.toggle("hidden");','הצג / הסתר','a',0,'js'],
+ all:['const thumbs = document.querySelectorAll(".thumb");','כל התמונות','x',0,'js'],each:['thumbs.forEach(function (img) {\n\t|\n});','לכל אחת','l',0,'js'],
+ imgClick:['img.addEventListener("click", function () {\n\t|\n});','כשלוחצים עליה','f',0,'js'],src:['document.querySelector("#big").src = img.src;','החלף תמונה','a',0,'js'],
+ answers:['const answers = document.querySelectorAll(".answer");','כל התשובות','x',0,'js'],ansEach:['answers.forEach(function (btn) {\n\t|\n});','לכל תשובה','l',0,'js'],
+ ifRight:['if (btn.textContent == "לווייתן כחול") {\n\t|\n} else {\n\t\n}','התשובה הנכונה?','l',0,'js'],cls:['result.className = "right";','class','a',0,'js'],
+ right:['.right {\n\tcolor: green;\n}','כלל .right','c',0,'css'],wrong:['.wrong {\n\tcolor: red;\n}','כלל .wrong','c',0,'css']},
+levels:[
+ {w:0,n:'מה השם שלך?',e:'🙋',tab:'js',pal:['qBtn','click','val','greet'],t:'בדף יש תיבה <code>#name</code>, כפתור <code>#hi</code> ופסקה <code>#out</code>. כשלוחצים על הכפתור, ב־<code>#out</code> צריך להופיע <b>שלום</b> ואחריו השם שכתבו בתיבה. נסו בעצמכם בדף שלכם!',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n  <input id="name" placeholder="איך קוראים לך?">\n  <button id="hi">שלום!</button>\n  <p id="out"></p>'),css:BASE,js:''},
+  sol:{js:'const btn = document.querySelector("#hi");\nbtn.addEventListener("click", function () {\n  const name = document.querySelector("#name").value;\n  document.querySelector("#out").textContent = "שלום " + name + "!";\n});\n'},
+  hint:'בתוך הפונקציה של הלחיצה קוראים את value של #name, ואז: "שלום " + name',
+  chk:[['כותבים «דנה», לוחצים, ומופיע «שלום דנה»',async d=>{await type(q(d,'#name'),'דנה');await click(q(d,'#hi'));return hasTxt(q(d,'#out'),'שלום')&&hasTxt(q(d,'#out'),'דנה')}],['עובד גם עם שם אחר (קוראים את התיבה בזמן הלחיצה)',async d=>{await click(q(d,'#hi'));await type(q(d,'#name'),'יוסי');await click(q(d,'#hi'));return hasTxt(q(d,'#out'),'יוסי')}]]},
+ {w:0,n:'מחשבון דגים',e:'➕',tab:'js',pal:['qBtn','click','numA','numB','res'],t:'ביטי ראה דגים בשתי צלילות. כשלוחצים על <code>#sum</code>, הציגו ב־<code>#res</code> את <b>הסכום</b> של שני המספרים מהתיבות <code>#a</code> ו־<code>#b</code>. זהירות: 2 ועוד 3 צריך לתת 5, ולא 23!',
+  start:{html:PG('  <h1>מחשבון דגים 🐟</h1>\n  <input id="a" type="number" value="2"> +\n  <input id="b" type="number" value="3">\n  <button id="sum">=</button>\n  <b id="res">?</b>'),css:BASE,js:''},
+  sol:{js:'const btn = document.querySelector("#sum");\nbtn.addEventListener("click", function () {\n  const a = Number(document.querySelector("#a").value);\n  const b = Number(document.querySelector("#b").value);\n  document.querySelector("#res").textContent = a + b;\n});\n'},
+  hint:'Number(...value) לכל תיבה, ואז textContent = a + b. בלי Number תקבלו 23.',
+  chk:[['2 + 3 נותן 5',async d=>{await type(q(d,'#a'),'2');await type(q(d,'#b'),'3');await click(q(d,'#sum'));return tx(q(d,'#res'))=='5'}],['10 + 15 נותן 25',async d=>{await type(q(d,'#a'),'10');await type(q(d,'#b'),'15');await click(q(d,'#sum'));return tx(q(d,'#res'))=='25'}]]},
+ {w:0,n:'נחשו את המספר',e:'🎲',tab:'js',pal:['qBtn','click','guess','ifelse','out'],t:'ביטי חושב על המספר <b>7</b>. כשלוחצים על <code>#go</code>: אם בתיבה <code>#guess</code> כתוב 7, הציגו ב־<code>#out</code> הודעה עם המילה <b>נכון</b>. אחרת, הודעה עם <b>נסו שוב</b>.',
+  start:{html:PG('  <h1>נחשו את המספר 🎲</h1>\n  <p>ביטי חושב על מספר בין 1 ל־10</p>\n  <input id="guess" type="number">\n  <button id="go">נחש</button>\n  <p id="out"></p>'),css:BASE,js:''},
+  sol:{js:'const btn = document.querySelector("#go");\nbtn.addEventListener("click", function () {\n  const n = Number(document.querySelector("#guess").value);\n  if (n == 7) {\n    document.querySelector("#out").textContent = "נכון! 🎉";\n  } else {\n    document.querySelector("#out").textContent = "נסו שוב";\n  }\n});\n'},
+  hint:'if (n == 7) { ... "נכון!" ... } else { ... "נסו שוב" ... }',
+  chk:[['ניחוש 7 מציג «נכון»',async d=>{await type(q(d,'#guess'),'7');await click(q(d,'#go'));return hasTxt(q(d,'#out'),'נכון')}],['ניחוש 3 מציג «נסו שוב»',async d=>{await type(q(d,'#guess'),'3');await click(q(d,'#go'));return hasTxt(q(d,'#out'),'נסו שוב')&&!hasTxt(q(d,'#out'),'נכון')}]]},
+ {w:1,n:'פריט חדש',e:'➕',tab:'js',pal:['qBtn','click','li','liT','app'],t:'ברשימה <code>#list</code> יש דג אחד. בכל לחיצה על <code>#add</code>, צרו <code>&lt;li&gt;</code> חדש עם הטקסט <b>כריש</b>, והכניסו אותו לרשימה.',
+  start:{html:PG('  <h1>דגים שראינו</h1>\n  <ul id="list">\n    <li>דג ליצן</li>\n  </ul>\n  <button id="add">🦈 הוסף כריש</button>'),css:BASE,js:''},
+  sol:{js:'const btn = document.querySelector("#add");\nbtn.addEventListener("click", function () {\n  const li = document.createElement("li");\n  li.textContent = "כריש";\n  document.querySelector("#list").appendChild(li);\n});\n'},
+  hint:'בתוך הפונקציה של הלחיצה: createElement("li"), אחר כך textContent, ובסוף appendChild.',
+  chk:[['לחיצה מוסיפה li עם «כריש»',async d=>{await click(q(d,'#add'));const l=qa(d,'#list li');return l.length==2&&tx(l[1])=='כריש'}],['כל לחיצה מוסיפה עוד אחד',async d=>{await click(q(d,'#add'));await click(q(d,'#add'));return qa(d,'#list li').length==3}]]},
+ {w:1,n:'רשימה ממערך',e:'🐠',tab:'js',pal:['forOf','li','liT','app'],t:'הרשימה <code>#list</code> ב־HTML ריקה. ב־<b>script.js</b> כבר יש מערך של דגים. עברו עליו עם <code>for...of</code>, ולכל דג צרו <code>&lt;li&gt;</code> והכניסו אותו לרשימה.',
+  start:{html:PG('  <h1>הדגים של המוזיאון</h1>\n  <ul id="list"></ul>'),css:BASE,js:'const fish = ["דג ליצן", "כריש", "דג חרב", "סוסון ים"];\n\n'},
+  sol:{js:'const fish = ["דג ליצן", "כריש", "דג חרב", "סוסון ים"];\n\nfor (const f of fish) {\n  const li = document.createElement("li");\n  li.textContent = f;\n  document.querySelector("#list").appendChild(li);\n}\n'},
+  hint:'for (const f of fish) { ... } ובתוך הלולאה: li.textContent = f; (בלי מירכאות, כי f הוא משתנה).',
+  chk:[['ברשימה יש 4 פריטים',d=>qa(d,'#list li').length==4],['הפריטים הם הדגים מהמערך, לפי הסדר',d=>qa(d,'#list li').map(tx).join()=='דג ליצן,כריש,דג חרב,סוסון ים'],['ב־HTML אין li (הכל נוצר מ־JS)',(d,S,c)=>!/<li\b/i.test(c.html)&&jsHas(c,/for\s*\(/)]]},
+ {w:1,n:'רשימת משאלות',e:'📝',tab:'js',pal:['wish','qBtn','click','trim','li','liT','app','clear'],t:'מה תרצו לראות בים? כשלוחצים על <code>#add</code>: הוסיפו לרשימה <code>#list</code> פריט עם מה שכתוב בתיבה <code>#wish</code>, ורוקנו את התיבה. אם התיבה ריקה, לא מוסיפים כלום.',
+  start:{html:PG('  <h1>רשימת המשאלות של ביטי</h1>\n  <input id="wish" placeholder="מה תרצו לראות?">\n  <button id="add">הוסף</button>\n  <ul id="list"></ul>'),css:BASE,js:''},
+  sol:{js:'const input = document.querySelector("#wish");\nconst btn = document.querySelector("#add");\nbtn.addEventListener("click", function () {\n  if (input.value.trim() == "") {\n    return;\n  }\n  const li = document.createElement("li");\n  li.textContent = input.value;\n  document.querySelector("#list").appendChild(li);\n  input.value = "";\n});\n'},
+  hint:'קודם בודקים אם ריק (ואז return), אחר כך li.textContent = input.value; appendChild, ובסוף input.value = "";',
+  chk:[['מה שכתבו נוסף לרשימה',async d=>{await type(q(d,'#wish'),'לראות לווייתן');await click(q(d,'#add'));const l=qa(d,'#list li');return l.length==1&&tx(l[0])=='לראות לווייתן'}],['אחרי ההוספה התיבה מתרוקנת',async d=>{await type(q(d,'#wish'),'צב ים');await click(q(d,'#add'));return q(d,'#wish').value==''&&qa(d,'#list li').length==1}],['תיבה ריקה לא מוסיפה כלום',async d=>{await type(q(d,'#wish'),'   ');await click(q(d,'#add'));await type(q(d,'#wish'),'');await click(q(d,'#add'));return qa(d,'#list li').length==0}]]},
+ {w:2,n:'הצג תשובה',e:'🙈',tab:'css',pal:['hid','qBtn','click','tog'],t:'לתשובה <code>#answer</code> יש <code>class="hidden"</code>, אבל עדיין רואים אותה! ב־<b>style.css</b> כתבו את הכלל <code>.hidden</code> שמסתיר. אחר כך ב־<b>script.js</b>: כל לחיצה על <code>#show</code> מראה או מסתירה את התשובה.',
+  start:{html:PG('  <h1>שאלה מהמוזיאון 🤔</h1>\n  <p>לאיזו חיה יש שלושה לבבות?</p>\n  <button id="show">הצג תשובה</button>\n  <p id="answer" class="hidden">לתמנון! 🐙</p>'),css:BASE,js:''},
+  sol:{css:BASE+HID,js:'const btn = document.querySelector("#show");\nbtn.addEventListener("click", function () {\n  document.querySelector("#answer").classList.toggle("hidden");\n});\n'},
+  hint:'ב־CSS: .hidden { display: none; } וב־JS: classList.toggle("hidden") על #answer.',
+  chk:[['בהתחלה התשובה מוסתרת',(d,S)=>S(q(d,'#answer')).display=='none'],['לחיצה מראה את התשובה',async(d,S)=>{await click(q(d,'#show'));return S(q(d,'#answer')).display!='none'}],['לחיצה שנייה מסתירה שוב',async(d,S)=>{await click(q(d,'#show'));await click(q(d,'#show'));return S(q(d,'#answer')).display=='none'}]]},
+ {w:2,n:'גלריה',e:'🖼️',tab:'js',pal:['all','each','imgClick','src'],t:'בגלריה יש תמונה גדולה <code>#big</code> וארבע תמונות קטנות עם <code>class="thumb"</code>. כשלוחצים על תמונה קטנה, התמונה הגדולה צריכה להתחלף בה. השתמשו ב־<code>querySelectorAll</code> וב־<code>forEach</code>.',
+  start:{html:PG(GAL),css:BASE+'\n.thumb {\n  width: 60px;\n  cursor: pointer;\n}\n',js:''},
+  sol:{js:'const thumbs = document.querySelectorAll(".thumb");\nthumbs.forEach(function (img) {\n  img.addEventListener("click", function () {\n    document.querySelector("#big").src = img.src;\n  });\n});\n'},
+  hint:'thumbs.forEach(function (img) { img.addEventListener("click", function () { ... }); }); ובפנים: #big.src = img.src',
+  chk:[['לחיצה על הסרטן מחליפה את התמונה הגדולה',async d=>{await click(qa(d,'.thumb')[2]);return /crab\.svg$/.test(q(d,'#big').src)}],['זה עובד לכל תמונה קטנה',async d=>{await click(qa(d,'.thumb')[0]);const a=/fish\.svg$/.test(q(d,'#big').src);await click(qa(d,'.thumb')[3]);return a&&/octopus\.svg$/.test(q(d,'#big').src)}]]},
+ {w:2,n:'חידון הים',e:'🏆',tab:'css',pal:['right','wrong','answers','ansEach','click','ifRight','cls','out'],t:'האתגר! בדף יש שאלה ושלוש תשובות עם <code>class="answer"</code>. ב־<b>style.css</b> כתבו כללים <code>.right</code> (ירוק) ו־<code>.wrong</code> (אדום). ב־<b>script.js</b>: לחיצה על <b>לווייתן כחול</b> כותבת ב־<code>#result</code> הודעה עם <b>נכון</b> ונותנת לה <code>class="right"</code>. לחיצה על תשובה אחרת כותבת <b>לא נכון</b> עם <code>class="wrong"</code>.',
+  start:{html:PG(QUIZ),css:BASE,js:''},
+  sol:{css:BASE+'\n.right {\n  color: green;\n}\n\n.wrong {\n  color: red;\n}\n',js:'const answers = document.querySelectorAll(".answer");\nconst result = document.querySelector("#result");\nanswers.forEach(function (btn) {\n  btn.addEventListener("click", function () {\n    if (btn.textContent == "לווייתן כחול") {\n      result.textContent = "נכון! 🎉";\n      result.className = "right";\n    } else {\n      result.textContent = "לא נכון, נסו שוב";\n      result.className = "wrong";\n    }\n  });\n});\n'},
+  hint:'answers.forEach(function (btn) { btn.addEventListener("click", function () { if (btn.textContent == "לווייתן כחול") {...} else {...} }); });',
+  chk:[['ב־CSS יש .right ו־.wrong',d=>rulesFor(d,/\.right/).length&&rulesFor(d,/\.wrong/).length],['התשובה הנכונה: «נכון» בירוק',async(d,S)=>{await click(qa(d,'.answer')[1]);const r=q(d,'#result');return hasTxt(r,'נכון')&&!hasTxt(r,'לא נכון')&&r.classList.contains('right')&&notBlack(S(r).color)}],['תשובה לא נכונה: «לא נכון» באדום',async(d,S)=>{await click(qa(d,'.answer')[0]);const r=q(d,'#result');return hasTxt(r,'לא נכון')&&r.classList.contains('wrong')&&notBlack(S(r).color)}],['אחרי טעות ואז תשובה נכונה, רק right נשאר',async d=>{await click(qa(d,'.answer')[2]);await click(qa(d,'.answer')[1]);const r=q(d,'#result');return r.classList.contains('right')&&!r.classList.contains('wrong')}]]}
+]};
+</script>
+<script src="../web/engine.js"></script>
+</body>
+</html>

@@ -78,3 +78,18 @@ details.html pre{direction:ltr;text-align:left;background:#120c24;color:#efe9ff;
 .center{text-align:center}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .shake{animation:shake .3s 2}
+/* אתר שלם: לשוניות קבצים, קונסולה וצבעים של JS */
+.tabs{display:flex;gap:4px;direction:ltr;margin:4px 0 0;flex-wrap:wrap}
+.tab{margin:0;border-radius:10px 10px 0 0;padding:6px 12px;background:#2a1f4a;color:#cfc4f5;font:14px Menlo,Consolas,"Courier New",monospace;border:2px solid transparent;border-bottom:0;position:relative}
+.tab.on{background:#120c24;color:#fff;border-color:var(--acc)}
+.tab.err::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#ff6b6b}
+.tabs+.ed{border-top-left-radius:0}
+.con{margin-top:8px;background:#120c24;color:#efe9ff;border-radius:10px;padding:6px 10px}
+.con small{opacity:.7;font-size:12px}
+#conO{margin:4px 0 0;max-height:120px;min-height:34px;overflow:auto;direction:ltr;text-align:left;font-size:13px;white-space:pre-wrap;unicode-bidi:plaintext}
+#conO div{padding:1px 0;border-bottom:1px solid #fff1}
+.c-ex,.c-err{color:#ff8787;direction:rtl;text-align:right}.c-warn{color:#ffd43b}.c-alert{color:#74c0fc}.c-mut{opacity:.5;direction:rtl;text-align:right}
+#scr{position:absolute;left:-10000px;top:0;width:540px;height:330px;border:0;visibility:hidden}
+.t-kw{color:#ff8fc8}.t-fn{color:#8fd3ff}.t-id{color:#efe9ff}.t-num{color:#ffc078}
+.dfr{width:100%;height:130px;border:1px solid #ccc;border-radius:8px;background:#fff;display:block}
+.fl{display:inline-block;font-size:12px;opacity:.8;direction:ltr;margin-bottom:2px}
