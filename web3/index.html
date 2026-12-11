@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ביטי בונה אתר שלם: חלק 3</title>
+<link rel="stylesheet" href="../web/engine.css">
+</head>
+<body>
+<script>
+const PG=body=>`<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>מוזיאון הים</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+${body}
+  <script src="script.js"><\/script>
+</body>
+</html>
+`;
+const BASE=`body {
+  background-color: #e7f5ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  color: #1971c2;
+}
+
+input, button {
+  font-size: 18px;
+  padding: 4px 8px;
+}
+`;
+const CARD=`
+.card {
+  background-color: white;
+  border-radius: 12px;
+  padding: 8px;
+  width: 130px;
+}
+`;
+const ROW=`
+#cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+`;
+const HID='\n.hidden {\n  display: none;\n}\n';
+const ANIM=`const animals = [
+  { name: "דג ליצן", food: "אצות", img: "fish.svg" },
+  { name: "צדף", food: "פלנקטון", img: "shell.svg" },
+  { name: "סרטן", food: "שאריות", img: "crab.svg" },
+  { name: "תמנון", food: "סרטנים", img: "octopus.svg" }
+];
+`;
+const STATIC=(names,imgs)=>'  <main id="cards">\n'+names.map((n,i)=>`    <div class="card">\n      <img src="${imgs[i]}" alt="${n}" width="60">\n      <h2>${n}</h2>\n    </div>\n`).join('')+'  </main>';
+const SEARCH=STATIC(['דג ליצן','דג חרב','סרטן','תמנון'],['fish.svg','fish.svg','crab.svg','octopus.svg']);
+const JUMP=STATIC(['דג','צדף','סרטן'],['fish.svg','shell.svg','crab.svg']);
+const TABS=`  <h1>מוזיאון הים</h1>
+  <nav>
+    <button class="tab" data-tab="fish">🐟 דגים</button>
+    <button class="tab" data-tab="shells">🐚 צדפים</button>
+    <button class="tab" data-tab="crabs">🦀 סרטנים</button>
+  </nav>
+  <section id="fish" class="panel">
+    <h2>אגף הדגים</h2>
+    <p>דגים שוחים בלהקות גדולות.</p>
+  </section>
+  <section id="shells" class="panel hidden">
+    <h2>אגף הצדפים</h2>
+    <p>צדפים נוצצים מכל חופי העולם.</p>
+  </section>
+  <section id="crabs" class="panel hidden">
+    <h2>אגף הסרטנים</h2>
+    <p>סרטנים הולכים הצידה.</p>
+  </section>`;
+const vis=(d,S)=>qa(d,'.card').filter(c=>S(c).display!='none').map(c=>tx(q(c,'h2')));
+const pvis=(d,S)=>qa(d,'.panel').filter(c=>S(c).display!='none').map(c=>c.id).join();
+window.PART={id:'web3',mode:'web',flag:'web3Done',emoji:'🌐',title:'ביטי בונה אתר שלם: חלק 3',
+story:'החלק האחרון! ביטי בונה את האתר המלא של מוזיאון הים, כמו שבונים אתרים אמיתיים: הנתונים שמורים ב־JS, והקוד בונה מהם את הדף. בדרך תלמדו אובייקטים, חיפוש, טיימרים, טפסים ולשוניות 🌐',
+done:'🏆 סיימתם את כל הסדרה של ביטי! בניתם אתר שלם בשלוש השפות של האינטרנט: HTML למבנה, CSS לעיצוב ו־JavaScript לפעולה. עם מה שלמדתם אפשר לבנות כל אתר שתדמיינו!',
+worlds:[
+ {t:'🗂️ עולם 1: נתונים',s:'אובייקטים, מערך של אובייקטים וחיפוש',
+  intro:'באתרים אמיתיים, המידע (שמות, תמונות, מחירים) שמור בנפרד, וה־JS בונה ממנו את הדף. ככה מוסיפים מוצר או חיה חדשה בשורה אחת, בלי לגעת ב־HTML.',
+  items:[['const fish = {\n  name: "דג ליצן",\n  food: "אצות",\n  img: "fish.svg"\n};','<b>אובייקט</b> שומר כמה פרטים על דבר אחד, בתוך <code>{ }</code>. לכל פרט יש שם, נקודתיים וערך. מגיעים לפרט עם נקודה: <code>fish.name</code> הוא "דג ליצן".',0,'js'],
+   ['card.innerHTML = `<h2>${fish.name}</h2>`;','<code>innerHTML</code> מכניס HTML שלם לתוך תגית. כשכותבים טקסט בין <b>גרשיים הפוכים</b> ` (המקש שליד 1), אפשר לשים בתוכו ערכים עם <code>${...}</code>.',{html:'<div id="card"></div>',js:'const fish = { name: "דג ליצן", food: "אצות" };\ndocument.querySelector("#card").innerHTML = `<h2>${fish.name}</h2><p>אוכל: ${fish.food}</p>`;'},'js'],
+   ['for (const a of animals) {\n  const card = document.createElement("div");\n  card.className = "card";\n  card.innerHTML = `<h2>${a.name}</h2>`;\n  cards.appendChild(card);\n}','מערך של אובייקטים, ולולאה שיוצרת כרטיס לכל אחד. <code>className</code> נותן לתגית החדשה class.',0,'js'],
+   ['search.addEventListener("input", function () {\n  console.log(search.value);\n});','האירוע <code>"input"</code> קורה <b>בכל פעם שמקלידים</b> אות בתיבה, בלי ללחוץ על כפתור.',0,'js'],
+   ['name.includes("דג")','<code>includes</code> בודק אם טקסט מכיל טקסט אחר: "דג ליצן".includes("דג") נותן true.',0,'js']],
+  tips:'בין פרטים באובייקט, ובין אובייקטים במערך, שמים פסיק.'},
+ {t:'⏱️ עולם 2: זמן ותנועה',s:'setTimeout, setInterval ואנימציה',
+  intro:'JS יכול להריץ קוד <b>אחר כך</b>: בעוד שנייה, או כל שנייה מחדש. ככה עושים שעונים, הודעות קופצות ואנימציות.',
+  items:[['setTimeout(function () {\n  msg.textContent = "בום!";\n}, 1000);','<code>setTimeout</code> מריץ פונקציה <b>פעם אחת</b>, אחרי זמן שכתוב באלפיות שנייה: 1000 זה שנייה אחת.',{html:'<p id="msg">מחכים שנייה...</p>',js:'setTimeout(function () {\n  document.querySelector("#msg").textContent = "בום! 💥";\n}, 1000);'},'js'],
+   ['let seconds = 0;\nsetInterval(function () {\n  seconds++;\n  clock.textContent = seconds;\n}, 1000);','<code>setInterval</code> מריץ שוב ושוב, כל פרק זמן. מצוין לשעונים ולמשחקים.',{html:'<b id="clock">0</b> שניות',js:'let seconds = 0;\nsetInterval(function () {\n  seconds++;\n  document.querySelector("#clock").textContent = seconds;\n}, 1000);'},'js'],
+   ['let timer = setInterval(...);\nclearInterval(timer);','<code>setInterval</code> מחזיר מספר מזהה. שומרים אותו במשתנה, ו־<code>clearInterval</code> עם המספר הזה עוצר את החזרה.',0,'js'],
+   ['card.classList.add("jump");\nsetTimeout(function () {\n  card.classList.remove("jump");\n}, 500);','אנימציה: CSS מגדיר איך התנועה נראית (transition ו־transform), ו־JS מוסיף class, ומוריד אותו אחרי חצי שנייה.',0,'js']],
+  tips:'אחרי setTimeout הקוד ממשיך מייד לשורה הבאה. הפונקציה שבתוכו רצה רק כשהזמן עובר.'},
+ {t:'🏁 עולם 3: אתר אמיתי',s:'טפסים, לשוניות והאתר השלם',
+  intro:'כמעט בכל אתר יש טופס ותפריט שמחליף תוכן. בעולם הזה תבנו אותם, ובסוף את האתר המלא של ביטי.',
+  items:[['form.addEventListener("submit", function (e) {\n  e.preventDefault();\n});','כשטופס נשלח, הדפדפן רגיל לטעון דף חדש. <code>e.preventDefault()</code> עוצר את זה, וכך JS מטפל בטופס בעצמו. ה־<code>e</code> הוא האירוע עצמו.',0,'js'],
+   ['<button class="tab" data-tab="fish">דגים</button>','מאפיין שמתחיל ב־<code>data-</code> הוא מקום לשמור מידע משלנו על תגית. ב־JS קוראים אותו עם <code>btn.dataset.tab</code>.',0,'html'],
+   ['document.querySelector("#" + btn.dataset.tab)','אפשר לבנות בורר מחיבור של טקסטים: "#" + "fish" נותן "#fish".',0,'js'],
+   ['for (const a of animals) {\n  let likes = 0;\n  ...\n  const btn = card.querySelector(".like");\n  btn.addEventListener("click", function () {\n    likes++;\n    btn.textContent = "❤️ " + likes;\n  });\n}','משתנה שנוצר <b>בתוך</b> הלולאה הוא נפרד לכל כרטיס, ולכן לכל כרטיס יש מונה לייקים משלו. <code>card.querySelector</code> מחפש רק בתוך הכרטיס הזה.',0,'js']],
+  tips:'תגית שנוצרה ב־JS היא תגית רגילה לכל דבר: אפשר לעצב אותה ב־CSS ולהוסיף לה מאזינים.'}],
+pal:{inner:['document.querySelector("#card").innerHTML = `|`;','innerHTML','a',0,'js'],tImg:['<img src="${fish.img}" alt="${fish.name}" width="80">','תמונה מהאובייקט','t',1,'js'],tName:['<h2>${fish.name}</h2>','שם','t',1,'js'],tFood:['<p>אוכל: ${fish.food}</p>','אוכל','t',1,'js'],
+ rowCss:['#cards {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\tgap: 10px;\n\tjustify-content: center;\n}','כרטיסים בשורה','c',0,'css'],
+ qCards:['const cards = document.querySelector("#cards");','מצא את #cards','x',0,'js'],forA:['for (const a of animals) {\n\t|\n}','על כל החיות','l',0,'js'],
+ div:['const card = document.createElement("div");\ncard.className = "card";','כרטיס חדש','a',0,'js'],cardInner:['card.innerHTML = `<img src="${a.img}" alt="${a.name}" width="60">\n<h2>${a.name}</h2>\n<p>אוכל: ${a.food}</p>`;','תוכן הכרטיס','a',0,'js'],app:['cards.appendChild(card);','הכנס לדף','a',0,'js'],
+ qSearch:['const search = document.querySelector("#search");','מצא את החיפוש','x',0,'js'],onInput:['search.addEventListener("input", function () {\n\t|\n});','כשמקלידים','f',0,'js'],
+ eachCard:['document.querySelectorAll(".card").forEach(function (card) {\n\t|\n});','לכל כרטיס','l',0,'js'],
+ ifInc:['if (card.querySelector("h2").textContent.includes(search.value)) {\n\tcard.classList.remove("hidden");\n} else {\n\tcard.classList.add("hidden");\n}','להראות או להסתיר','l',0,'js'],
+ timeout:['setTimeout(function () {\n\t|\n}, 1000);','אחרי שנייה','f',0,'js'],msg:['document.querySelector("#msg").textContent = "|";','הודעה','a',0,'js'],
+ sec:['let seconds = 0;\nlet timer;','משתנים','s',0,'js'],qStart:['document.querySelector("#start").addEventListener("click", function () {\n\t|\n});','כשלוחצים «התחל»','f',0,'js'],
+ interval:['timer = setInterval(function () {\n\t|\n}, 1000);','כל שנייה','f',0,'js'],tick:['seconds++;\ndocument.querySelector("#sec").textContent = seconds;','שנייה עוברת','a',0,'js'],
+ qStop:['document.querySelector("#stop").addEventListener("click", function () {\n\t|\n});','כשלוחצים «עצור»','f',0,'js'],clear:['clearInterval(timer);','עצור','a',0,'js'],
+ trans:['transition: transform 0.3s;','תנועה רכה','c',0,'css'],jumpCss:['.jump {\n\ttransform: translateY(-20px) scale(1.1);\n}','כלל .jump','c',0,'css'],
+ cardClick:['card.addEventListener("click", function () {\n\t|\n});','כשלוחצים על הכרטיס','f',0,'js'],jumpJs:['card.classList.add("jump");\nsetTimeout(function () {\n\tcard.classList.remove("jump");\n}, 500);','קפיצה','a',0,'js'],
+ qForm:['const form = document.querySelector("#join");','מצא את הטופס','x',0,'js'],onSubmit:['form.addEventListener("submit", function (e) {\n\te.preventDefault();\n\t|\n});','כששולחים','f',0,'js'],
+ nameV:['const name = document.querySelector("#name").value.trim();','השם','x',0,'js'],ifEmpty:['if (name == "") {\n\t|\n} else {\n\t\n}','ריק?','l',0,'js'],
+ qMsg:['const msg = document.querySelector("#msg");','מצא את #msg','x',0,'js'],err:['msg.textContent = "נא לכתוב שם";\nmsg.className = "error";','הודעת שגיאה','a',0,'js'],thanks:['msg.textContent = "תודה, " + name + "! נרשמת למועדון הצוללים 🤿";\nmsg.className = "ok";','תודה','a',0,'js'],
+ tabsAll:['document.querySelectorAll(".tab").forEach(function (btn) {\n\t|\n});','לכל לשונית','l',0,'js'],btnClick:['btn.addEventListener("click", function () {\n\t|\n});','כשלוחצים','f',0,'js'],
+ hideAll:['document.querySelectorAll(".panel").forEach(function (p) {\n\tp.classList.add("hidden");\n});','הסתר הכל','a',0,'js'],showOne:['document.querySelector("#" + btn.dataset.tab).classList.remove("hidden");','הצג את הנבחר','a',0,'js'],
+ mainC:['<main id="cards"></main>','main','t',0,'html'],cardCss:['.card {\n\t|\n}','.card','c',0,'css'],radius:['border-radius: 12px;','פינות','c',0,'css'],
+ likes:['let likes = 0;','מונה לכרטיס','s',0,'js'],likeInner:['card.innerHTML = `<img src="${a.img}" alt="${a.name}" width="60">\n<h2>${a.name}</h2>\n<button class="like">❤️ 0</button>`;','כרטיס עם לייק','a',0,'js'],
+ likeBtn:['const btn = card.querySelector(".like");\nbtn.addEventListener("click", function () {\n\tlikes++;\n\tbtn.textContent = "❤️ " + likes;\n});','כפתור לייק','f',0,'js']},
+levels:[
+ {w:0,n:'כרטיס מאובייקט',e:'🐠',tab:'js',pal:['inner','tImg','tName','tFood'],t:'ב־<b>script.js</b> יש אובייקט <code>fish</code>. מלאו את <code>#card</code> (שריק ב־HTML) עם <code>innerHTML</code>: תמונה מ־<code>fish.img</code>, כותרת h2 עם <code>fish.name</code> ופסקה עם <code>fish.food</code>.',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n  <div id="card" class="card"></div>'),css:BASE+CARD+'\n#card {\n  margin: 0 auto;\n}\n',js:'const fish = {\n  name: "דג ליצן",\n  food: "אצות",\n  img: "fish.svg"\n};\n\n'},
+  sol:{js:'const fish = {\n  name: "דג ליצן",\n  food: "אצות",\n  img: "fish.svg"\n};\n\ndocument.querySelector("#card").innerHTML = `<img src="${fish.img}" alt="${fish.name}" width="80">\n  <h2>${fish.name}</h2>\n  <p>אוכל: ${fish.food}</p>`;\n'},
+  hint:'עם גרשיים הפוכים: innerHTML = `<img src="${fish.img}"> <h2>${fish.name}</h2> <p>אוכל: ${fish.food}</p>`;',
+  chk:[['בכרטיס יש את התמונה של הדג',d=>loaded(q(d,'#card img'))&&/fish\.svg$/.test(q(d,'#card img').src)],['כותרת h2 עם «דג ליצן»',d=>tx(q(d,'#card h2'))=='דג ליצן'],['פסקה עם «אצות»',d=>hasTxt(q(d,'#card p'),'אצות')],['הנתונים מגיעים מהאובייקט (fish.name)',(d,S,c)=>!c.html.includes('דג ליצן')&&jsHas(c,/fish\.name/)&&jsHas(c,/fish\.food/)]]},
+ {w:0,n:'כרטיסים ממערך',e:'🗂️',tab:'js',pal:['qCards','forA','div','cardInner','app','rowCss'],t:'עכשיו יש מערך <code>animals</code> עם 4 חיות. ב־<b>script.js</b> צרו כרטיס <code>div.card</code> לכל חיה (תמונה, שם ואוכל) והכניסו אותו ל־<code>#cards</code>. ב־<b>style.css</b> סדרו את <code>#cards</code> בשורה עם flex.',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n  <main id="cards"></main>'),css:BASE+CARD,js:ANIM+'\n'},
+  sol:{css:BASE+CARD+ROW,js:ANIM+'\nconst cards = document.querySelector("#cards");\nfor (const a of animals) {\n  const card = document.createElement("div");\n  card.className = "card";\n  card.innerHTML = `<img src="${a.img}" alt="${a.name}" width="60">\n    <h2>${a.name}</h2>\n    <p>אוכל: ${a.food}</p>`;\n  cards.appendChild(card);\n}\n'},
+  hint:'for (const a of animals) { createElement("div"), className = "card", innerHTML עם ${a.name}, ואז appendChild }',
+  chk:[['ב־#cards יש 4 כרטיסים עם class="card"',d=>qa(d,'#cards > .card').length==4],['השמות לפי הסדר במערך',d=>qa(d,'#cards .card h2').map(tx).join()=='דג ליצן,צדף,סרטן,תמנון'],['בכל כרטיס יש תמונה',d=>qa(d,'#cards .card').every(c=>loaded(q(c,'img')))],['#cards מסודר בשורה (flex)',(d,S)=>S(q(d,'#cards')).display=='flex']]},
+ {w:0,n:'חיפוש',e:'🔎',tab:'js',pal:['qSearch','onInput','eachCard','ifInc'],t:'הוסיפו חיפוש! בכל פעם שמקלידים בתיבה <code>#search</code> (האירוע <code>"input"</code>), הציגו רק את הכרטיסים שהשם שלהם (ב־h2) מכיל את מה שכתוב. את השאר הסתירו עם ה־class <code>hidden</code>.',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n  <input id="search" placeholder="🔎 חיפוש חיה">\n'+SEARCH),css:BASE+CARD+ROW+HID,js:''},
+  sol:{js:'const search = document.querySelector("#search");\nsearch.addEventListener("input", function () {\n  document.querySelectorAll(".card").forEach(function (card) {\n    if (card.querySelector("h2").textContent.includes(search.value)) {\n      card.classList.remove("hidden");\n    } else {\n      card.classList.add("hidden");\n    }\n  });\n});\n'},
+  hint:'בתוך האירוע "input": לכל כרטיס, אם card.querySelector("h2").textContent.includes(search.value) מורידים hidden, אחרת מוסיפים.',
+  chk:[['הקלדת «דג» משאירה רק את שני הדגים',async(d,S)=>{await type(q(d,'#search'),'דג');return vis(d,S).join()=='דג ליצן,דג חרב'}],['הקלדת «תמנון» משאירה רק את התמנון',async(d,S)=>{await type(q(d,'#search'),'תמנון');return vis(d,S).join()=='תמנון'}],['כשמוחקים את החיפוש, כולם חוזרים',async(d,S)=>{await type(q(d,'#search'),'סרטן');await type(q(d,'#search'),'');return vis(d,S).length==4}]]},
+ {w:1,n:'הודעה מאוחרת',e:'⏳',tab:'js',pal:['timeout','msg'],t:'ביטי צולל! השתמשו ב־<code>setTimeout</code> כדי שאחרי <b>שנייה</b> (1000) הטקסט של <code>#msg</code> יתחלף ל־<b>ביטי מצא אוצר! 💎</b>.',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n  <p id="msg">ביטי צולל... 🤿</p>'),css:BASE,js:''},
+  sol:{js:'setTimeout(function () {\n  document.querySelector("#msg").textContent = "ביטי מצא אוצר! 💎";\n}, 1000);\n'},
+  hint:'setTimeout(function () { ... textContent = "ביטי מצא אוצר! 💎"; }, 1000);',
+  chk:[['בהתחלה ביטי עדיין צולל',(d,S,c)=>hasTxt(q(d,'#msg'),'צולל')&&jsHas(c,/setTimeout/)],['אחרי שנייה כתוב «אוצר»',async d=>{await wait(1500);return hasTxt(q(d,'#msg'),'אוצר')}]]},
+ {w:1,n:'שעון צלילה',e:'⏱️',tab:'js',pal:['sec','qStart','interval','tick','qStop','clear'],t:'בנו שעון צלילה: לחיצה על <code>#start</code> מתחילה לספור שניות ב־<code>#sec</code> עם <code>setInterval</code>, ולחיצה על <code>#stop</code> עוצרת עם <code>clearInterval</code>.',
+  start:{html:PG('  <h1>שעון צלילה ⏱️</h1>\n  <p><b id="sec">0</b> שניות מתחת למים</p>\n  <button id="start">▶️ התחל</button>\n  <button id="stop">⏹️ עצור</button>'),css:BASE,js:''},
+  sol:{js:'let seconds = 0;\nlet timer;\n\ndocument.querySelector("#start").addEventListener("click", function () {\n  timer = setInterval(function () {\n    seconds++;\n    document.querySelector("#sec").textContent = seconds;\n  }, 1000);\n});\n\ndocument.querySelector("#stop").addEventListener("click", function () {\n  clearInterval(timer);\n});\n'},
+  hint:'שני משתנים למעלה: let seconds = 0; let timer; ב־start: timer = setInterval(...). ב־stop: clearInterval(timer);',
+  chk:[['אחרי «התחל» השעון סופר שניות',async d=>{await wait(1100);if(tx(q(d,'#sec'))!='0')return false;await click(q(d,'#start'));await wait(2200);const n=+tx(q(d,'#sec'));return n>=2&&n<=3}],['«עצור» עוצר את השעון',async d=>{await click(q(d,'#start'));await wait(1300);await click(q(d,'#stop'));const a=tx(q(d,'#sec'));await wait(1300);return +a>=1&&tx(q(d,'#sec'))==a}]]},
+ {w:1,n:'כרטיס קופץ',e:'🐬',tab:'css',pal:['cardCss','trans','jumpCss','eachCard','cardClick','jumpJs'],t:'כשלוחצים על כרטיס, הוא צריך לקפוץ! ב־<b>style.css</b>: תנו ל־<code>.card</code> את <code>transition: transform 0.3s;</code> וכתבו כלל <code>.jump</code> עם <code>transform</code>. ב־<b>script.js</b>: לחיצה על כרטיס מוסיפה לו <code>jump</code>, ואחרי חצי שנייה (500) מורידה.',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n'+JUMP),css:BASE+CARD+ROW,js:''},
+  sol:{css:BASE+CARD.replace('  width: 130px;\n','  width: 130px;\n  transition: transform 0.3s;\n')+ROW+'\n.jump {\n  transform: translateY(-20px) scale(1.1);\n}\n',js:'document.querySelectorAll(".card").forEach(function (card) {\n  card.addEventListener("click", function () {\n    card.classList.add("jump");\n    setTimeout(function () {\n      card.classList.remove("jump");\n    }, 500);\n  });\n});\n'},
+  hint:'ב־CSS: .jump { transform: translateY(-20px) scale(1.1); }. ב־JS: לכל כרטיס, בלחיצה classList.add("jump") ו־setTimeout שמוריד אותו.',
+  chk:[['לכרטיסים יש transition',(d,S)=>S(q(d,'.card')).transitionDuration!='0s'],['ב־CSS יש כלל .jump עם transform',d=>rulesFor(d,/\.jump/).some(r=>r.style.transform&&r.style.transform!='none')],['לחיצה מקפיצה רק את הכרטיס שלחצו עליו',async d=>{await click(qa(d,'.card')[1]);return qa(d,'.card')[1].classList.contains('jump')&&!qa(d,'.card')[0].classList.contains('jump')}],['אחרי חצי שנייה הכרטיס חוזר',async d=>{await click(qa(d,'.card')[2]);await wait(1000);return !qa(d,'.card')[2].classList.contains('jump')}]]},
+ {w:2,n:'טופס הרשמה',e:'📮',tab:'js',pal:['qForm','onSubmit','nameV','qMsg','ifEmpty','err','thanks'],t:'מועדון הצוללים של ביטי! כששולחים את הטופס <code>#join</code> (האירוע <code>"submit"</code>), עצרו את טעינת הדף עם <code>e.preventDefault()</code>. אם השם ריק, כתבו ב־<code>#msg</code> <b>נא לכתוב שם</b>. אחרת, כתבו <b>תודה</b> ואת השם.',
+  start:{html:PG('  <h1>מועדון הצוללים 🤿</h1>\n  <form id="join">\n    <label for="name">שם:</label>\n    <input id="name">\n    <button>הרשמה</button>\n  </form>\n  <p id="msg"></p>'),css:BASE+'\n.error {\n  color: red;\n}\n\n.ok {\n  color: green;\n}\n',js:''},
+  sol:{js:'const form = document.querySelector("#join");\nform.addEventListener("submit", function (e) {\n  e.preventDefault();\n  const name = document.querySelector("#name").value.trim();\n  const msg = document.querySelector("#msg");\n  if (name == "") {\n    msg.textContent = "נא לכתוב שם";\n    msg.className = "error";\n  } else {\n    msg.textContent = "תודה, " + name + "! נרשמת למועדון הצוללים 🤿";\n    msg.className = "ok";\n  }\n});\n'},
+  hint:'form.addEventListener("submit", function (e) { e.preventDefault(); ... if (name == "") {...} else {...} });',
+  chk:[['שליחה עם שם ריק: «נא לכתוב שם»',async d=>{await submit(q(d,'#join'));return hasTxt(q(d,'#msg'),'נא לכתוב שם')}],['שליחה עם «נועה»: «תודה» והשם',async d=>{await type(q(d,'#name'),'נועה');await submit(q(d,'#join'));return hasTxt(q(d,'#msg'),'תודה')&&hasTxt(q(d,'#msg'),'נועה')}],['יש e.preventDefault() באירוע submit',(d,S,c)=>jsHas(c,/["']submit["']/)&&jsHas(c,/preventDefault\(\)/)]]},
+ {w:2,n:'לשוניות',e:'📑',tab:'js',pal:['tabsAll','btnClick','hideAll','showOne'],t:'במוזיאון יש שלושה אגפים, ורואים רק אחד בכל פעם. כשלוחצים על לשונית (<code>.tab</code>), הסתירו את כל ה־<code>.panel</code>, והראו רק את האגף שה־id שלו כתוב ב־<code>data-tab</code> של הלשונית.',
+  start:{html:PG(TABS),css:BASE+HID+'\n.panel {\n  background-color: white;\n  border-radius: 12px;\n  padding: 10px;\n  margin: 10px;\n}\n',js:''},
+  sol:{js:'document.querySelectorAll(".tab").forEach(function (btn) {\n  btn.addEventListener("click", function () {\n    document.querySelectorAll(".panel").forEach(function (p) {\n      p.classList.add("hidden");\n    });\n    document.querySelector("#" + btn.dataset.tab).classList.remove("hidden");\n  });\n});\n'},
+  hint:'לכל .tab: בלחיצה, קודם מוסיפים hidden לכל .panel, ואז מורידים hidden מ־"#" + btn.dataset.tab',
+  chk:[['בהתחלה רואים רק את הדגים',(d,S)=>pvis(d,S)=='fish'],['לחיצה על «צדפים» מראה רק צדפים',async(d,S)=>{await click(qa(d,'.tab')[1]);return pvis(d,S)=='shells'}],['אפשר לעבור בין כל הלשוניות',async(d,S)=>{await click(qa(d,'.tab')[2]);const a=pvis(d,S)=='crabs';await click(qa(d,'.tab')[0]);return a&&pvis(d,S)=='fish'}]]},
+ {w:2,n:'האתר של ביטי',e:'🏆',tab:'html',pal:['mainC','rowCss','cardCss','radius','qCards','forA','div','likes','likeInner','app','likeBtn'],t:'האתגר האחרון של כל הסדרה! ב־<b>index.html</b> הוסיפו <code>&lt;main id="cards"&gt;</code> ריק. ב־<b>style.css</b> סדרו את <code>#cards</code> עם flex ו־flex-wrap, ותנו לכרטיסים פינות עגולות. ב־<b>script.js</b> צרו כרטיס לכל חיה במערך, ובכל כרטיס כפתור <code>.like</code> שמתחיל ב־<b>❤️ 0</b> וסופר לייקים <b>רק לכרטיס שלו</b>.',
+  start:{html:PG('  <header>\n    <h1>מוזיאון הים של ביטי 🤖</h1>\n  </header>'),css:BASE,js:ANIM+'\n'},
+  sol:{html:PG('  <header>\n    <h1>מוזיאון הים של ביטי 🤖</h1>\n  </header>\n  <main id="cards"></main>'),css:BASE+ROW+CARD,js:ANIM+'\nconst cards = document.querySelector("#cards");\nfor (const a of animals) {\n  let likes = 0;\n  const card = document.createElement("div");\n  card.className = "card";\n  card.innerHTML = `<img src="${a.img}" alt="${a.name}" width="60">\n    <h2>${a.name}</h2>\n    <button class="like">❤️ 0</button>`;\n  cards.appendChild(card);\n  const btn = card.querySelector(".like");\n  btn.addEventListener("click", function () {\n    likes++;\n    btn.textContent = "❤️ " + likes;\n  });\n}\n'},
+  hint:'עברו קובץ אחרי קובץ: main ב־HTML, #cards ו־.card ב־CSS, ולולאה ב־JS. let likes = 0; בתוך הלולאה, כדי שלכל כרטיס יהיה מונה משלו.',
+  chk:[['ב־index.html יש main#cards בלי כרטיסים',(d,S,c)=>q(d,'main#cards')&&!/class="card"/.test(c.html)],['JS יצר 4 כרטיסים עם תמונה ושם',d=>qa(d,'#cards > .card').length==4&&qa(d,'#cards .card').every(c=>loaded(q(c,'img'))&&tx(q(c,'h2')))],['#cards עם flex ו־flex-wrap',(d,S)=>S(q(d,'#cards')).display=='flex'&&S(q(d,'#cards')).flexWrap=='wrap'],['לכרטיסים פינות עגולות',(d,S)=>qa(d,'.card').length&&qa(d,'.card').every(c=>px(S(c).borderTopLeftRadius)>=8)],['לייק סופר רק לכרטיס שלו',async d=>{const b=qa(d,'.card .like');if(b.length<2||!hasTxt(b[0],'0'))return false;await click(b[0]);await click(b[0]);return hasTxt(b[0],'2')&&hasTxt(b[1],'0')}]]}
+]};
+</script>
+<script src="../web/engine.js"></script>
+</body>
+</html>

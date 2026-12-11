@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ביטי בונה אתר שלם: חלק 1</title>
+<link rel="stylesheet" href="../web/engine.css">
+</head>
+<body>
+<script>
+/* שלד של דף: body מוזח בשני רווחים */
+const PG=(body,link=true,script=true)=>`<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>מוזיאון הים</title>
+${link?'  <link rel="stylesheet" href="style.css">\n':''}</head>
+<body>
+${body}
+${script?'  <script src="script.js"><\/script>\n':''}</body>
+</html>
+`;
+const BASE=`body {
+  background-color: #e7f5ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  color: #1971c2;
+}
+`;
+const CARDS=`  <main>
+    <section id="fish" class="card">
+      <img src="fish.svg" alt="דג" width="60">
+      <h2>דגים</h2>
+    </section>
+    <section id="shells" class="card">
+      <img src="shell.svg" alt="צדף" width="60">
+      <h2>צדפים</h2>
+    </section>
+    <section id="crabs" class="card">
+      <img src="crab.svg" alt="סרטן" width="60">
+      <h2>סרטנים</h2>
+    </section>
+  </main>`;
+const CARDCSS=BASE+`
+main {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.card {
+  background-color: white;
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+`;
+window.PART={id:'web1',mode:'web',flag:'web1Done',emoji:'🔌',title:'ביטי בונה אתר שלם: חלק 1',
+story:'האתר של מוזיאון הים כבר בנוי ומעוצב, אבל הוא לא <b>עושה</b> כלום. עכשיו ביטי מוסיף לו את השפה השלישית, <b>JavaScript</b>, שאיתה הדף מגיב ללחיצות ומשתנה. מעכשיו עובדים כמו באתר אמיתי, עם שלושה קבצים: <b>index.html</b>, <b>style.css</b> ו־<b>script.js</b> 🔌',
+done:'🎉 האתר של ביטי חי! הוא מחובר לשלושה קבצים, משנה את עצמו ומגיב ללחיצות. בחלק הבא הדף ידבר עם המבקרים: תיבות טקסט, תנאים ותגיות חדשות שנוצרות מ־JS.',
+worlds:[
+ {t:'📁 עולם 1: שלושה קבצים',s:'HTML, CSS ו־JS עובדים ביחד',
+  intro:'אתר אמיתי בנוי בדרך כלל משלושה קבצים: <b>index.html</b> אומר <b>מה</b> יש בדף, <b>style.css</b> אומר <b>איך</b> הוא נראה, ו־<b>script.js</b> אומר מה הדף <b>עושה</b>. קובץ ה־HTML הוא זה שמחבר את כולם. למעלה מעל הקוד יש לשוניות: לוחצים עליהן כדי לעבור בין הקבצים.',
+  items:[['<link rel="stylesheet" href="style.css">','שורה בתוך <code>&lt;head&gt;</code> שמחברת את קובץ העיצוב. בלעדיה, הדף לא יודע ש־style.css קיים.',0,'html'],
+   ['<script src="script.js"><\/script>','מחברת את קובץ ה־JS. שמים אותה בסוף ה־<code>&lt;body&gt;</code>, לפני <code>&lt;/body&gt;</code>, כדי שכל התגיות כבר יהיו בדף כשהקוד מתחיל לרוץ.',0,'html'],
+   ['console.log("שלום!");\nconsole.log(2 + 3);','<code>console.log</code> כותב הודעה ל<b>קונסולה</b>, החלון השחור מתחת לדף. הדף עצמו לא משתנה. מתכנתים משתמשים בקונסולה כדי לבדוק מה קורה בקוד. אפשר לכתוב טקסט בתוך מירכאות, או חשבון בלי מירכאות.',0,'js']],
+  tips:'ב־JS כל פקודה נגמרת ב־; וטקסט תמיד בתוך מירכאות "כאלה".'},
+ {t:'✏️ עולם 2: JS משנה את הדף',s:'querySelector, textContent ו־style',
+  intro:'JS יכול למצוא כל תגית בדף ולשנות אותה, גם אחרי שהדף כבר נטען. עובדים בשני צעדים: קודם <b>מוצאים</b> את התגית ושומרים אותה במשתנה, ואז <b>משנים</b> אותה.',
+  items:[['const title = document.querySelector("#title");','<code>document.querySelector</code> מוצא תגית לפי בורר, בדיוק כמו ב־CSS: <code>"#title"</code> לפי id, <code>".card"</code> לפי class, <code>"h1"</code> לפי שם התגית. <code>const title</code> שומר את מה שמצאנו במשתנה בשם title.',0,'js'],
+   ['title.textContent = "שלום!";','<code>textContent</code> הוא הטקסט שבתוך התגית. כותבים = כדי לשים בו טקסט חדש.',{html:'<h2 id="title">כותרת ישנה</h2>',js:'document.querySelector("#title").textContent = "שלום! זה טקסט חדש מ־JS";'},'js'],
+   ['title.style.color = "white";\ntitle.style.backgroundColor = "navy";','<code>style</code> משנה עיצוב ישירות מ־JS. תכונה של CSS עם מקף נכתבת ב־JS בלי המקף, ועם אות גדולה במקומו: <code>background-color</code> הופך ל־<code>backgroundColor</code>.',{html:'<h2 id="title">כותרת</h2>',js:'const t = document.querySelector("#title");\nt.style.color = "white";\nt.style.backgroundColor = "navy";'},'js'],
+   ['title.classList.add("big");','<code>classList.add</code> מוסיף class לתגית. ככה העיצוב עצמו נשאר ב־CSS, ו־JS רק מחליט מתי להפעיל אותו.',{html:'<h2 id="title">כותרת</h2>',css:'.big { font-size: 40px; color: purple; }',js:'document.querySelector("#title").classList.add("big");'},'js']],
+  tips:'שם של משתנה כותבים באנגלית, בלי רווחים. ב־JS יש הבדל בין אותיות גדולות וקטנות: querySelector ולא queryselector.'},
+ {t:'🖱️ עולם 3: אירועים',s:'addEventListener: הדף מגיב ללחיצות',
+  intro:'<b>אירוע</b> הוא משהו שקורה בדף: לחיצה, הקלדה, ריחוף. עם <code>addEventListener</code> אומרים לדפדפן: «כשזה קורה, תריץ את הפונקציה הזו». נסו ללחוץ על הכפתורים בדוגמאות!',
+  items:[['const btn = document.querySelector("#btn");\nbtn.addEventListener("click", function () {\n  out.textContent = "לחצתם! 🎉";\n});','הקוד שבתוך ה־function לא רץ מייד. הוא רץ <b>בכל פעם</b> שלוחצים על הכפתור.',{html:'<button id="btn">לחצו עליי</button><p id="out"></p>',js:'const out = document.querySelector("#out");\nconst btn = document.querySelector("#btn");\nbtn.addEventListener("click", function () {\n  out.textContent = "לחצתם! 🎉";\n});'},'js'],
+   ['let count = 0;\nbtn.addEventListener("click", function () {\n  count++;\n  out.textContent = count;\n});','<code>let</code> יוצר משתנה שאפשר לשנות. משתנה שנוצר <b>מחוץ</b> לפונקציה זוכר את הערך שלו בין לחיצה ללחיצה. <code>count++</code> מוסיף לו 1.',{html:'<button id="btn">+1</button> <b id="out">0</b>',js:'let count = 0;\nconst out = document.querySelector("#out");\ndocument.querySelector("#btn").addEventListener("click", function () {\n  count++;\n  out.textContent = count;\n});'},'js'],
+   ['document.body.classList.toggle("night");','<code>toggle</code> מוסיף את ה־class אם הוא לא קיים, ומוריד אותו אם הוא קיים. מושלם למתג!',{html:'<button id="b">🌙 / ☀️</button>',css:'body { transition: background-color 0.3s; }\n.night { background-color: #222; color: white; }',js:'document.querySelector("#b").addEventListener("click", function () {\n  document.body.classList.toggle("night");\n});'},'js']],
+  tips:'שימו לב לסוגריים בסוף: }); סוגר גם את הפונקציה } וגם את addEventListener ).'}],
+pal:{link:['<link rel="stylesheet" href="style.css">','חיבור CSS','t',0,'html'],script:['<script src="script.js"><\/script>','חיבור JS','t',0,'html'],
+ log:['console.log("|");','הודעה לקונסולה','s',0,'js'],logN:['console.log(2 + 3);','חשבון בקונסולה','s',0,'js'],
+ qTitle:['const title = document.querySelector("#title");','מצא את #title','x',0,'js'],qWel:['const welcome = document.querySelector("#welcome");','מצא את #welcome','x',0,'js'],qFish:['const fish = document.querySelector("#fish");','מצא את #fish','x',0,'js'],
+ txt:['welcome.textContent = "|";','טקסט חדש','a',0,'js'],color:['title.style.color = "|";','צבע','a',0,'js'],bg:['title.style.backgroundColor = "|";','רקע','a',0,'js'],
+ add:['fish.classList.add("highlight");','הוסף class','a',0,'js'],hl:['.highlight {\n\t|\n}','כלל .highlight','c',0,'css'],bgC:['background-color: |;','רקע','c',0,'css'],border:['border: 3px solid |;','מסגרת','c',0,'css'],
+ qBtn:['const btn = document.querySelector("#hello");','מצא את הכפתור','x',0,'js'],click:['btn.addEventListener("click", function () {\n\t|\n});','כשלוחצים','f',0,'js'],
+ out:['document.querySelector("#out").textContent = "|";','שנה את #out','a',0,'js'],
+ cnt:['let count = 0;','מונה','s',0,'js'],inc:['count++;','הוסף 1','s',0,'js'],show:['document.querySelector("#count").textContent = count;','הצג את המונה','a',0,'js'],
+ qAdd:['const btn = document.querySelector("#add");','מצא את הכפתור','x',0,'js'],
+ nbtn:['<button id="night">🌙 מצב לילה</button>','כפתור','t',0,'html'],night:['.night {\n\t|\n}','כלל .night','c',0,'css'],col:['color: |;','צבע טקסט','c',0,'css'],
+ qNight:['const btn = document.querySelector("#night");','מצא את הכפתור','x',0,'js'],tog:['document.body.classList.toggle("night");','מתג','a',0,'js']},
+levels:[
+ {w:0,n:'חיבור העיצוב',e:'🎨',tab:'html',pal:['link'],t:'קובץ העיצוב style.css כבר כתוב, אבל הדף נראה לבן ומשעמם: הוא לא מחובר! ב־<b>index.html</b>, בתוך ה־<code>&lt;head&gt;</code>, הוסיפו את השורה שמחברת אותו. אחר כך הציצו בלשונית style.css.',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n  <p>האתר של ביטי 🤖</p>',false,false),css:BASE},
+  sol:{html:PG('  <h1>מוזיאון הים</h1>\n  <p>האתר של ביטי 🤖</p>',true,false)},
+  hint:'מתחת ל־<title>, לפני </head>: <link rel="stylesheet" href="style.css">',
+  chk:[['בתוך head יש link ל־style.css',d=>q(d,'head style#__u')],['הכותרת נצבעה בכחול',(d,S)=>S(q(d,'h1')).color=='rgb(25, 113, 194)'],['הרקע של הדף תכלת',(d,S)=>S(d.body).backgroundColor=='rgb(231, 245, 255)']]},
+ {w:0,n:'חיבור ה־JS',e:'⚡',tab:'html',pal:['script'],t:'גם script.js כבר כתוב: הוא מחליף את הטקסט של הפסקה. אבל הוא לא רץ, כי הוא לא מחובר. ב־<b>index.html</b> הוסיפו את השורה שמחברת אותו, בסוף ה־<code>&lt;body&gt;</code> (לפני <code>&lt;/body&gt;</code>).',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n  <p id="status">ה־JS עוד לא מחובר...</p>',true,false),css:BASE,js:'// הקוד הזה מוצא את הפסקה ומחליף את הטקסט שלה\ndocument.querySelector("#status").textContent = "ה־JS מחובר! ⚡";\n'},
+  sol:{html:PG('  <h1>מוזיאון הים</h1>\n  <p id="status">ה־JS עוד לא מחובר...</p>')},
+  hint:'לפני </body>: <script src="script.js"><\/script>. אל תשכחו את התגית הסוגרת <\/script>.',
+  chk:[['ב־body יש script עם src="script.js"',d=>q(d,'body script[src^="blob:"]')],['הטקסט של הפסקה השתנה',d=>hasTxt(q(d,'#status'),'מחובר!')],['העיצוב עדיין מחובר',(d,S)=>S(q(d,'h1')).color=='rgb(25, 113, 194)']]},
+ {w:0,n:'שלום מהקונסולה',e:'👋',tab:'js',pal:['log','logN'],t:'עכשיו כותבים JS בעצמנו! ב־<b>script.js</b> כתבו <code>console.log</code> עם הודעה שיש בה את המילה <b>שלום</b>, ועוד <code>console.log</code> שמחשב <code>2 + 3</code>. ההודעות יופיעו ב<b>קונסולה</b> מתחת לדף.',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n  <p>פתחו את הקונסולה שמתחת לדף 👇</p>'),css:BASE,js:'// כתבו כאן\n'},
+  sol:{js:'console.log("שלום מביטי!");\nconsole.log(2 + 3);\n'},
+  hint:'console.log("שלום מביטי!"); ובשורה הבאה console.log(2 + 3); את החשבון כותבים בלי מירכאות, כדי ש־JS יחשב אותו.',
+  chk:[['יש console.log עם «שלום»',(d,S,c,w)=>logs(w).some(l=>l.includes('שלום'))],['בקונסולה מופיע 5 (החשבון 2 + 3)',(d,S,c,w)=>logs(w).includes('5')&&/2\s*\+\s*3/.test(stripJS(c.js))]]},
+ {w:1,n:'טקסט חדש',e:'📝',tab:'js',pal:['qWel','txt'],t:'בדף כתוב «טוען...». ב־<b>script.js</b> מצאו את הפסקה <code>#welcome</code> ושנו את הטקסט שלה ל־<b>ברוכים הבאים למוזיאון של ביטי!</b> (את index.html לא משנים).',
+  start:{html:PG('  <h1 id="title">מוזיאון הים</h1>\n  <p id="welcome">טוען...</p>'),css:BASE,js:''},
+  sol:{js:'const welcome = document.querySelector("#welcome");\nwelcome.textContent = "ברוכים הבאים למוזיאון של ביטי!";\n'},
+  hint:'שתי שורות: const welcome = document.querySelector("#welcome"); ואז welcome.textContent = "ברוכים הבאים למוזיאון של ביטי!";',
+  chk:[['הפסקה #welcome אומרת «ברוכים הבאים»',d=>hasTxt(q(d,'#welcome'),'ברוכים הבאים')],['השינוי נעשה ב־JS (ב־index.html עדיין כתוב «טוען...»)',(d,S,c)=>c.html.includes('טוען...')&&jsHas(c,/textContent|innerText|innerHTML/)]]},
+ {w:1,n:'צבע מ־JS',e:'🖌️',tab:'js',pal:['qTitle','color','bg'],t:'ב־<b>script.js</b> מצאו את הכותרת <code>#title</code>. צבעו את הטקסט שלה ב־<b>white</b> (לבן), ותנו לה רקע כהה, למשל <b>navy</b>, בעזרת <code>style</code>.',
+  start:{html:PG('  <h1 id="title">מוזיאון הים</h1>\n  <p>הכותרת תהיה לבנה על רקע כהה</p>'),css:BASE,js:''},
+  sol:{js:'const title = document.querySelector("#title");\ntitle.style.color = "white";\ntitle.style.backgroundColor = "navy";\n'},
+  hint:'title.style.color = "white"; ו־title.style.backgroundColor = "navy"; (ב־JS כותבים backgroundColor, בלי מקף).',
+  chk:[['הטקסט של הכותרת לבן',(d,S)=>S(q(d,'#title')).color=='rgb(255, 255, 255)'],['לכותרת יש רקע',(d,S)=>notWhite(S(q(d,'#title')).backgroundColor)],['השינויים נעשו ב־JS עם style',d=>q(d,'#title').style.color&&q(d,'#title').style.backgroundColor]]},
+ {w:1,n:'הדגשה עם class',e:'✨',tab:'css',pal:['hl','bgC','border','qFish','add'],t:'עכשיו שלושת הקבצים ביחד! ב־<b>style.css</b> כתבו כלל <code>.highlight</code> עם רקע צהוב (<b>yellow</b>) ומסגרת. אחר כך ב־<b>script.js</b> מצאו את הכרטיס <code>#fish</code> והוסיפו לו את ה־class <code>highlight</code>.',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n'+CARDS),css:CARDCSS,js:''},
+  sol:{css:CARDCSS+'\n.highlight {\n  background-color: yellow;\n  border: 3px solid orange;\n}\n',js:'const fish = document.querySelector("#fish");\nfish.classList.add("highlight");\n'},
+  hint:'ב־style.css: .highlight { background-color: yellow; border: 3px solid orange; } וב־script.js: document.querySelector("#fish").classList.add("highlight");',
+  chk:[['ב־style.css יש כלל .highlight',d=>rulesFor(d,/\.highlight/).length],['לכרטיס #fish יש class="highlight"',d=>q(d,'#fish').classList.contains('highlight')],['הכרטיס צהוב ועם מסגרת',(d,S)=>S(q(d,'#fish')).backgroundColor=='rgb(255, 255, 0)'&&px(S(q(d,'#fish')).borderTopWidth)>=1],['רק הכרטיס של הדגים מודגש',d=>!q(d,'#shells').classList.contains('highlight')&&!q(d,'#crabs').classList.contains('highlight')]]},
+ {w:2,n:'כפתור ראשון',e:'🔘',tab:'js',pal:['qBtn','click','out'],t:'בדף יש כפתור <code>#hello</code> ופסקה ריקה <code>#out</code>. ב־<b>script.js</b> גרמו לכך שכשלוחצים על הכפתור, ב־<code>#out</code> יופיע <b>שלום מביטי! 👋</b>. אחר כך לחצו בעצמכם על הכפתור בדף שלכם.',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n  <button id="hello">לחצו לשלום</button>\n  <p id="out"></p>'),css:BASE,js:''},
+  sol:{js:'const btn = document.querySelector("#hello");\nbtn.addEventListener("click", function () {\n  document.querySelector("#out").textContent = "שלום מביטי! 👋";\n});\n'},
+  hint:'מוצאים את הכפתור, ואז btn.addEventListener("click", function () { ... }); ובתוך הפונקציה משנים את textContent של #out.',
+  chk:[['לפני הלחיצה #out עדיין ריק',d=>q(d,'#out')&&!tx(q(d,'#out'))],['אחרי לחיצה על הכפתור מופיע «שלום»',async d=>{await click(q(d,'#hello'));return hasTxt(q(d,'#out'),'שלום')}]]},
+ {w:2,n:'מונה דגים',e:'🔢',tab:'js',pal:['cnt','qAdd','click','inc','show'],t:'ביטי סופר דגים! בכל לחיצה על הכפתור <code>#add</code>, המספר ב־<code>#count</code> צריך לגדול ב־1. השתמשו במשתנה <code>let count = 0;</code> שמוגדר מחוץ לפונקציה.',
+  start:{html:PG('  <h1>מוזיאון הים</h1>\n  <p>ביטי ספר <b id="count">0</b> דגים</p>\n  <button id="add">🐟 ראיתי עוד דג</button>'),css:BASE,js:''},
+  sol:{js:'let count = 0;\nconst btn = document.querySelector("#add");\nbtn.addEventListener("click", function () {\n  count++;\n  document.querySelector("#count").textContent = count;\n});\n'},
+  hint:'let count = 0; למעלה. בתוך הפונקציה של הלחיצה: count++; ואז document.querySelector("#count").textContent = count;',
+  chk:[['אחרי לחיצה אחת כתוב 1',async d=>{await click(q(d,'#add'));return tx(q(d,'#count'))=='1'}],['אחרי 3 לחיצות כתוב 3',async d=>{for(let i=0;i<3;i++)await click(q(d,'#add'));return tx(q(d,'#count'))=='3'}]]},
+ {w:2,n:'מצב לילה',e:'🌙',tab:'html',pal:['nbtn','night','bgC','col','qNight','click','tog'],t:'האתגר! בנו כפתור מצב לילה בשלושת הקבצים: ב־<b>index.html</b> כפתור <code>&lt;button id="night"&gt;</code> בתוך ה־header. ב־<b>style.css</b> כלל <code>.night</code> עם רקע כהה וטקסט בהיר. ב־<b>script.js</b> כל לחיצה עושה <code>toggle</code> ל־class <code>night</code> על <code>document.body</code>.',
+  start:{html:PG('  <header>\n    <h1>מוזיאון הים</h1>\n  </header>\n'+CARDS),css:CARDCSS,js:''},
+  sol:{html:PG('  <header>\n    <h1>מוזיאון הים</h1>\n    <button id="night">🌙 מצב לילה</button>\n  </header>\n'+CARDS),css:CARDCSS+'\n.night {\n  background-color: #1b1b3a;\n  color: white;\n}\n',js:'const btn = document.querySelector("#night");\nbtn.addEventListener("click", function () {\n  document.body.classList.toggle("night");\n});\n'},
+  hint:'שלושה צעדים: הכפתור ב־header, הכלל .night { background-color: #1b1b3a; color: white; } ב־CSS, ו־document.body.classList.toggle("night"); בתוך addEventListener.',
+  chk:[['יש כפתור #night בתוך header',d=>q(d,'header button#night')],['ב־style.css יש כלל .night',d=>rulesFor(d,/\.night/).length],['לחיצה מכהה את הדף',async(d,S)=>{await click(q(d,'#night'));return d.body.classList.contains('night')&&S(d.body).backgroundColor!='rgb(231, 245, 255)'&&notWhite(S(d.body).backgroundColor)}],['לחיצה שנייה מחזירה לרגיל',async d=>{await click(q(d,'#night'));await click(q(d,'#night'));return !d.body.classList.contains('night')}]]}
+]};
+</script>
+<script src="../web/engine.js"></script>
+</body>
+</html>
