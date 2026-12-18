@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>אקדמיית הגיטרה</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6eee3;--card:#fff;--ink:#2b1d14;--acc:#c2410c;--acc2:#0f766e;--ok:#16a34a;--bad:#dc2626;--mut:#7a6a5a;--line:#0002;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17110c;--card:#261c15;--ink:#f5ebe0;--acc:#f97316;--acc2:#2dd4bf;--mut:#b4a393;--line:#fff2;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Heebo","Segoe UI",Arial,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:10px 12px 40px}
+h1{margin:4px 0;font-size:26px}h2{margin:4px 0;font-size:21px}h3{margin:0;font-size:18px}
+button{font:inherit;border:0;border-radius:12px;padding:8px 15px;background:var(--acc);color:#fff;cursor:pointer;margin:3px}
+button.alt{background:var(--card);color:var(--ink);border:2px solid var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card);border-radius:10px;padding:6px 12px;text-decoration:none;color:var(--ink);border:1px solid var(--line);margin:0;font-size:15px}
+button.chip{color:var(--ink)}button.chip.on{background:var(--acc2);color:#fff}
+.tabs{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.tabs button{font-size:18px;padding:9px 22px}
+.tabs button:not(.on){background:var(--card);color:var(--ink);border:2px solid var(--acc)}
+.note{background:var(--card);border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.6;border:1px solid var(--line);margin-bottom:12px}
+.unit{background:var(--card);border-radius:18px;padding:12px;margin:12px 0;box-shadow:0 2px 10px #0001;border:1px solid var(--line)}
+.uh{display:flex;align-items:center;gap:10px}
+.uh>b{font-size:36px}.uh>div{flex:1}.uh small{opacity:.75}
+.prog{width:90px;height:9px;border-radius:5px;background:var(--line);overflow:hidden;direction:ltr}.prog i{display:block;height:100%;background:var(--ok)}
+.its{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.it{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:10px 6px;background:var(--bg);color:var(--ink);border:2px solid transparent;border-radius:14px;min-height:96px}
+.it .ic{font-size:28px}.it b{font-size:14.5px;line-height:1.25}.it small{font-size:12.5px;opacity:.8}
+.it.vid{border-color:#0ea5e955}.it.vid .ic{position:relative}
+.it.seen small{color:var(--ok);opacity:1}
+.it:hover:not(:disabled){border-color:var(--acc)}
+.unit.lock{opacity:.6}.unit.lock .it{cursor:not-allowed}
+.lockmsg{margin-top:8px;font-size:14px}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tcards .it{min-height:130px;background:var(--card);border-color:var(--line)}.tcards .it .ic{font-size:40px}
+.ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.ctl h2{flex:1;text-align:center}
+.scr[hidden]{display:none}
+/* נגן הסרטונים */
+.vp{position:relative;border-radius:16px;overflow:hidden;background:#1c140e;box-shadow:0 8px 24px #0005;aspect-ratio:16/9}
+.vp canvas{width:100%;height:100%;display:block}
+#cc{position:absolute;bottom:3.5%;left:5%;right:5%;text-align:center;pointer-events:none}
+#cc span{background:#000c;color:#fff;border-radius:10px;padding:5px 12px;font-size:clamp(14px,2.3vw,22px);line-height:1.6;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#vBig{position:absolute;inset:0;margin:auto;width:90px;height:90px;border-radius:50%;font-size:40px;background:#000a;display:none}
+#vEnd{position:absolute;inset:0;background:#000c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#vEnd[hidden]{display:none}
+#vEnd b{font-size:clamp(20px,3vw,30px)}
+.vbar{display:flex;gap:3px;margin:8px 0 2px;direction:rtl}
+.vbar i{flex:1;height:8px;border-radius:4px;background:var(--line);cursor:pointer;overflow:hidden;position:relative}
+.vbar i u{position:absolute;inset:0;background:var(--acc);transform-origin:right;transform:scaleX(0)}
+.vctl{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+.vctl button{min-width:52px;font-size:18px}
+#vInfo{font-size:14px;opacity:.75}
+/* תרגול */
+#prompt{font-size:24px;min-height:34px;text-align:center;margin:4px 0}
+#sub{font-size:15px;opacity:.85;text-align:center;max-width:760px;margin:0 auto 6px;min-height:22px;line-height:1.5}
+#dispW{border-radius:14px;overflow:hidden;background:#1c140e;margin:6px 0}
+#pc{width:100%;height:230px;display:block}
+#hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#hud[hidden]{display:none}
+.hc{background:var(--card);border-radius:12px;padding:4px 14px;min-width:84px;text-align:center;border:1px solid var(--line)}
+.hc small{display:block;font-size:12px;opacity:.7}.hc b{font-size:22px}
+.rate{width:100%;text-align:center;background:var(--card);border-radius:16px;padding:10px}.rate b{display:block;font-size:19px;margin:4px}
+#opts,.opts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.pad{min-width:72px;padding:8px 12px;background:var(--card);color:var(--ink);border:3px solid var(--line)}
+.pad b{display:block;font-size:22px}.pad small{font-size:11px;opacity:.7}
+.pad.on{border-color:var(--ok);background:#16a34a22}
+.big{font-size:20px;padding:12px 22px}
+/* צוואר הגיטרה */
+#fbw{overflow-x:auto;direction:ltr;padding:2px 2px 4px;margin:6px 0}
+#fb{display:grid;grid-template-rows:repeat(6,38px);min-width:820px;background:linear-gradient(#5b3a22,#3d2414);border-radius:10px;box-shadow:0 5px 16px #0005;user-select:none;-webkit-user-select:none;touch-action:manipulation;position:relative}
+#fnum{display:grid;min-width:820px;font-size:12px;color:var(--mut);text-align:center;margin-top:2px}
+.c{position:relative;cursor:default;border-right:4px solid #cfcfcf;box-shadow:inset -1px 0 0 #fff8}
+.c.n0{background:#efe6cf;border-right:8px solid #fffbea;box-shadow:none}
+.c::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--th);background:linear-gradient(#fff,#a8946a);transform:translateY(-50%);pointer-events:none}
+.c.n0::before{opacity:.55}
+.c:hover{background:#ffffff14}.c.n0:hover{background:#f7efda}
+.c.hit{background:#fde04755!important}
+.inl{position:absolute;width:13px;height:13px;border-radius:50%;background:#efe2c4bb;left:50%;bottom:-7px;transform:translateX(-50%);z-index:1;pointer-events:none}
+.c .d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.c .d.tg{animation:pl .9s ease-in-out infinite}
+.c .d.ok{background:var(--ok)!important}
+.c .d.mu{background:none;box-shadow:none;color:#dc2626;font-size:22px}
+.c .d.op{background:none;box-shadow:0 0 0 3px #16a34a;color:#16a34a;width:18px;height:18px}
+.c .d.hr{background:#0ea5e9;box-shadow:0 0 0 3px #fff,0 0 14px #0ea5e9}
+.c .d.sm{width:auto;min-width:24px;height:20px;padding:0 4px;border-radius:7px;font-size:11px;font-weight:600;background:#0007;box-shadow:none;color:#fff;opacity:.9}
+.c.n0 .d.sm{background:none;color:#5b3a22;font-size:12px}
+.c .br{position:absolute;left:50%;top:-2px;bottom:-2px;width:26px;transform:translateX(-50%);background:var(--bc,#2563eb);border-radius:6px;z-index:2;opacity:.9;pointer-events:none}
+@keyframes pl{50%{transform:translate(-50%,-50%) scale(1.18);filter:brightness(1.25)}}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#strumRow{display:flex;gap:8px;align-items:stretch;justify-content:center;margin:6px 0}
+#strumRow[hidden]{display:none}
+.sb{font-size:28px;min-width:110px;display:flex;flex-direction:column;align-items:center;margin:0}
+.sb small{font-size:11px;opacity:.85}
+#pad{flex:1;max-width:420px;border-radius:14px;background:repeating-linear-gradient(#7a4a26 0 9px,#d9c7a0 9px 11px);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;text-shadow:0 1px 3px #000;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;min-height:70px;padding:6px}
+#pad.go{filter:brightness(1.3)}
+#micbar{display:none;align-items:center;justify-content:center;gap:12px;background:var(--card);border-radius:12px;padding:5px 14px;margin:6px auto;max-width:460px;flex-wrap:wrap;border:1px solid var(--line)}
+body.mic #micbar{display:flex}
+.lvl{width:120px;height:10px;background:var(--line);border-radius:5px;overflow:hidden;direction:ltr}.lvl i{display:block;height:100%;width:0;background:#22c55e}
+/* כלים */
+.tool{background:var(--card);border-radius:16px;padding:14px;border:1px solid var(--line);margin:10px 0;text-align:center}
+.strs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;direction:ltr}
+.strs button{min-width:80px;line-height:1.25;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.strs button.on{border-color:var(--acc);background:#f9731622}
+.strs b{font-size:20px;display:block}
+#gc{width:min(100%,460px);height:230px}
+.bpm{display:flex;align-items:center;justify-content:center;gap:8px;font-size:40px}
+.bpm b{min-width:90px}.bpm button{font-size:26px;min-width:52px}
+#mR{width:min(100%,420px)}
+#mBeats{display:flex;justify-content:center;gap:10px;margin:10px 0;direction:ltr}
+#mBeats i{width:34px;height:34px;border-radius:50%;background:var(--line);transition:background .05s}
+#mBeats i.on{background:var(--acc)}#mBeats i.on.a{background:#dc2626}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lib button{padding:0;margin:0;background:#1c140e;border-radius:12px;overflow:hidden}
+.lib canvas{width:100%;height:170px;display:block}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal.on{display:flex}
+.box{background:var(--card);border-radius:20px;padding:18px 24px;max-width:440px;text-align:center;box-shadow:0 10px 30px #0006}
+.box p{line-height:1.55}
+@media (max-width:560px){h1{font-size:21px}#prompt{font-size:20px}#pc{height:190px}.sb{min-width:84px;font-size:24px}#fb,#fnum{min-width:640px}#fb{grid-template-rows:repeat(6,33px)}.c .d{width:26px;height:26px;font-size:12px}#pad{min-height:56px;font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a class="chip" href="../">🏠 דף הבית</a><h1>🎸 אקדמיית הגיטרה</h1><div><button class="chip" id="micT" title="לא חובה: המשחק מקשיב לגיטרה ובודק לבד">🎤 בדיקה במיקרופון: כבויה</button> <span class="chip" id="tot">⭐ 0</span></div></div>
+<div id="micbar"><span>🎤 המשחק מקשיב לגיטרה שלכם</span><span class="lvl"><i id="micL"></i></span><b id="micN">…</b></div>
+
+<section id="home" class="scr">
+ <div class="tabs"><button id="tbC" class="on">📚 הקורס</button><button id="tbT">🧰 כלים</button></div>
+ <div id="pCourse">
+  <div class="note">🎬 כל נושא מתחיל ב<b>סרטון הסבר</b> קצר, ואחריו <b>תרגול</b>. 🎸 מנגנים על <b>הגיטרה האמיתית שלכם</b>: המשחק מראה מה לנגן, נותן קצב ומנגן איתכם, ובסוף אתם מסמנים איך הלך.<br>🎤 רוצים שהמשחק יבדוק אתכם לבד? אפשר להפעיל למעלה <b>״בדיקה במיקרופון״</b>. זה לא חובה, הכל עובד גם בלי.</div>
+  <div id="course"></div>
+ </div>
+ <div id="pTools" hidden><div class="tcards" id="tcards"></div></div>
+</section>
+
+<section id="vid" class="scr" hidden>
+ <div class="ctl"><button class="alt" id="vBack">→ חזרה</button><h2 id="vT"></h2></div>
+ <div class="vp" id="vp"><canvas id="vc" width="1920" height="1080"></canvas><div id="cc"></div><button id="vBig">▶</button><div id="vEnd" hidden></div></div>
+ <div class="vbar" id="vSeg"></div>
+ <div class="vctl"><button class="alt" id="vPrev" title="קטע קודם">⏮</button><button id="vPlay">⏸</button><button class="alt" id="vNext" title="קטע הבא">⏭</button><button class="alt" id="vNar">🔊 קריינות</button><span id="vInfo"></span></div>
+</section>
+
+<section id="pr" class="scr" hidden>
+ <div class="ctl"><button class="alt" id="pBack">→ חזרה</button><h2 id="pT"></h2><span class="chip" id="pS"></span></div>
+ <div id="prompt"></div><div id="sub"></div>
+ <div id="hud" hidden><div class="hc"><small>עכשיו</small><b id="hNow">-</b></div><div class="hc"><small>הבא</small><b id="hNext">-</b></div><div class="hc mo"><small>דיוק</small><b id="hAcc">-</b></div><div class="hc mo"><small>רצף</small><b id="hStr">0</b></div></div>
+ <div id="dispW"><canvas id="pc"></canvas></div>
+ <div id="opts"></div>
+ <div id="slotP"></div>
+ <div class="ctl" id="pCtl"></div>
+</section>
+
+<section id="tool" class="scr" hidden>
+ <div class="ctl"><button class="alt" id="tBack">→ חזרה</button><h2 id="tT"></h2></div>
+ <div id="tBody"></div>
+ <div id="slotT"></div>
+</section>
+
+<div id="gear" hidden>
+ <div id="fbw"><div id="fb"></div><div id="fnum"></div></div>
+</div>
+</main>
+<div class="modal" id="win"><div class="box" id="winB"></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const NN=['דו','דו#','רה','רה#','מי','פה','פה#','סול','סול#','לה','לה#','סי'],LL=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const PC=m=>((m%12)+12)%12,nm=m=>NN[PC(m)],ln=m=>LL[PC(m)];
+const COL=['#e03131','#c2255c','#f76707','#e8590c','#f5b700','#2f9e44','#2b8a3e','#0ca678','#099268','#1c7ed6','#1864ab','#7048e8'];
+const OPEN={1:64,2:59,3:55,4:50,5:45,6:40},SN={1:'מי',2:'סי',3:'סול',4:'רה',5:'לה',6:'מי'},SL={1:'E',2:'B',3:'G',4:'D',5:'A',6:'E'};
+const FC={0:'#64748b',1:'#2563eb',2:'#16a34a',3:'#ea580c',4:'#9333ea'},FNAME={1:'מורה',2:'אמה',3:'קמיצה',4:'זרת'};
+const midiOf=(s,f)=>OPEN[s]+f,hz=m=>440*Math.pow(2,(m-69)/12);
+const mid=x=>{const t=x.match(/^([A-G]#?)(\d)$/);return LL.indexOf(t[1])+(+t[2]+1)*12};
+const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+/* ===== אקורדים ===== */
+const CHD={Em:['022000','023000'],E:['022100','023100'],Am:['x02210','x02310'],A:['x02220','x01230'],D:['xx0232','xx0132'],Dm:['xx0231','xx0231'],
+ C:['x32010','x32010'],G:['320003','210003'],G7:['320001','320001'],F:['xx3211','xx3211',[1,1,2]],Fb:['133211','134211',[1,1,6],'F'],
+ E5:['022xxx','012xxx'],A5:['x022xx','x012xx'],D5:['xx023x','xx013x'],G5:['355xxx','134xxx']};
+const CH={};for(const k in CHD){const[a,b,br,n]=CHD[k];CH[k]={f:[...a].map(x=>x=='x'?-1:+x),n:[...b].map(x=>x=='x'?0:+x),b:br||null,name:n||k}}
+const fretOf=(k,s)=>CH[k].f[6-s],fingOf=(k,s)=>CH[k].n[6-s];
+const MAJ=['A','C','D','E','G'],MIN=['Am','Dm','Em'];
+/* צורת אקורד: נקודות (בלי מה שהברה מכסה), ברה, מיתרים מושתקים ופתוחים */
+function shape(k){const c=CH[k],dots=[],mute=[],open=[];for(let s=1;s<=6;s++){const f=fretOf(k,s),n=fingOf(k,s);if(f<0)mute.push(s);else if(f==0)open.push(s);else if(!(c.b&&f==c.b[0]&&s>=c.b[1]&&s<=c.b[2]&&n==1))dots.push({s,f,n})}
+ return{dots,mute,open,barre:c.b?{f:c.b[0],s1:c.b[1],s2:c.b[2]}:null}}
+const CCOL={Em:'#0ea5e9',Am:'#8b5cf6',E:'#f59e0b',A:'#ef4444',D:'#10b981',Dm:'#14b8a6',C:'#f97316',G:'#22c55e',G7:'#84cc16',F:'#ec4899',Fb:'#db2777',E5:'#f43f5e',A5:'#e11d48',D5:'#be123c',G5:'#9f1239'};
+
+/* ===== צליל ===== */
+let ac=null,master;const LIVE=new Set(),SRC={},VIB={},KB={};
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.8;
+ const pk=ac.createBiquadFilter();pk.type='peaking';pk.frequency.value=120;pk.Q.value=1.1;pk.gain.value=4;
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5600;const cp=ac.createDynamicsCompressor();
+ master.connect(pk);pk.connect(lp);lp.connect(cp);cp.connect(ac.destination)}
+ if(ac.state=='suspended')ac.resume();return ac}
+function ksBuf(m){if(KB[m])return KB[m];const sr=ac.sampleRate,N=Math.floor(sr*2.6),b=ac.createBuffer(1,N,sr),d=b.getChannelData(0),p=Math.max(2,Math.round(sr/hz(m)));let l=0;
+ for(let i=0;i<p;i++){l=l*.5+(Math.random()*2-1)*.5;d[i]=l}const k=m<50?.9975:m<60?.9965:.9955;for(let i=p;i<N;i++)d[i]=k*.5*(d[i-p]+d[i-p+1]);
+ let mx=0;for(let i=0;i<p*4;i++)mx=Math.max(mx,Math.abs(d[i]));for(let i=0;i<N;i++)d[i]/=mx*2.2;for(let i=0;i<64;i++)d[i]*=i/64;return KB[m]=b}
+let muteUntil=0;
+function track(src,g){const o={src,g};LIVE.add(o);src.onended=()=>LIVE.delete(o);return o}
+function pluck(s,f,when=0,vel=.8){audio();const t=ac.currentTime+Math.max(0,when),old=SRC[s];
+ if(old){try{old.g.gain.setTargetAtTime(0,t,.012);old.src.stop(t+.12)}catch(e){}}
+ const src=ac.createBufferSource(),g=ac.createGain();src.buffer=ksBuf(midiOf(s,f));g.gain.value=vel;src.connect(g);g.connect(master);src.start(t);
+ SRC[s]=track(src,g);VIB[s]=performance.now()+Math.max(0,when)*1000;muteUntil=Math.max(muteUntil,performance.now()+when*1000+650)}
+function strumFr(fr,dir='d',when=0,vel=.72){const ord=dir=='d'?[6,5,4,3,2,1]:[1,2,3,4,5,6];let k=0;
+ ord.forEach(s=>{const f=fr[6-s];if(f<0||(dir=='u'&&s>=5))return;pluck(s,f,when+k*.016,vel*(dir=='u'?.75:1));k++})}
+const strum=(k,dir='d',when=0,vel)=>strumFr(k?CH[k].f:[0,0,0,0,0,0],dir,when,vel);
+function click(hi,at,vol=1){audio();const t=at==null?ac.currentTime:at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hi?1600:1050;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32*vol,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g);g.connect(master);o.start(t);o.stop(t+.07);track(o,g)}
+function hush(){LIVE.forEach(o=>{try{o.g.gain.cancelScheduledValues(0);o.g.gain.value=0;o.src.stop()}catch(e){}});LIVE.clear();for(const s in SRC)delete SRC[s]}
+function arp(k,when=0,gap=.42){let i=0;for(let s=6;s>=1;s--){const f=fretOf(k,s);if(f>=0){pluck(s,f,when+i*gap);i++}}}
+
+/* ===== ציור ===== */
+function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function T(c,s,x,y,sz,col,al='center',wt=700){c.font=wt+' '+sz+'px Heebo,"Segoe UI",Arial,sans-serif';c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';c.direction='rtl';c.fillText(s,x,y)}
+const pop=x=>{x=clamp(x,0,1);const a=1.7,b=a+1;return 1+b*Math.pow(x-1,3)+a*Math.pow(x-1,2)},eo=x=>1-Math.pow(1-clamp(x,0,1),3);
+function wrap(c,s,w){const out=[];let line='';s.split(' ').forEach(wd=>{const t=line?line+' '+wd:wd;if(c.measureText(t).width>w&&line){out.push(line);line=wd}else line=t});if(line)out.push(line);return out}
+function dot(c,x,y,n,col,k=1,txt,r=19){if(k<=0)return;c.save();c.translate(x,y);c.scale(k,k);c.beginPath();c.arc(0,0,r,0,7);c.fillStyle=col;c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();T(c,txt!=null?txt:String(n),0,1,r*.95,'#fff');c.restore()}
+function bg(c){const g=c.createLinearGradient(0,0,0,540);g.addColorStop(0,'#2a1d13');g.addColorStop(1,'#140d08');c.fillStyle=g;c.fillRect(0,0,960,540)}
+function vibY(s,k){const a=VIB[s]!=null?(performance.now()-VIB[s])/1000:9;if(a<0||a>1.6)return 0;return 5*Math.exp(-a*2.6)*Math.sin(Math.PI*k)*Math.sin(a*95)}
+
+/* --- גיטרה שלמה --- */
+const NUTX=800,BRX=170,fx=n=>NUTX-(NUTX-BRX)*(1-Math.pow(2,-n/12));
+const gy=(s,x)=>{const yn=253+(6-s)*6.8,yb=246+(6-s)*9.6;return x>=NUTX?yn:yb+(yn-yb)*(x-BRX)/(NUTX-BRX)};
+function guitarBody(c){c.beginPath();c.ellipse(195,270,150,163,0,0,7);c.moveTo(500,270);c.ellipse(390,270,110,126,0,0,7)}
+function headPath(c){c.beginPath();c.moveTo(806,250);c.lineTo(935,236);c.quadraticCurveTo(948,270,935,304);c.lineTo(806,290);c.closePath()}
+function sGuitar(c,sc,t){
+ const pulse=4+3*Math.sin(t*5),hl=sc.hl;
+ c.save();c.shadowColor='#0008';c.shadowBlur=30;c.shadowOffsetY=10;guitarBody(c);c.fillStyle='#000';c.fill();c.restore();
+ c.lineWidth=10;c.strokeStyle='#f5e6c8';c.beginPath();c.ellipse(195,270,150,163,0,0,7);c.stroke();c.beginPath();c.ellipse(390,270,110,126,0,0,7);c.stroke();
+ const g=c.createRadialGradient(260,250,30,260,270,260);g.addColorStop(0,'#f2c27a');g.addColorStop(.6,'#d9963f');g.addColorStop(1,'#9a5a1f');guitarBody(c);c.fillStyle=g;c.fill();
+ c.beginPath();c.arc(330,270,54,0,7);c.lineWidth=7;c.strokeStyle='#5b3214';c.stroke();c.beginPath();c.arc(330,270,62,0,7);c.lineWidth=2;c.strokeStyle='#7a4a22';c.stroke();
+ c.beginPath();c.arc(330,270,46,0,7);c.fillStyle='#180d05';c.fill();
+ rr(c,150,222,34,96,7);c.fillStyle='#2a170b';c.fill();c.fillStyle='#f5f0e0';c.fillRect(167,236,4,68);
+ for(let s=1;s<=6;s++){c.beginPath();c.arc(160,gy(s,170)+1,3,0,7);c.fillStyle='#e8d9b0';c.fill()}
+ c.fillStyle='#3a2212';c.fillRect(455,247,348,46);c.fillStyle='#2a170b';c.fillRect(455,247,348,4);
+ for(let n=1;n<=14;n++){const x=fx(n);if(x<458)continue;c.fillStyle=hl=='frets'?'#fde68a':'#c9c9c9';c.fillRect(x-1.5,247,3,46)}
+ [3,5,7,9].forEach(n=>{const x=(fx(n)+fx(n-1))/2;c.beginPath();c.arc(x,270,4,0,7);c.fillStyle='#e9dcc2';c.fill()});[262,278].forEach(y=>{const x=(fx(12)+fx(11))/2;c.beginPath();c.arc(x,y,4,0,7);c.fill()});
+ headPath(c);const hg=c.createLinearGradient(806,0,945,0);hg.addColorStop(0,'#3a2212');hg.addColorStop(1,'#5b3a22');c.fillStyle=hg;c.fill();
+ [845,880,915].forEach((x,i)=>{[[x,233],[x,307]].forEach(([px,py])=>{c.beginPath();c.ellipse(px,py+(py<270?-12:12),9,12,0,0,7);c.fillStyle='#d4d4d4';c.fill();c.fillStyle='#8a8a8a';c.fillRect(px-3,py<270?py-4:py,6,6)});
+  [[x,250-i*1.4],[x,290+i*1.4]].forEach(([px,py])=>{c.beginPath();c.arc(px,py+(py<270?7:-7),4,0,7);c.fillStyle='#bdbdbd';c.fill()})});
+ c.fillStyle='#f3ead6';c.fillRect(800,246,7,48);
+ const PEG={6:[845,257],5:[880,256],4:[915,254],3:[915,286],2:[880,284],1:[845,283]};
+ for(let s=1;s<=6;s++){c.beginPath();for(let k=0;k<=40;k++){const x=BRX+(NUTX-BRX)*k/40;c.lineTo(x,gy(s,x)+vibY(s,k/40)*.8)}c.lineTo(PEG[s][0],PEG[s][1]);
+  c.lineWidth=.9+(s-1)*.35;c.strokeStyle=hl=='strings'?'#fde68a':s>=4?'#d6b98c':'#eeeeee';if(hl=='strings'){c.shadowColor='#fbbf24';c.shadowBlur=10}c.stroke();c.shadowBlur=0}
+ if(!hl)return;
+ const H={body:[()=>guitarBody(c),[190,107],[190,62],'גוף'],hole:[()=>{c.beginPath();c.arc(330,270,62,0,7)},[330,208],[330,120],'חור תהודה'],
+  bridge:[()=>rr(c,144,216,46,108,8),[167,324],[167,460],'גשר'],neck:[()=>{c.beginPath();c.rect(455,245,348,50)},[630,295],[630,430],'צוואר'],
+  frets:[()=>{c.beginPath();for(let n=1;n<=13;n++){const x=fx(n);if(x>458)c.rect(x-3,245,6,50)}},[600,295],[600,430],'שריגים'],
+  nut:[()=>{c.beginPath();c.rect(797,243,13,54)},[803,243],[760,150],'אוכף'],head:[()=>headPath(c),[880,226],[880,130],'ראש ומפתחות כיוון'],
+  strings:[()=>{c.beginPath();for(let s=1;s<=6;s++){c.moveTo(BRX,gy(s,BRX));c.lineTo(NUTX,gy(s,NUTX))}},[520,262],[520,440],'מיתרים']}[hl];
+ c.save();if(hl=='body')[[195,150,163],[390,110,126]].forEach(([x,a,b])=>{c.beginPath();c.rect(0,0,960,540);c.ellipse(x,270,a,b,0,0,7);c.clip('evenodd')});H[0]();c.shadowColor='#fbbf24';c.shadowBlur=22;c.lineWidth=pulse*(hl=='body'?2:1);c.strokeStyle='#fbbf24';c.stroke();c.restore();
+ const[a,l,txt]=[H[1],H[2],H[3]];c.strokeStyle='#fbbf24';c.lineWidth=3;c.beginPath();c.moveTo(l[0],l[1]+(l[1]<a[1]?24:-24));c.lineTo(a[0],a[1]);c.stroke();
+ c.font='700 30px Heebo,Arial';const w=c.measureText(txt).width+36,lx=clamp(l[0],w/2+10,950-w/2);rr(c,lx-w/2,l[1]-24,w,48,14);c.fillStyle='#fbbf24';c.fill();T(c,txt,lx,l[1]+1,30,'#1c140e')}
+
+/* --- צוואר מקרוב --- */
+const NK={X0:190,X1:910,Y0:140,GP:46};
+function nkGeo(sc){const from=sc.from||0,to=sc.to||5,cw=(NK.X1-NK.X0)/(to-from);return{from,to,cw,ys:s=>NK.Y0+(s-1)*NK.GP,cx:f=>f==0?NK.X0-36:NK.X0+(f-from-.5)*cw+cw*.14,wx:f=>NK.X0+(f-from)*cw}}
+function sNeck(c,sc,t){const{from,to,cw,ys,cx,wx}=nkGeo(sc),{X0,X1,Y0,GP}=NK,BOT=Y0+5*GP;
+ const g=c.createLinearGradient(0,Y0-30,0,BOT+30);g.addColorStop(0,'#5b3a22');g.addColorStop(1,'#3a2212');rr(c,X0-(from?16:0),Y0-30,X1-X0+(from?16:0)+16,5*GP+60,12);c.fillStyle=g;c.fill();
+ for(let f=from+1;f<=to;f++){const x=X0+(f-from-.5)*cw;c.fillStyle='#e9dcc2aa';if([3,5,7,9,15].includes(f)){c.beginPath();c.arc(x,Y0+2.5*GP,9,0,7);c.fill()}if(f==12)[1.5,3.5].forEach(k=>{c.beginPath();c.arc(x,Y0+k*GP,9,0,7);c.fill()})}
+ if(sc.fretHl)sc.fretHl.forEach(f=>{c.fillStyle='#fbbf2433';c.fillRect(X0+(f-from-1)*cw,Y0-30,cw,5*GP+60)});
+ for(let f=from+1;f<=to;f++){const x=wx(f),gg=c.createLinearGradient(x-3,0,x+3,0);gg.addColorStop(0,'#8d8d8d');gg.addColorStop(.5,'#f8f8f8');gg.addColorStop(1,'#8d8d8d');c.fillStyle=gg;c.fillRect(x-3,Y0-30,6,5*GP+60)}
+ if(!from){c.fillStyle='#f3ead6';c.fillRect(X0-10,Y0-32,12,5*GP+64)}
+ for(let f=Math.max(1,from+1);f<=to;f++)T(c,String(f),X0+(f-from-.5)*cw,BOT+56,20,'#c8b8a4');
+ T(c,from?'שריג':'0',from?X0-50:X0-36,BOT+56,from?16:20,'#c8b8a4');
+ for(let s=1;s<=6;s++){const y=ys(s),hl=sc.hlS&&sc.hlS.includes(s),dim=sc.hlS&&!hl;c.globalAlpha=dim?.35:1;
+  c.beginPath();c.arc(42,y,17,0,7);c.fillStyle=hl?'#f59e0b':'#ffffff22';c.fill();T(c,String(s),42,y+1,18,hl?'#1c140e':'#fff');T(c,SN[s]+' '+SL[s],98,y+1,18,hl?'#fcd34d':'#e7dccd');
+  const th=1.4+(s-1)*.62,xa=from?X0-16:X0-62,xb=X1+16;c.strokeStyle=hl?'#fde68a':s>=4?'#d6b98c':'#ececec';c.lineWidth=th+(hl?1:0);if(hl){c.shadowColor='#fbbf24';c.shadowBlur=12}
+  c.beginPath();for(let k=0;k<=60;k++){const x=xa+(xb-xa)*k/60;c.lineTo(x,y+vibY(s,k/60))}c.stroke();c.shadowBlur=0;c.globalAlpha=1}
+ const mk=(s,txt,col)=>{T(c,txt,cx(0),ys(s)+1,26,col)};
+ let D=[],B=null,MU=[],OP=[];
+ if(sc.chord){const sh=shape(sc.chord);D=sh.dots.map(d=>[d.s,d.f,d.n]);B=sh.barre;MU=sh.mute;OP=sh.open}
+ if(sc.dots)D=D.concat(sc.dots);
+ if(sc.morph){const[A,Bc]=sc.morph,ph=t%4,k=ph<1.4?0:ph<2?eo((ph-1.4)/.6):ph<3.4?1:1-eo((ph-3.4)/.6),sa=shape(A),sb=shape(Bc);
+  for(let n=1;n<=4;n++){const a=sa.dots.find(d=>d.n==n),b=sb.dots.find(d=>d.n==n);if(!a&&!b)continue;
+   if(a&&b){const x=cx(a.f)+(cx(b.f)-cx(a.f))*k,y=ys(a.s)+(ys(b.s)-ys(a.s))*k;dot(c,x,y,n,FC[n],1)}else dot(c,cx((a||b).f),ys((a||b).s),n,FC[n],a?1-k:k)}
+  const hold=k<.5?sa:sb;hold.mute.forEach(s=>mk(s,'✕','#f87171'));hold.open.forEach(s=>mk(s,'○','#4ade80'));
+  T(c,CH[A].name,X0+60,Y0-62,30,k<.5?'#fbbf24':'#ffffff55');T(c,'⟷',X0+120,Y0-62,26,'#fff8');T(c,CH[Bc].name,X0+180,Y0-62,30,k>=.5?'#fbbf24':'#ffffff55')}
+ if(sc.scale){sc.scale.forEach(([s,f,n,root],i)=>dot(c,cx(f),ys(s),n,root&&sc.root?'#f97316':'#2563eb',pop((t-.3-i*.08)/.3),root&&sc.root?'לה':String(n)))}
+ MU.forEach(s=>mk(s,'✕','#f87171'));OP.forEach(s=>mk(s,'○','#4ade80'));
+ if(B){const k=pop((t-.3)/.3);if(k>0){c.save();c.globalAlpha=Math.min(1,k);rr(c,cx(B.f)-15,ys(B.s1)-20,30,ys(B.s2)-ys(B.s1)+40,15);c.fillStyle=FC[1];c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();T(c,'1',cx(B.f),ys(B.s1)+1,18,'#fff');c.restore()}}
+ D.forEach(([s,f,n],i)=>dot(c,cx(f),ys(s),n,FC[n]||'#64748b',pop((t-.35-i*.4)/.3)));
+ if(sc.names)sc.names.forEach(([s,f],i)=>{const m=midiOf(s,f);dot(c,cx(f),ys(s),0,COL[PC(m)],pop((t-.5-i*.6)/.3),nm(m),22)});
+ if(sc.seq){const tk=parseTab(sc.seq.tk),bt=60/sc.seq.bpm,i=Math.floor((t-(sc.seq.st||.8))/bt);if(i>=0&&i<tk.length){const p=tk[i];c.beginPath();c.arc(cx(p.f),ys(p.s),27,0,7);c.lineWidth=5;c.strokeStyle='#fde047';c.stroke()}}
+ const tag=(txt,x,y,tx,col)=>{c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(tx,78);c.lineTo(x,y-20);c.stroke();c.font='700 22px Heebo,Arial';const w=c.measureText(txt).width+26;rr(c,tx-w/2,60,w,36,12);c.fillStyle=col;c.fill();T(c,txt,tx,79,22,'#1c140e')};
+ if(sc.press){const[s,f]=sc.press,x=wx(f)-cw*.14+cw*.14,y=ys(s);tag('כאן! ממש ליד השריג',cx(f),y,cx(f)+60,'#4ade80')}
+ if(sc.bad)sc.bad.forEach(([s,f,kind],i)=>{const x=kind=='on'?wx(f):X0+(f-from-1)*cw+cw*.22,y=ys(s),k=pop((t-.4-i*1.4)/.3);if(k<=0)return;dot(c,x,y,0,'#dc2626',k,'✕',18);
+  tag(kind=='on'?'על פס המתכת: נחנק':'רחוק מהשריג: מזמזם',x,y,kind=='on'?x+40:x+70,'#fca5a5')});
+ if(sc.good){const[s,f]=sc.good,k=pop((t-3.2)/.3);if(k>0){dot(c,cx(f),ys(s),0,'#16a34a',k,'✔',18);tag('נכון: ממש ליד השריג',cx(f),ys(s),cx(f)+50,'#4ade80')}}
+ if(sc.title)T(c,sc.title,480,60,34,'#fde68a')}
+
+/* --- דיאגרמת אקורד --- */
+function sBox(c,sc,t,cx=480,top=170,k=1){const ch=sc.ch,sh=shape(ch),fs=CH[ch].f.filter(f=>f>0),mx=fs.length?Math.max(...fs):1,mn=fs.length?Math.min(...fs):1;
+ const base=mx>5?mn:1,rows=Math.max(4,mx-base+1),sw=44*k,rh=50*k,x0=cx-2.5*sw,y0=top,X=s=>x0+(6-s)*sw,Y=f=>y0+(f-base+.5)*rh,lab=sc.lab||[];
+ T(c,CH[ch].name,cx,y0-78*k,48*k,'#fff');
+ c.fillStyle='#f5ead2';rr(c,x0-14*k,y0-6*k,5*sw+28*k,rows*rh+12*k,8*k);c.fill();
+ c.strokeStyle='#5b4636';for(let r=0;r<=rows;r++){c.lineWidth=(r==0&&base==1?7:2)*k;c.beginPath();c.moveTo(x0,y0+r*rh);c.lineTo(x0+5*sw,y0+r*rh);c.stroke()}
+ for(let s=1;s<=6;s++){c.lineWidth=(1+(s-1)*.35)*k*1.4;c.beginPath();c.moveTo(X(s),y0);c.lineTo(X(s),y0+rows*rh);c.stroke()}
+ if(base>1)T(c,base+'fr',x0-36*k,Y(base),18*k,'#fde68a');
+ const glow=lab.includes('dot')?.5+.5*Math.sin(t*6):0;
+ sh.mute.forEach(s=>T(c,'✕',X(s),y0-26*k,26*k,glow?'#fca5a5':'#f87171'));sh.open.forEach(s=>{c.beginPath();c.arc(X(s),y0-26*k,10*k,0,7);c.lineWidth=3*k;c.strokeStyle='#4ade80';c.stroke()});
+ if(sh.barre){const B=sh.barre;rr(c,X(B.s2)-16*k,Y(B.f)-16*k,X(B.s1)-X(B.s2)+32*k,32*k,16*k);c.fillStyle=FC[1];c.fill();T(c,'1',X(B.s1),Y(B.f)+1,16*k,'#fff')}
+ sh.dots.forEach((d,i)=>{dot(c,X(d.s),Y(d.f),d.n,FC[d.n],k*(1+glow*.15),null,17)});
+ if(lab.includes('str')){const p=.5+.5*Math.sin(t*5);T(c,'מיתר 6 (עבה)',X(6),y0+rows*rh+34*k,20*k,'#fcd34d');T(c,'מיתר 1 (דק)',X(1),y0+rows*rh+34*k,20*k,'#fcd34d');
+  for(let s=1;s<=6;s++){c.strokeStyle='rgba(251,191,36,'+(.4+.4*p)+')';c.lineWidth=5*k;c.beginPath();c.moveTo(X(s),y0);c.lineTo(X(s),y0+rows*rh);c.stroke()}}
+ if(lab.includes('fret')){for(let f=1;f<=rows;f++)T(c,'שריג '+f,x0-62*k,Y(f),18*k,'#fcd34d');T(c,'← אוכף',x0+5*sw+60*k,y0,20*k,'#fcd34d');
+  c.strokeStyle='#fbbf24';c.lineWidth=5*k;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+5*sw,y0);c.stroke()}}
+
+/* --- יד שמאל --- */
+function sHand(c,sc,t){const cur=sc.cycle?Math.floor(t/1.5)%4+1:0,F=[[1,560,150],[2,512,176],[3,464,166],[4,416,128]];
+ c.save();c.translate(0,-45);c.fillStyle='#f0c29c';c.save();c.translate(575,425);c.rotate(.75);rr(c,-25,-125,50,150,25);c.fill();c.restore();
+ F.forEach(([n,x,h])=>{rr(c,x-22,330-h,44,h+40,22);c.fill()});rr(c,390,300,200,190,60);c.fill();
+ c.strokeStyle='#c99a74';c.lineWidth=2;F.forEach(([n,x,h])=>{c.beginPath();c.moveTo(x-12,330-h*.45);c.lineTo(x+12,330-h*.45);c.stroke()});
+ F.forEach(([n,x,h])=>{const on=cur==n;if(on){c.save();c.shadowColor=FC[n];c.shadowBlur=30;}dot(c,x,330-h+20,n,FC[n],on?1.25:1);if(on)c.restore()});
+ T(c,'אגודל',672,400,22,'#e7dccd');T(c,'(בלי מספר)',672,426,18,'#b8a898');c.restore();T(c,'יד שמאל',300,140,24,'#c8b8a4');
+ F.forEach(([n],i)=>{const y=190+i*62,on=cur==n;dot(c,860,y,n,FC[n],on?1.15:.9);T(c,FNAME[n],800,y+1,28,on?'#fde68a':'#e7dccd','right')})}
+
+/* --- כרטיס טקסט --- */
+function sCard(c,sc,t){T(c,sc.e,480,110,84,'#fff');T(c,sc.h,480,200,40,'#fde68a');c.font='500 27px Heebo,Arial';let y=262;
+ sc.l.forEach((l,i)=>{const a=eo((t-.4-i*.9)/.5);if(a<=0){y+=wrap(c,l,700).length*40+16;return}c.globalAlpha=a;const ls=wrap(c,l,700);c.beginPath();c.arc(866,y,7,0,7);c.fillStyle='#f97316';c.fill();
+  ls.forEach(s=>{T(c,s,846,y,27,'#f1e7dc','right',500);y+=40});y+=16;c.globalAlpha=1})}
+
+/* --- טאב --- */
+function parseTab(str){return str.split(/\s+/).filter(Boolean).map(tk=>{if(tk.startsWith('c:'))return{c:tk.slice(2)};const m=tk.match(/^(\d):(\d+)(?:\/(\d))?$/);return{s:+m[1],f:+m[2],n:m[3]?+m[3]:0}})}
+function drawTab(c,X,Y,W,H,tk,cur,o={}){const g=H/5,ys=s=>Y+(s-1)*g;rr(c,X-56,Y-g*.75,W+76,H+g*1.5,14);c.fillStyle='#fffaf0';c.fill();
+ for(let s=1;s<=6;s++){const hl=o.hl&&o.hl.includes(s);c.strokeStyle=hl?'#f59e0b':'#9a8b7a';c.lineWidth=hl?4:1.6;c.beginPath();c.moveTo(X,ys(s));c.lineTo(X+W,ys(s));c.stroke();
+  T(c,String(s),X-38,ys(s)+1,Math.min(20,g*.55),hl?'#c2410c':'#8b7a68')}
+ if(o.lab){T(c,'← מיתר 1 (דק)',X+W-80,ys(1)-g*.45,18,'#c2410c');T(c,'← מיתר 6 (עבה)',X+W-80,ys(6)+g*.45,18,'#c2410c')}
+ const sp=o.sp||Math.min(72,(W-30)/Math.max(1,tk.length));let off=0;if(cur!=null&&(cur+1)*sp>W*.62)off=(cur+1)*sp-W*.5;
+ c.save();c.beginPath();c.rect(X,Y-g,W,H+2*g);c.clip();
+ tk.forEach((p,i)=>{const x=X+(i+.7)*sp-off;if(x<X-20||x>X+W+20)return;if(i==cur){rr(c,x-20,Y-g*.6,40,H+g*1.2,10);c.fillStyle='#fb923c33';c.fill();c.lineWidth=2.5;c.strokeStyle='#fb923c';c.stroke()}
+  const its=p.c?(()=>{const a=[];for(let s=1;s<=6;s++){const f=fretOf(p.c,s);if(f>=0)a.push({s,f})}return a})():[p];
+  its.forEach(q=>{c.fillStyle=i==cur?'#ffedd5':'#fffaf0';c.fillRect(x-12,ys(q.s)-g*.38,24,g*.76);T(c,String(q.f),x,ys(q.s)+1,Math.min(26,g*.66),i==cur?'#c2410c':cur!=null&&i<cur?'#b4a89a':'#1c140e')});
+  if(p.c)T(c,CH[p.c].name,x,Y-g*.52,Math.min(16,g*.4),'#c2410c')});
+ c.restore()}
+function sTab(c,sc,t){const tk=parseTab(sc.tk||''),bt=60/(sc.bpm||80);let cur=null;if(sc.play){const i=Math.floor((t-.8)/bt);cur=i>=0&&i<tk.length?i:null}
+ drawTab(c,150,160,700,220,tk,cur,{hl:sc.hl,lab:sc.lab,sp:sc.sp||90});}
+
+/* --- קצב --- */
+function sRhy(c,sc,t){const pat=sc.pat,n=pat.length,X0=110,SW=650/n,Y=300,sl=60/sc.bpm/2,lt=t-.8,u=lt/sl,idx=lt>=0?Math.floor(u)%n:-1,lp=lt>=0?Math.floor(u/n):0;
+ if(lp>=(sc.loops||2))return sRhyStatic(c,sc,-1);sRhyStatic(c,sc,idx);
+ const py=250+46*(lt>=0?Math.sin(Math.PI*u):0),px=860;for(let i=0;i<6;i++){c.strokeStyle='#d9c7a0';c.lineWidth=1+i*.4;c.beginPath();c.moveTo(810,226+i*9);c.lineTo(920,226+i*9);c.stroke()}
+ c.save();c.translate(px,py);c.beginPath();c.moveTo(-18,-16);c.quadraticCurveTo(0,-26,18,-16);c.quadraticCurveTo(10,10,0,22);c.quadraticCurveTo(-10,10,-18,-16);c.fillStyle='#f97316';c.fill();c.restore();
+ T(c,'היד כמו מטוטלת',865,350,20,'#c8b8a4');if(idx>=0&&pat[idx]=='.')T(c,'באוויר',865,380,22,'#fde68a')}
+function sRhyStatic(c,sc,idx){const pat=sc.pat,n=pat.length,X0=110,SW=650/n,Y=300;T(c,'♩ = '+sc.bpm,480,90,26,'#c8b8a4');
+ for(let i=0;i<n;i++){const x=X0+(i+.5)*SW,ch=pat[i],on=i==idx;if(on){rr(c,x-SW/2+4,Y-95,SW-8,230,14);c.fillStyle='#fbbf2433';c.fill()}
+  const d=ch=='D'||(ch=='.'&&i%2==0);c.globalAlpha=ch=='.'?.22:1;arrow(c,x,Y-20,d?'d':'u',on?1.25:1,d?'#f97316':'#14b8a6');c.globalAlpha=1;
+  T(c,i%2?'וְ':String(i/2+1),x,Y+95,i%2?24:34,on?'#fde68a':'#e7dccd')}}
+function arrow(c,x,y,d,k,col){c.save();c.translate(x,y);c.scale(k,d=='d'?k:-k);c.beginPath();c.moveTo(-9,-46);c.lineTo(9,-46);c.lineTo(9,6);c.lineTo(24,6);c.lineTo(0,46);c.lineTo(-24,6);c.lineTo(-9,6);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=3;c.strokeStyle='#0006';c.stroke();c.restore()}
+
+function drawScene(c,sc,t){bg(c);({guitar:sGuitar,neck:sNeck,box:(c,s,t)=>{if(s.ch2){sBox(c,s,t,640);sBox(c,{ch:s.ch2},t,320);T(c,'←',480,260,50,'#fde68a')}else sBox(c,s,t)},hand:sHand,card:sCard,tab:sTab,rhy:sRhy})[sc.v](c,sc,t)}
+
+/* ===== סרטונים ===== */
+const ns=(tk,st=.8,gap=.55)=>parseTab(tk).map((p,i)=>[st+i*gap,'n',p.s,p.f]);
+const cs=(l,st=.8,gap=1.3)=>l.map((k,i)=>[st+i*gap,'c',k,'d']);
+const VIDS={
+parts:{n:'חלקי הגיטרה',st:[
+ {sc:{v:'guitar'},s:'זו גיטרה אקוסטית. בסרטון הזה נכיר את החלקים שלה, כדי שנדבר באותה שפה.',ev:cs(['G'],1)},
+ {sc:{v:'guitar',hl:'body'},s:'הגוף הוא החלק הגדול. הוא חלול, ולכן הצליל מתחזק ומהדהד בתוכו.'},
+ {sc:{v:'guitar',hl:'hole'},s:'זה חור התהודה. ליד החור פורטים על המיתרים ביד ימין.',ev:cs(['Em'],1.4)},
+ {sc:{v:'guitar',hl:'bridge'},s:'הגשר מחזיק את קצוות המיתרים על הגוף.'},
+ {sc:{v:'guitar',hl:'neck'},s:'הצוואר הוא החלק הארוך. עליו לוחצים על המיתרים ביד שמאל.'},
+ {sc:{v:'guitar',hl:'frets'},s:'פסי המתכת על הצוואר הם השריגים. כל שריג מגביה את הצליל בעוד חצי טון.',ev:ns('1:0 1:1 1:2 1:3 1:4',1.2,.45)},
+ {sc:{v:'guitar',hl:'nut'},s:'האוכף הוא הפס הלבן בקצה הצוואר. ממנו מתחיל החלק של המיתר שרוטט.'},
+ {sc:{v:'guitar',hl:'head'},s:'בראש יש מפתחות כיוון. מסובבים אותם כדי למתוח או לשחרר מיתר, וכך מכוונים את הגיטרה.'},
+ {sc:{v:'guitar',hl:'strings'},s:'ויש שישה מיתרים. העבה נותן צליל נמוך, והדק נותן צליל גבוה.',ev:ns('6:0 5:0 4:0 3:0 2:0 1:0',1.2,.5)}]},
+hold:{n:'איך יושבים ומחזיקים',st:[
+ {sc:{v:'card',e:'🪑',h:'יושבים נכון',l:['יושבים על כיסא בלי ידיות, קרוב לקצה.','הגב ישר והכתפיים רפויות.','הגוף של הגיטרה נח על הרגל הימנית.']},s:'יושבים על כיסא בלי ידיות, עם גב ישר וכתפיים רפויות. הגוף של הגיטרה נח על הרגל הימנית.'},
+ {sc:{v:'card',e:'🎸',h:'הגיטרה צמודה לגוף',l:['הצוואר פונה שמאלה ומעט למעלה.','היד הימנית נחה על הגוף, מעל חור התהודה.','לא מטים את הגיטרה כדי לראות את המיתרים. מציצים מלמעלה.']},s:'הצוואר פונה שמאלה ומעט למעלה, והיד הימנית נחה על הגוף. לא מטים את הגיטרה כדי לראות. מציצים מלמעלה.'},
+ {sc:{v:'card',e:'✋',h:'יד שמאל',l:['האגודל מאחורי הצוואר, בערך באמצע.','האצבעות מעוגלות, כאילו מחזיקים כדור קטן.','לוחצים עם קצות האצבעות.']},s:'ביד שמאל, האגודל מאחורי הצוואר, והאצבעות מעוגלות כאילו מחזיקים כדור קטן. לוחצים עם הקצות.'},
+ {sc:{v:'card',e:'🔺',h:'יד ימין',l:['פורטים עם מפרט (פיק) או עם האגודל.','מחזיקים את המפרט בין האגודל לאצבע המורה, וקצה קטן בחוץ.','התנועה באה מפרק כף היד, לא מכל היד.']},s:'ביד ימין פורטים עם מפרט, או עם האגודל. מחזיקים את המפרט בין האגודל למורה, והתנועה באה מפרק כף היד.'},
+ {sc:{v:'card',e:'⏱️',h:'איך מתאמנים כמו מקצוענים',l:['עשר דקות כל יום עדיף על שעה פעם בשבוע.','מתחילים לאט. המהירות מגיעה לבד.','כואב קצת בקצות האצבעות? זה רגיל בהתחלה. עושים הפסקה.']},s:'עשר דקות כל יום עדיף על שעה פעם בשבוע. מתחילים לאט, והמהירות מגיעה לבד.'}]},
+strings:{n:'שישה מיתרים',st:[
+ {sc:{v:'neck',hlS:[1,2,3,4,5,6]},s:'לגיטרה שישה מיתרים. סופרים אותם מהדק לעבה: מיתר 1 הוא הדק, ומיתר 6 הוא העבה.'},
+ {sc:{v:'neck',hlS:[6]},s:'מיתר 6, הכי עבה ונמוך, נקרא מי (E).',ev:ns('6:0',1)},
+ {sc:{v:'neck',hlS:[5]},s:'מיתר 5 נקרא לה (A).',ev:ns('5:0',1)},
+ {sc:{v:'neck',hlS:[4]},s:'מיתר 4 נקרא רה (D).',ev:ns('4:0',1)},
+ {sc:{v:'neck',hlS:[3]},s:'מיתר 3 נקרא סול (G).',ev:ns('3:0',1)},
+ {sc:{v:'neck',hlS:[2]},s:'מיתר 2 נקרא סי (B).',ev:ns('2:0',1)},
+ {sc:{v:'neck',hlS:[1]},s:'מיתר 1, הכי דק וגבוה, נקרא גם הוא מי (E), שתי אוקטבות מעל מיתר 6.',ev:ns('1:0',1)},
+ {sc:{v:'neck'},s:'מהעבה לדק: מי, לה, רה, סול, סי, מי. כדאי לזכור את זה בעל פה.',ev:ns('6:0 5:0 4:0 3:0 2:0 1:0',.8,.6)},
+ {sc:{v:'card',e:'🔄',h:'שימו לב לכיוון!',l:['במסך ובטאבים, המיתר הדק (1) למעלה והעבה (6) למטה.','כשמחזיקים גיטרה ומסתכלים עליה, העבה הוא דווקא הקרוב לפנים.','זה רק ציור: מיתר 1 הוא תמיד הדק.']},s:'שימו לב: במסך ובטאבים המיתר הדק למעלה. כשמחזיקים גיטרה, העבה הוא הקרוב לפנים. זה רק ציור, ומיתר 1 הוא תמיד הדק.'}]},
+tune:{n:'מכוונים את הגיטרה',st:[
+ {sc:{v:'card',e:'🎚️',h:'למה מכוונים?',l:['מיתרים מתרופפים עם הזמן, ואז הגיטרה נשמעת מזויפת.','מכוונים לפני כל אימון. זה לוקח דקה.']},s:'מיתרים מתרופפים עם הזמן, ואז הגיטרה נשמעת מזויפת. לכן מכוונים לפני כל אימון.'},
+ {sc:{v:'guitar',hl:'head'},s:'מסובבים את מפתח הכיוון. מתיחה מגביהה את הצליל, ושחרור מנמיך אותו.'},
+ {sc:{v:'card',e:'🧰',h:'הכוונן שבמשחק',l:['צלילי ייחוס: לוחצים על מיתר, שומעים את הצליל הנכון, ומסובבים עד שהגיטרה נשמעת אותו דבר.','עם מיקרופון (לא חובה): מחט מראה אם הצליל גבוה מדי או נמוך מדי.']},s:'בלשונית הכלים יש כוונן. אפשר לשמוע צליל נכון לכל מיתר, ואפשר להפעיל מיקרופון ולראות מחט שמראה אם הצליל גבוה או נמוך.'},
+ {sc:{v:'neck',hlS:[6]},s:'טיפ של מקצוענים: מכוונים תמיד מלמטה למעלה. אם הצליל גבוה מדי, משחררים קצת מתחת, ואז מותחים לאט עד הצליל.',ev:ns('6:0 6:0',1,2.2)}]},
+fingers:{n:'מספרי האצבעות ואיפה לוחצים',st:[
+ {sc:{v:'hand',cycle:1},s:'ביד שמאל לכל אצבע יש מספר: 1 היא המורה, 2 האמה, 3 הקמיצה, ו־4 הזרת. האגודל לא מקבל מספר. הוא נח מאחורי הצוואר.',d:7},
+ {sc:{v:'neck',dots:[[2,1,1]],press:[2,1]},s:'לוחצים עם קצה האצבע, קרוב לשריג, ממש מאחוריו. כך צריך פחות כוח, והצליל יוצא נקי.',ev:ns('2:1',1.2)},
+ {sc:{v:'neck',bad:[[2,1,'mid'],[4,2,'on']],good:[5,4]},s:'רחוק מהשריג? הצליל מזמזם. על פס המתכת עצמו? הצליל נחנק. הכי טוב: ממש ליד השריג.',d:6},
+ {sc:{v:'neck',dots:[[1,1,1],[1,2,2],[1,3,3],[1,4,4]]},s:'כלל הזהב: אצבע לכל שריג. אצבע 1 לשריג 1, אצבע 2 לשריג 2, אצבע 3 לשריג 3, ואצבע 4 לשריג 4.',ev:ns('1:1 1:2 1:3 1:4',.5,.4)},
+ {sc:{v:'card',e:'💡',h:'טיפים',l:['ציפורניים קצרות ביד שמאל.','אצבעות מעוגלות, כדי לא לגעת במיתרים השכנים.','האגודל רפוי. לא סוחטים את הצוואר.']},s:'ציפורניים קצרות, אצבעות מעוגלות, ואגודל רפוי. לא סוחטים את הצוואר.'}]},
+tabs:{n:'קוראים טאבים',st:[
+ {sc:{v:'tab',tk:''},s:'טאב, או טבלטורה, הוא הדרך הכי קלה לכתוב מוזיקה לגיטרה. יש בו שישה קווים, קו לכל מיתר.'},
+ {sc:{v:'tab',tk:'',hl:[1,6],lab:1},s:'הקו העליון הוא מיתר 1, הדק. הקו התחתון הוא מיתר 6, העבה. בדיוק כמו בגיטרה שבמשחק.'},
+ {sc:{v:'tab',tk:'1:0',hl:[1]},s:'המספר על הקו אומר באיזה שריג ללחוץ. אפס אומר מיתר פתוח, בלי ללחוץ בכלל.',ev:ns('1:0',1)},
+ {sc:{v:'tab',tk:'1:0 1:3',hl:[1]},s:'שלוש על הקו העליון: לוחצים על מיתר 1 בשריג 3, ופורטים.',ev:ns('1:3',1.2)},
+ {sc:{v:'tab',tk:'2:1 2:3 1:0 1:1 1:3',play:1,bpm:75},s:'קוראים משמאל לימין, כמו באנגלית, ומנגנים לפי הסדר.',ev:ns('2:1 2:3 1:0 1:1 1:3',.8,.8)},
+ {sc:{v:'tab',tk:'c:Em c:Em c:Am',play:1,bpm:50},s:'מספרים שעומדים אחד מעל השני מנגנים ביחד. זה אקורד.',ev:cs(['Em','Em','Am'],.8,1.2)}]},
+strum:{n:'פריטה למטה ולמעלה',st:[
+ {sc:{v:'card',e:'↕️',h:'שני כיווני פריטה',l:['⬇ למטה: מהמיתר העבה אל הדק. זו הפריטה העיקרית.','⬆ למעלה: מהדק חזרה, בעיקר על המיתרים הדקים, וקצת יותר חלש.','במשחק: חץ כתום = למטה, חץ טורקיז = למעלה.']},s:'פריטה למטה הולכת מהמיתר העבה אל הדק. פריטה למעלה חוזרת מהדק, בעיקר על המיתרים הדקים.'},
+ {sc:{v:'rhy',pat:'D.D.D.D.',bpm:70,loops:2,ch:'Em'},s:'מתחילים ברבעים: ארבע פריטות למטה בכל תיבה, אחת על כל פעמה. סופרים: אחת, שתיים, שלוש, ארבע.'},
+ {sc:{v:'rhy',pat:'DUDUDUDU',bpm:70,loops:2,ch:'Em'},s:'עכשיו שמיניות: למטה על המספר, ולמעלה על ה״וְ״ שביניהם. אחת וְ שתיים וְ שלוש וְ ארבע וְ.'},
+ {sc:{v:'card',e:'🕰️',h:'הסוד: יד כמו מטוטלת',l:['היד זזה כל הזמן למטה ולמעלה, בקצב קבוע.','כשלא צריך לפרוט, היד עוברת באוויר בלי לגעת.','התנועה מפרק כף היד, והיד רפויה.']},s:'הסוד הוא יד שזזה כמו מטוטלת: כל הזמן למטה ולמעלה. כשלא צריך לפרוט, היא עוברת באוויר.'}]},
+notes:{n:'התווים הראשונים',st:[
+ {sc:{v:'neck',names:[[1,0],[1,1],[1,3]],hlS:[1]},s:'על מיתר 1: פתוח זה מי, בשריג 1 זה פה, ובשריג 3 זה סול.',ev:ns('1:0 1:1 1:3',.5,.6)},
+ {sc:{v:'neck',names:[[2,0],[2,1],[2,3]],hlS:[2]},s:'על מיתר 2: פתוח זה סי, בשריג 1 זה דו, ובשריג 3 זה רה.',ev:ns('2:0 2:1 2:3',.5,.6)},
+ {sc:{v:'neck',names:[[3,0],[3,2]],hlS:[3]},s:'על מיתר 3: פתוח זה סול, ובשריג 2 זה לה.',ev:ns('3:0 3:2',.5,.6)},
+ {sc:{v:'neck',names:[[2,1],[2,3],[1,0],[1,1],[1,3]]},s:'ביחד: דו, רה, מי, פה, סול. בין מי לפה יש רק שריג אחד, וגם בין סי לדו. בין שאר התווים יש שני שריגים.',ev:ns('2:1 2:3 1:0 1:1 1:3',.5,.6)},
+ {sc:{v:'card',e:'🎼',h:'איך מנגנים מנגינה',l:['מנגנים לאט ושווה. קודם נכון, אחר כך מהר.','אצבע לכל שריג: שריג 1 עם אצבע 1, שריג 3 עם אצבע 3.','מסתכלים על הטאב, ומציצים על האצבעות רק כשצריך.']},s:'מנגנים לאט ושווה, עם אצבע לכל שריג. קודם נכון, ורק אחר כך מהר.'}]},
+chordread:{n:'מה זה אקורד ואיך קוראים דיאגרמה',st:[
+ {sc:{v:'neck',chord:'Em'},s:'אקורד הוא כמה צלילים שמנגנים ביחד. שמים כמה אצבעות על הצוואר, ופורטים על כמה מיתרים.',ev:cs(['Em'],1.6)},
+ {sc:{v:'box',ch:'Em',lab:['str']},s:'דיאגרמת אקורד היא ציור של הצוואר כשהגיטרה עומדת. הקווים העומדים הם המיתרים: משמאל מיתר 6 העבה, ומימין מיתר 1 הדק.'},
+ {sc:{v:'box',ch:'Em',lab:['fret']},s:'הקווים השוכבים הם השריגים. הקו העבה למעלה הוא האוכף.'},
+ {sc:{v:'box',ch:'D',lab:['dot']},s:'עיגול עם מספר אומר איפה לשים אצבע, ואיזו אצבע. עיגול ריק מעל מיתר: מנגנים אותו פתוח. איקס: לא מנגנים עליו.'},
+ {sc:{v:'box',ch:'Em'},s:'ככה נראה Em: אצבעות 2 ו־3 בשריג 2, על מיתרים 5 ו־4. פורטים את כל ששת המיתרים.',ev:cs(['Em'],1.2)}]},
+ch1:{n:'האקורדים Em, Am ו־E',st:[
+ {sc:{v:'neck',chord:'Em'},s:'Em (מי מינור): אצבע 2 על מיתר 5, ואצבע 3 על מיתר 4, שתיהן בשריג 2. פורטים על כל המיתרים.',ev:cs(['Em','Em'],1.6,1.6)},
+ {sc:{v:'neck',chord:'Am'},s:'Am (לה מינור): אותה צורה, מיתר אחד למטה, ועוד אצבע 1 על מיתר 2 בשריג 1. את מיתר 6 לא פורטים.',ev:cs(['Am','Am'],1.8,1.6)},
+ {sc:{v:'neck',chord:'E'},s:'E (מי מז׳ור): כמו Em, ועוד אצבע 1 על מיתר 3 בשריג 1. שומעים? הצליל נעשה שמח.',ev:cs(['Em','E'],1.6,1.6)},
+ {sc:{v:'neck',chord:'Am'},s:'בדיקת אקורד: פורטים מיתר אחד בכל פעם. אם מיתר נשמע עמום, אצבע שכנה נוגעת בו. מעגלים את האצבעות.',ev:[[1,'a','Am']]}]},
+ch2:{n:'האקורדים D ו־A',st:[
+ {sc:{v:'neck',chord:'D'},s:'D (רה מז׳ור) נראה כמו משולש: אצבע 1 על מיתר 3 בשריג 2, אצבע 3 על מיתר 2 בשריג 3, ואצבע 2 על מיתר 1 בשריג 2. פורטים רק ממיתר 4.',ev:cs(['D','D'],1.6,1.6)},
+ {sc:{v:'neck',chord:'A'},s:'A (לה מז׳ור): שלוש אצבעות בשורה, כולן בשריג 2, על מיתרים 4, 3 ו־2. פורטים ממיתר 5.',ev:cs(['A','A'],1.6,1.6)},
+ {sc:{v:'box',ch:'A',ch2:'Am'},s:'מז׳ור נשמע שמח, ומינור נשמע עצוב או רציני. הקשיבו: A ואז Am.',ev:cs(['A','Am','A','Am'],1,1.3)}]},
+change:{n:'מחליפים אקורדים',st:[
+ {sc:{v:'card',e:'🔁',h:'החלפת אקורדים',l:['הכי חשוב: לא לעצור את הקצב בזמן ההחלפה.','מזיזים את כל הצורה ביחד, לא אצבע אחרי אצבע.','מסתכלים על האקורד הבא עוד לפני שמגיעים אליו.']},s:'המיומנות הכי חשובה בגיטרה היא להחליף אקורדים בלי לעצור את הקצב.'},
+ {sc:{v:'neck',morph:['Em','Am']},s:'מ־Em ל־Am: אצבעות 2 ו־3 זזות ביחד מיתר אחד למטה, ואז מוסיפים את אצבע 1.',d:8,ev:[[.4,'c','Em','d'],[2.4,'c','Am','d'],[4.4,'c','Em','d'],[6.4,'c','Am','d']]},
+ {sc:{v:'neck',morph:['D','A']},s:'מ־D ל־A: כל האצבעות עוברות לשריג 2, בשורה. תרגלו את התנועה לאט, גם בלי לפרוט.',d:8,ev:[[.4,'c','D','d'],[2.4,'c','A','d'],[4.4,'c','D','d'],[6.4,'c','A','d']]},
+ {sc:{v:'neck',morph:['Am','C']},s:'ומ־Am ל־C, שתלמדו בהמשך: אצבעות 1 ו־2 נשארות במקום! רק אצבע 3 עוברת. אצבע שנשארת במקום נקראת אצבע עוגן.',d:8,ev:[[.4,'c','Am','d'],[2.4,'c','C','d'],[4.4,'c','Am','d'],[6.4,'c','C','d']]},
+ {sc:{v:'card',e:'⏱️',h:'תרגיל הדקה',l:['מחליפים בין שני אקורדים כמה שיותר פעמים בדקה, ופורטים פעם אחת על כל אקורד.','רושמים את המספר, ומחר מנסים לשבור את השיא.']},s:'תרגיל הדקה: מחליפים בין שני אקורדים כמה שיותר פעמים בדקה אחת. רושמים את המספר, ומחר מנסים לשבור את השיא.'}]},
+pattern:{n:'דפוס הפריטה הקלאסי',st:[
+ {sc:{v:'rhy',pat:'D.DU.UDU',bpm:70,loops:2,ch:'Em'},s:'זה דפוס הפריטה הכי נפוץ בעולם: למטה, למטה־למעלה, למעלה־למטה־למעלה.'},
+ {sc:{v:'rhy',pat:'D.DU.UDU',bpm:70,loops:2,ch:'Am'},s:'סופרים: אחת, שתיים וְ, וְ, ארבע וְ. על פעמה שלוש היד יורדת באוויר, בלי לגעת במיתרים, וחוזרת למעלה כדי לפרוט.'},
+ {sc:{v:'rhy',pat:'D.DU.UDU',bpm:96,loops:3,ch:'Em'},s:'כשזה יושב טוב לאט, מגבירים את הקצב. ככה זה נשמע בשיר אמיתי.'}]},
+ch3:{n:'האקורדים C, G ו־Dm',st:[
+ {sc:{v:'neck',chord:'C'},s:'C (דו מז׳ור): אצבע 3 על מיתר 5 בשריג 3, אצבע 2 על מיתר 4 בשריג 2, ואצבע 1 על מיתר 2 בשריג 1. פורטים ממיתר 5.',ev:cs(['C','C'],1.8,1.6)},
+ {sc:{v:'neck',chord:'G'},s:'G (סול מז׳ור): אצבע 2 על מיתר 6 בשריג 3, אצבע 1 על מיתר 5 בשריג 2, ואצבע 3 על מיתר 1 בשריג 3. פורטים על כל המיתרים.',ev:cs(['G','G'],1.8,1.6)},
+ {sc:{v:'neck',chord:'Dm'},s:'Dm (רה מינור): אצבע 2 על מיתר 3 בשריג 2, אצבע 3 על מיתר 2 בשריג 3, ואצבע 1 על מיתר 1 בשריג 1. שוב: מז׳ור שמח, מינור עצוב.',ev:cs(['D','Dm'],1.8,1.6)},
+ {sc:{v:'card',e:'🎶',h:'שלושה אקורדים, אלפי שירים',l:['עם G, C ו־D מנגנים אלפי שירים.','מוסיפים Em, וזה כבר רוב שירי הפופ.','בתרגילים הבאים ננגן שירים שלמים.']},s:'עם G, C ו־D, ועם Em, אפשר לנגן אלפי שירים. בתרגילים הבאים ננגן שירים שלמים.',ev:cs(['G','C','D','Em'],1,1)}]},
+power:{n:'אקורדי פאוור של רוק',st:[
+ {sc:{v:'neck',chord:'E5'},s:'אקורד פאוור, שמסמנים ב־5, הוא רק התו הבסיסי והקווינטה שלו. הוא לא שמח ולא עצוב, והוא הבסיס של הרוק.',ev:cs(['E5','E5','E5'],1.6,.8)},
+ {sc:{v:'neck',chord:'G5'},s:'הצורה ניידת: אצבע 1 על מיתר 6, ואצבעות 3 ו־4 שני שריגים מעליה, על מיתרים 5 ו־4. בשריג 3 זה G5.',ev:cs(['G5','G5'],1.8,1.2)},
+ {sc:{v:'neck',chord:'A5'},s:'על מיתרים פתוחים זה הכי קל: A5 מתחיל במיתר 5 הפתוח, ו־D5 מתחיל במיתר 4 הפתוח.',ev:cs(['A5','A5','D5','D5'],1.4,.8)},
+ {sc:{v:'card',e:'🎷',h:'הבלוז של 12 תיבות',l:['ארבע תיבות A5, שתיים D5, שתיים A5, ואז E5, D5, A5 ו־E5.','מהלך שמנגנים כבר יותר ממאה שנה.','פורטים רק למטה, בקצב יציב.']},s:'עם שלושת האקורדים האלה מנגנים בלוז של שתים עשרה תיבות, מהלך שמנגנים כבר יותר ממאה שנה.'}]},
+fvid:{n:'האקורד F',st:[
+ {sc:{v:'neck',chord:'F'},s:'F (פה מז׳ור) הוא האתגר הראשון של כל גיטריסט. מתחילים בגרסה קטנה: אצבע 1 שוכבת על מיתרים 1 ו־2 בשריג 1. זה נקרא ברה קטן.'},
+ {sc:{v:'neck',chord:'F'},s:'אצבע 2 על מיתר 3 בשריג 2, ואצבע 3 על מיתר 4 בשריג 3. פורטים רק ארבעה מיתרים.',ev:cs(['F','F'],1.6,1.6)},
+ {sc:{v:'card',e:'💪',h:'טיפים לברה',l:['מגלגלים את אצבע 1 קצת על הצד, קרוב לשריג.','האגודל באמצע, מאחורי הצוואר.','לוחצים מספיק, לא חזק מדי. בודקים כל מיתר בנפרד.']},s:'טיפים לברה: מגלגלים את אצבע 1 קצת על הצד, קרוב לשריג, והאגודל באמצע מאחורי הצוואר. בודקים כל מיתר בנפרד.',ev:[[1,'a','F']]},
+ {sc:{v:'neck',chord:'Fb'},s:'כשהיד מתחזקת עוברים ל־F מלא: אצבע 1 שוכבת על כל ששת המיתרים. זה השלב הבא שלכם!',ev:cs(['Fb'],1.8)}]},
+penta:{n:'הסולם הפנטטוני ואלתור',st:[
+ {sc:{v:'neck',from:4,to:9,scale:[[6,5,1,1],[6,8,4],[5,5,1],[5,7,3],[4,5,1],[4,7,3,1],[3,5,1],[3,7,3],[2,5,1],[2,8,4],[1,5,1,1],[1,8,4]]},s:'הסולם הפנטטוני של לה מינור הוא חמישה צלילים שתמיד נשמעים טוב ביחד. רוב הסולואים ברוק ובבלוז בנויים ממנו.'},
+ {sc:{v:'neck',from:4,to:9,root:1,scale:[[6,5,1,1],[6,8,4],[5,5,1],[5,7,3],[4,5,1],[4,7,3,1],[3,5,1],[3,7,3],[2,5,1],[2,8,4],[1,5,1,1],[1,8,4]]},s:'הצורה מתחילה בשריג 5. הנקודות הכתומות הן לה, התו הבסיסי. סולו טוב מתחיל ונגמר עליו.',ev:ns('6:5 4:7 1:5',1.5,.9)},
+ {sc:{v:'neck',from:4,to:9,seq:{tk:'6:5 6:8 5:5 5:7 4:5 4:7 3:5 3:7 2:5 2:8 1:5 1:8',bpm:150},scale:[[6,5,1,1],[6,8,4],[5,5,1],[5,7,3],[4,5,1],[4,7,3,1],[3,5,1],[3,7,3],[2,5,1],[2,8,4],[1,5,1,1],[1,8,4]]},s:'מנגנים מלמטה למעלה: שני צלילים בכל מיתר, עם אצבע 1 בשריג 5, ואצבע 3 או 4 למעלה.',ev:ns('6:5 6:8 5:5 5:7 4:5 4:7 3:5 3:7 2:5 2:8 1:5 1:8',.8,.4)},
+ {sc:{v:'card',e:'🎧',h:'אלתור',l:['בכלים יש ״נגינה חופשית״ עם ליווי.','מנגנים צלילים מהצורה בכל סדר שבא לכם.','באלתור אין טעויות. יש רק רעיונות!']},s:'עכשיו לאלתור: בכלים יש נגינה חופשית עם ליווי. נגנו צלילים מהצורה בכל סדר. באלתור אין טעויות, יש רק רעיונות.'}]}};
+
+/* ===== הקורס ===== */
+const U=[
+{n:'מכירים את הגיטרה',e:'🎸',d:'חלקי הגיטרה, ישיבה נכונה, שמות המיתרים וכיוון.',items:[{v:'parts'},{v:'hold'},{v:'strings'},
+ {x:'fstr',t:'find',mode:'str',q:8,n:'מוצאים מיתרים',e:'🎯',d:'איזה מיתר מסומן? בחרו את המספר והשם שלו, ונגנו אותו על הגיטרה שלכם.'},{v:'tune'},
+ {x:'ehl',t:'ear',mode:'hl',q:8,n:'נמוך או גבוה?',e:'👂',d:'שומעים שני מיתרים, אחד אחרי השני. איזה מהם גבוה יותר?'}]},
+{n:'שתי הידיים',e:'✋',d:'מספרי אצבעות, קריאת טאבים, ופריטה בקצב.',items:[{v:'fingers'},{v:'tabs'},
+ {x:'topen',t:'tab',tab:'6:0 5:0 4:0 3:0 2:0 1:0 1:0 2:0 3:0 4:0 5:0 6:0',bpm:110,n:'טאב ראשון: מיתרים פתוחים',e:'📜',d:'נגנו את המספר שמאיר בטאב. 0 = מיתר פתוח.'},
+ {x:'tspider',t:'tab',tab:'1:1/1 1:2/2 1:3/3 1:4/4 2:1/1 2:2/2 2:3/3 2:4/4 3:1/1 3:2/2 3:3/3 3:4/4 3:4/4 3:3/3 3:2/2 3:1/1',bpm:120,n:'תרגיל העכביש',e:'🕷️',d:'אצבע לכל שריג: 1, 2, 3, 4. זה החימום של המקצוענים.'},{v:'strum'},
+ {x:'pq',t:'play',bpm:70,pat:'D.D.D.D.',bars:['Em','Em','Em','Em'],n:'פריטה ברבעים',e:'⬇️',d:'פרטו למטה בכל פעמה, בדיוק כשהחץ מגיע לקו הצהוב.'},
+ {x:'pe',t:'play',bpm:62,pat:'DUDUDUDU',bars:['Em','Em','Em','Em'],n:'שמיניות: למטה ולמעלה',e:'↕️',d:'חץ כתום: למטה. חץ טורקיז: למעלה.'}]},
+{n:'מנגינות ראשונות',e:'🎵',d:'תווים על המיתרים הדקים, ומנגינות מוכרות.',items:[{v:'notes'},
+ {x:'fnote',t:'find',mode:'note',pool:['G3','A3','B3','C4','D4','E4','F4','G4'],q:10,n:'מוצאים תווים',e:'🎯',d:'איפה התו על שלושת המיתרים הדקים? בחרו את המקום, ונגנו אותו על הגיטרה שלכם.'},
+ {x:'tode',t:'tab',tab:'1:0 1:0 1:1 1:3 1:3 1:1 1:0 2:3 2:1 2:1 2:3 1:0 1:0 2:3 2:3 1:0 1:0 1:1 1:3 1:3 1:1 1:0 2:3 2:1 2:1 2:3 1:0 2:3 2:1 2:1',bpm:120,n:'שיר השמחה (בטהובן)',e:'🎉',d:'מנגינה של בטהובן על שני המיתרים הדקים.'},
+ {x:'ttw',t:'tab',tab:'3:0 3:0 2:3 2:3 1:0 1:0 2:3 2:1 2:1 2:0 2:0 3:2 3:2 3:0 2:3 2:3 2:1 2:1 2:0 2:0 3:2 2:3 2:3 2:1 2:1 2:0 2:0 3:2 3:0 3:0 2:3 2:3 1:0 1:0 2:3 2:1 2:1 2:0 2:0 3:2 3:2 3:0',bpm:120,n:'כוכב קטן',e:'⭐',d:'השיר המוכר, על שלושת המיתרים הדקים.'},
+ {x:'triff',t:'tab',tab:'6:0 6:0 6:3 6:0 5:0 5:2 6:3 6:0 6:0 6:0 6:3 6:0 5:2 5:3 5:2 5:0',bpm:150,n:'ריף הרוק של ביטי',e:'🤘',d:'ריף על המיתרים העבים. נשמע כמו להקת רוק!'}]},
+{n:'אקורדים ראשונים',e:'✊',d:'קוראים דיאגרמה, ומנגנים Em, Am, E, D ו־A.',items:[{v:'chordread'},{v:'ch1'},
+ {x:'cem',t:'chord',l:['Em','Am','E'],n:'אקורדים: Em, Am, E',e:'✊',d:''},{v:'ch2'},
+ {x:'cda',t:'chord',l:['D','A','Em','Am'],n:'אקורדים: D ו־A',e:'✊',d:''},
+ {x:'emm',t:'ear',mode:'mm',q:8,n:'מז׳ור או מינור?',e:'😀',d:'שומעים אקורד. הוא נשמע שמח (מז׳ור) או עצוב (מינור)?'}]},
+{n:'החלפות וקצב',e:'🔁',d:'מחליפים אקורדים בזמן, ודפוס הפריטה הכי נפוץ.',items:[{v:'change'},
+ {x:'xema',t:'play',bpm:68,pat:'D.D.D.D.',bars:['Em','Em','Am','Am','Em','Em','Am','Am'],n:'החלפה: Em ו־Am',e:'🔁',d:'פרטו בכל פעמה, והחליפו אקורד בתחילת התיבה. האקורד הבא מופיע מראש למעלה.'},
+ {x:'xda',t:'play',bpm:68,pat:'D.D.D.D.',bars:['D','D','A','A','D','D','A','A'],n:'החלפה: D ו־A',e:'🔁',d:'פרטו בכל פעמה, והחליפו אקורד בתחילת התיבה. האקורד הבא מופיע מראש למעלה.'},{v:'pattern'},
+ {x:'ppat',t:'play',bpm:70,pat:'D.DU.UDU',bars:['Em','Em','Em','Em'],n:'הדפוס הקלאסי',e:'🥁',d:'למטה, למטה־למעלה, למעלה־למטה־למעלה.'},
+ {x:'psong1',t:'play',bpm:72,pat:'D.DU.UDU',bars:['Am','Am','E','E','Am','Am','E','Am'],n:'שיר בלה מינור',e:'🎶',d:'Am ו־E עם הדפוס הקלאסי.'}]},
+{n:'שירים עם אקורדים',e:'🎤',d:'C, G ו־Dm, ושירים שלמים לנגן.',items:[{v:'ch3'},
+ {x:'ccg',t:'chord',l:['C','G','Dm','C','G'],n:'אקורדים: C, G ו־Dm',e:'✊',d:''},
+ {x:'pgrace',t:'play',bpm:90,bpb:3,pat:'D.D.D.',bars:['G','G','C','G','G','G','D','D','G','G','C','G','G','D','G','G'],n:'חסד מופלא (Amazing Grace)',e:'🕊️',d:'שיר עממי עתיק בשלוש פעמות בתיבה: אחת, שתיים, שלוש.'},
+ {x:'p4',t:'play',bpm:74,pat:'D.DU.UDU',bars:['G','D','Em','C','G','D','Em','C'],n:'ארבעת האקורדים של הפופ',e:'🎤',d:'G, D, Em, C: המהלך של אלפי שירי פופ.'},
+ {x:'psaints',t:'play',bpm:100,pat:'D.D.D.D.',bars:['G','G','G','G','G','G','D','D','G','G','C','C','G','D','G','G'],n:'כשהקדושים צועדים',e:'🎺',d:'שיר ג׳אז עממי משנת 1900 בערך.'}]},
+{n:'מתקדמים',e:'🔥',d:'אקורדי פאוור, בלוז, האקורד F, וסולו פנטטוני.',items:[{v:'power'},
+ {x:'c5',t:'chord',l:['E5','A5','D5','G5'],n:'אקורדי פאוור',e:'⚡',d:''},
+ {x:'pblues',t:'play',bpm:88,pat:'D.D.D.D.',bars:['A5','A5','A5','A5','D5','D5','A5','A5','E5','D5','A5','E5'],n:'בלוז של 12 תיבות',e:'🎷',d:'המהלך הכי מפורסם בבלוז וברוק.'},{v:'fvid'},
+ {x:'cf',t:'chord',l:['F','C','Am','F'],n:'האקורד F',e:'💪',d:''},
+ {x:'pafcg',t:'play',bpm:70,pat:'D.DU.UDU',bars:['Am','F','C','G','Am','F','C','G'],n:'Am F C G',e:'🌅',d:'מהלך מרגש שמופיע באינספור שירים.'},{v:'penta'},
+ {x:'tpenta',t:'tab',tab:'6:5/1 6:8/4 5:5/1 5:7/3 4:5/1 4:7/3 3:5/1 3:7/3 2:5/1 2:8/4 1:5/1 1:8/4 1:8/4 1:5/1 2:8/4 2:5/1 3:7/3 3:5/1 4:7/3 4:5/1 5:7/3 5:5/1 6:8/4 6:5/1',bpm:150,n:'הסולם הפנטטוני',e:'🔥',d:'למעלה ולמטה בצורה של שריג 5.'}]}];
+U.forEach((u,i)=>u.items.forEach((it,j)=>{it.u=i;it.j=j}));
+const EXS=U.flatMap(u=>u.items.filter(it=>it.x));
+
+let SV={},SEEN={};try{SV=JSON.parse(localStorage.getItem('gtStars'))||{};SEEN=JSON.parse(localStorage.getItem('gtSeen'))||{}}catch(e){}
+function save(){try{localStorage.setItem('gtStars',JSON.stringify(SV));localStorage.setItem('gtSeen',JSON.stringify(SEEN));if(EXS.every(x=>SV[x.x]>0))localStorage.setItem('guitarDone','1')}catch(e){}tot()}
+function tot(){$('#tot').textContent='⭐ '+EXS.reduce((a,x)=>a+(SV[x.x]||0),0)+' / '+EXS.length*3}
+const unitOpen=i=>i==0||U[i-1].items.every(it=>!it.x||(SV[it.x]||0)>0);
+const vidLen=k=>Math.round(VIDS[k].st.reduce((a,s)=>a+stepDur(s,false),0));
+function renderCourse(){$('#course').innerHTML=U.map((u,i)=>{const op=unitOpen(i),ex=u.items.filter(x=>x.x),dn=ex.filter(x=>SV[x.x]>0).length;
+ return '<div class="unit'+(op?'':' lock')+'"><div class="uh"><b>'+u.e+'</b><div><h3>יחידה '+(i+1)+': '+u.n+'</h3><small>'+u.d+'</small></div><span class="prog"><i style="width:'+(dn/ex.length*100)+'%"></i></span><small>'+dn+'/'+ex.length+'</small></div>'
+ +'<div class="its">'+u.items.map((it,j)=>it.v?'<button class="it vid'+(SEEN[it.v]?' seen':'')+'" data-u="'+i+'" data-j="'+j+'"'+(op?'':' disabled')+'><span class="ic">🎬</span><b>'+VIDS[it.v].n+'</b><small>'+(SEEN[it.v]?'✔ נצפה':'סרטון · '+Math.max(1,Math.round(vidLen(it.v)/60))+' דק׳')+'</small></button>'
+  :'<button class="it" data-u="'+i+'" data-j="'+j+'"'+(op?'':' disabled')+'><span class="ic">'+it.e+'</span><b>'+it.n+'</b><small>'+stars(SV[it.x]||0)+'</small></button>').join('')+'</div>'
+ +(op?'':'<div class="lockmsg">🔒 היחידה נפתחת אחרי שמקבלים לפחות כוכב אחד בכל תרגיל של יחידה '+i+'.</div>')+'</div>'}).join('');tot()}
+$('#course').onclick=e=>{const b=e.target.closest('.it');if(!b||b.disabled)return;audio();openItem(+b.dataset.u,+b.dataset.j)};
+function openItem(u,j){const it=U[u].items[j];if(it.v)openVideo(it);else startEx(it)}
+function nextOf(it){const u=it.u,j=it.j;if(j+1<U[u].items.length)return U[u].items[j+1];if(u+1<U.length&&unitOpen(u+1))return U[u+1].items[0];return null}
+const itName=it=>it.v?'🎬 '+VIDS[it.v].n:it.e+' '+it.n;
+
+let SCR='home',timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function show(id){SCR=id;['home','vid','pr','tool'].forEach(s=>$('#'+s).hidden=s!=id);scrollTo(0,0)}
+function stopAll(){timers.forEach(clearTimeout);timers=[];if(G&&G.raf)cancelAnimationFrame(G.raf);hush();try{speechSynthesis.cancel()}catch(e){}VP.playing=false;metStop();backStop();refStop();$('#win').classList.remove('on')}
+function home(){stopAll();G=null;show('home');renderCourse()}
+$('#tbC').onclick=()=>{$('#tbC').className='on';$('#tbT').className='';$('#pCourse').hidden=false;$('#pTools').hidden=true};
+$('#tbT').onclick=()=>{$('#tbT').className='on';$('#tbC').className='';$('#pCourse').hidden=true;$('#pTools').hidden=false};
+
+/* ===== נגן סרטונים ===== */
+const VP={playing:false,nar:true};let heV=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();heV=v.find(x=>/^he/i.test(x.lang))||null}catch(e){}$('#vNar').hidden=!heV}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+try{VP.nar=localStorage.getItem('gtNar')!='0'}catch(e){}
+const SAYL={C:'סִי',D:'דִי',E:'אִי',F:'אֶף',G:'גִ׳י',A:'אֵיי',B:'בִּי'};
+const sayText=s=>s.replace(/\([^)]*\)/g,'').replace(/(^|[^A-Za-z])([A-G])(m|5|7)?(?![A-Za-z0-9])/g,(x,p,a,b)=>p+SAYL[a]+(b=='m'?' מינור':b=='5'?' פאוור':b=='7'?' שבע':''));
+function stepEv(st){let ev=(st.ev||[]).slice();const sc=st.sc;
+ if(sc.v=='rhy'){const n=sc.pat.length,sl=60/sc.bpm/2;for(let L=0;L<(sc.loops||2);L++)for(let i=0;i<n;i++){const t=.8+(L*n+i)*sl;if(sc.pat[i]!='.')ev.push([t,'c',sc.ch||'Em',sc.pat[i]=='D'?'d':'u']);if(i%2==0)ev.push([t,'k',i==0])}}
+ return ev.sort((a,b)=>a[0]-b[0])}
+function stepDur(st,nar){const ev=stepEv(st),last=ev.length?ev[ev.length-1][0]+1.2:0;return Math.max(st.d||0,last,nar?2:1.5+st.s.length/13)}
+function openVideo(it){stopAll();G=null;VP.it=it;VP.v=VIDS[it.v];VP.i=0;show('vid');$('#vT').textContent='🎬 '+VP.v.n;$('#vEnd').hidden=true;
+ $('#vSeg').innerHTML=VP.v.st.map((s,i)=>'<i data-i="'+i+'" title="'+(i+1)+'"><u></u></i>').join('');narBtn();VP.playing=true;stepGo(0);VP.last=performance.now();cancelAnimationFrame(VP.raf);VP.raf=requestAnimationFrame(vLoop)}
+function narBtn(){$('#vNar').textContent=VP.nar?'🔊 קריינות: פועלת':'🔇 קריינות: כבויה';$('#vNar').className=VP.nar?'':'alt'}
+function stepGo(i){hush();try{speechSynthesis.cancel()}catch(e){}VP.i=i;VP.t=0;const st=VP.v.st[i];VP.ev=stepEv(st);VP.evi=0;VP.dur=stepDur(st,VP.nar&&!!heV);
+ $('#cc').innerHTML='<span>'+st.s+'</span>';$('#vInfo').textContent=(i+1)+' / '+VP.v.st.length;VP.sdone=true;if(VP.playing)speak(st.s);segs()}
+function speak(s){VP.sdone=true;if(!VP.nar||!heV)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayText(s));u.lang='he-IL';if(heV)u.voice=heV;u.rate=1.02;VP.sdone=false;const id=VP.sid=(VP.sid||0)+1;
+ u.onend=u.onerror=()=>{if(id==VP.sid)VP.sdone=true};VP.smax=performance.now()+s.length*140+4000;speechSynthesis.speak(u)}catch(e){VP.sdone=true}}
+function segs(){$$('#vSeg i').forEach((e,k)=>{e.firstChild.style.transform='scaleX('+(k<VP.i?1:k>VP.i?0:Math.min(1,VP.t/VP.dur))+')'})}
+function vLoop(now){if(SCR!='vid')return;VP.raf=requestAnimationFrame(vLoop);const dt=Math.min(.1,(now-VP.last)/1000);VP.last=now;
+ if(VP.playing){VP.t+=dt;while(VP.evi<VP.ev.length&&VP.ev[VP.evi][0]<=VP.t){fire(VP.ev[VP.evi]);VP.evi++}
+  if(VP.t>=VP.dur&&(VP.sdone||now>VP.smax)){if(VP.i+1<VP.v.st.length)stepGo(VP.i+1);else vDone()}}
+ const c=$('#vc').getContext('2d');c.setTransform(2,0,0,2,0,0);drawScene(c,VP.v.st[VP.i].sc,VP.t);segs();
+ $('#vPlay').textContent=VP.playing?'⏸':'▶';$('#vBig').style.display=VP.playing||!$('#vEnd').hidden?'none':'block'}
+function fire(e){const[,a,x,y]=e;if(a=='n')pluck(x,y);else if(a=='c')strum(x,y||'d');else if(a=='k')click(x,null,.5);else if(a=='a')arp(x)}
+function vDone(){VP.playing=false;SEEN[VP.it.v]=1;save();const nx=nextOf(VP.it);
+ $('#vEnd').innerHTML='<b>✔ סיימתם את הסרטון!</b>'+(nx?'<button class="big" id="veN">▶ הבא: '+itName(nx)+'</button>':'')+'<div><button class="alt" id="veA">↺ לצפות שוב</button><button class="alt" id="veM">לתפריט</button></div>';$('#vEnd').hidden=false;
+ if(nx)$('#veN').onclick=()=>openItem(nx.u,nx.j);$('#veA').onclick=()=>openVideo(VP.it);$('#veM').onclick=home}
+function vToggle(){if(!$('#vEnd').hidden)return openVideo(VP.it);VP.playing=!VP.playing;if(VP.playing){audio();stepGo(VP.i)}else{hush();try{speechSynthesis.cancel()}catch(e){}}}
+$('#vPlay').onclick=vToggle;$('#vBig').onclick=vToggle;$('#vc').onclick=vToggle;
+$('#vPrev').onclick=()=>{$('#vEnd').hidden=true;VP.playing=true;stepGo(Math.max(0,VP.t>2?VP.i:VP.i-1))};
+$('#vNext').onclick=()=>{if(VP.i+1<VP.v.st.length){$('#vEnd').hidden=true;VP.playing=true;stepGo(VP.i+1)}else vDone()};
+$('#vSeg').onclick=e=>{const b=e.target.closest('i');if(!b)return;$('#vEnd').hidden=true;VP.playing=true;stepGo(+b.dataset.i)};
+$('#vNar').onclick=()=>{VP.nar=!VP.nar;try{localStorage.setItem('gtNar',VP.nar?'1':'0')}catch(e){}narBtn();if(VP.playing)stepGo(VP.i)};
+$('#vBack').onclick=home;
+
+/* ===== הגיטרה שבמסך ===== */
+const FMAX=12;
+function buildFb(){const cols=['54px'];for(let f=1;f<=FMAX;f++)cols.push((Math.pow(2,-(f-1)/12)).toFixed(3)+'fr');$('#fb').style.gridTemplateColumns=cols.join(' ');$('#fnum').style.gridTemplateColumns=cols.join(' ');
+ let h='';for(let s=1;s<=6;s++)for(let f=0;f<=FMAX;f++){const inl=(s==3&&[3,5,7,9].includes(f))||((s==2||s==4)&&f==12);h+='<div class="c'+(f?'':' n0')+'" data-s="'+s+'" data-f="'+f+'" style="--th:'+(1.2+(s-1)*.55).toFixed(2)+'px">'+(inl?'<i class="inl"></i>':'')+'<span class="m"></span></div>'}
+ $('#fb').innerHTML=h;$('#fnum').innerHTML=Array.from({length:FMAX+1},(_,f)=>'<span>'+(f||'פתוח')+'</span>').join('')}
+buildFb();
+const cEl=(s,f)=>$('#fb .c[data-s="'+s+'"][data-f="'+f+'"]');
+let names=false;
+function fbDraw(){const M=G&&G.marks||[],mu=G&&G.mute||[],op=G&&G.open||[],br=G&&G.barre;
+ $$('#fb .c').forEach(c=>{const s=+c.dataset.s,f=+c.dataset.f,m=M.find(x=>x.s==s&&x.f==f);let h='';
+  if(br&&f==br.f&&s>=br.s1&&s<=br.s2)h+='<span class="br" style="--bc:'+(br.ok?'#16a34a':FC[1])+'"></span>';
+  if(m)h+='<span class="d '+(m.cls||'')+'" style="background:'+(m.col||'#f59e0b')+'">'+(m.txt!=null?m.txt:'')+'</span>';
+  else if(f==0&&mu.includes(s))h+='<span class="d mu">✕</span>';else if(f==0&&op.includes(s))h+='<span class="d op"></span>';
+  else if(names||(f==0&&!(G&&(G.t=='play'||G.hideN))))h+='<span class="d sm">'+(f?nm(midiOf(s,f)):SN[s])+'</span>';
+  c.querySelector('.m').innerHTML=h})}
+function scrollTo1(s,f){const e=cEl(s,f),w=$('#fbw');if(!e)return;const r=e.getBoundingClientRect(),rw=w.getBoundingClientRect();if(r.left<rw.left||r.right>rw.right)w.scrollLeft+=r.left-rw.left-rw.width/2}
+function shake(el){el=el||$('#fb');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+addEventListener('keydown',e=>{if(e.repeat||$('#win').classList.contains('on'))return;if(e.target.closest&&e.target.closest('input,select'))return;
+ if(SCR=='vid'&&e.code=='Space'){if(e.target.closest&&e.target.closest('button'))e.target.blur();e.preventDefault();vToggle()}});
+function gearTo(slot){$(slot).appendChild($('#gear'));$('#gear').hidden=false}
+let SND=true;try{SND=localStorage.getItem('gtSnd')!='0'}catch(e){}
+const sndBtn=()=>['pSnd','🔈 המחשב מנגן איתכם: '+(SND?'פועל':'כבוי'),'alt',()=>{SND=!SND;try{localStorage.setItem('gtSnd',SND?'1':'0')}catch(e){}$('#pSnd').textContent='🔈 המחשב מנגן איתכם: '+(SND?'פועל':'כבוי')}];
+const tempoBtns=f=>[['pT1','🐢 60%','alt',()=>f(.6)],['pT2','80%','alt',()=>f(.8)],['pT3','100%','alt',()=>f(1)]];
+const tempoUp=()=>[['pT1',.6],['pT2',.8],['pT3',1]].forEach(([id,v])=>{const b=$('#'+id);if(b)b.className=v==G.tempo?'':'alt'});
+function rate(q,cb){$('#opts').innerHTML='<div class="rate"><b>'+q+'</b>'+[[3,'😎 נקי ובקצב'],[2,'🙂 הצלחתי, עם כמה טעויות'],[1,'😅 עוד קשה לי']].map(r=>'<button class="alt big" data-s="'+r[0]+'">'+r[1]+'</button>').join('')+'</div>';
+ $$('#opts .rate button').forEach(b=>b.onclick=()=>{$('#opts').innerHTML='';cb(+b.dataset.s)})}
+function rateDone(s){const slow=G.tempo<1&&s>2;if(slow)s=2;
+ doneWith(s,s==3?'מעולה! אתם מנגנים את זה נקי ובקצב.':s==2?(slow?'יפה! כדי לקבל 3 כוכבים, נסו במהירות 100%.':'יפה! עוד כמה פעמים וזה יהיה נקי לגמרי.'):'זה בסדר גמור, ככה לומדים. נגנו שוב לאט 🐢 60%, ותראו שזה משתפר.')}
+
+/* ===== תרגילים ===== */
+let G=null;
+function startEx(it){stopAll();G={it,t:it.t,err:0,marks:[],mute:[],open:[],barre:null,tempo:G&&G.it==it?G.tempo:1};show('pr');$('#pT').textContent=it.e+' '+it.n;$('#pS').textContent=stars(SV[it.x]||0);
+ $('#sub').textContent=it.d||'';$('#prompt').innerHTML='';$('#opts').innerHTML='';$('#pCtl').innerHTML='';$('#hud').hidden=it.t!='play';
+ $('#dispW').hidden=!['tab','chord','play'].includes(it.t);gearTo('#slotP');$$('#hud .mo').forEach(e=>e.hidden=!micMode);$('#fbw').hidden=it.t=='ear';$('#fbw').scrollLeft=0;
+ ({find:fStart,tab:tStart,chord:cStart,ear:eStart,play:pStart})[it.t]();fbDraw()}
+function ctl(btns){$('#pCtl').innerHTML=btns.map(b=>'<button id="'+b[0]+'" class="'+(b[2]||'alt')+'">'+b[1]+'</button>').join('');btns.forEach(b=>{if(b[3])$('#'+b[0]).onclick=()=>{audio();b[3]()}})}
+const againBtn=['pAgain','🔄 מההתחלה','alt',()=>startEx(G.it)];
+$('#pBack').onclick=home;
+function finish(){const s=G.err<=1?3:G.err<=3?2:1;doneWith(s,G.err==0?'בלי אף טעות!':G.err==1?'רק טעות אחת!':G.err+' טעויות. נסו שוב כדי לקבל עוד כוכבים.')}
+function doneWith(s,msg){const it=G.it,was=unitOpen(it.u+1);G.lock=true;if(s>(SV[it.x]||0)){SV[it.x]=s;save()}$('#pS').textContent=stars(SV[it.x]||0);
+ const unl=it.u+1<U.length&&!was&&unitOpen(it.u+1),nx=s?nextOf(it):null;
+ $('#winB').innerHTML=s?'<div style="font-size:54px">🎉</div><h2>כל הכבוד!</h2><div style="font-size:32px">'+stars(s)+'</div><p>'+msg+'</p>'+(unl?'<p><b>🔓 נפתחה יחידה '+(it.u+2)+': '+U[it.u+1].n+'!</b></p>':'')
+  +(nx?'<button class="big" id="wN">▶ הבא: '+itName(nx)+'</button><br>':'')+'<button class="alt" id="wA">🔄 עוד פעם</button><button class="alt" id="wM">לתפריט</button>'
+  :'<div style="font-size:54px">💪</div><h2>כמעט!</h2><p>'+msg+'</p><button class="big" id="wA">🔄 עוד פעם</button><button class="alt" id="wM">לתפריט</button>';
+ $('#win').classList.add('on');if(nx)$('#wN').onclick=()=>{$('#win').classList.remove('on');openItem(nx.u,nx.j)};
+ $('#wA').onclick=()=>{$('#win').classList.remove('on');startEx(it)};$('#wM').onclick=home;
+ if(s)[0,4,7,12].forEach((d,i)=>later(()=>pluck(2,1+d),i*110))}
+function fitCanvas(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+ const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);cv._w=r.width;cv._h=r.height;return c}
+function pcBg(c,W,H){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a1d13');g.addColorStop(1,'#140d08');c.fillStyle=g;c.fillRect(0,0,W,H)}
+
+/* --- מוצאים --- */
+function fStart(){const it=G.it,pool=it.mode=='str'?[1,2,3,4,5,6].map(s=>({s,m:OPEN[s]})):it.pool.map(x=>({m:mid(x)}));G.q=[];
+ for(let i=0;i<it.q;i++){let p;do p=pool[Math.floor(Math.random()*pool.length)];while(G.q.length&&p.m==G.q[G.q.length-1].m);G.q.push(p)}G.i=0;ctl([againBtn]);fAsk()}
+function fAsk(){if(G.i>=G.q.length)return finish();const q=G.q[G.i],str=G.it.mode=='str';G.lock=false;G.hideN=str;
+ $('#prompt').innerHTML=(str?'איזה מיתר מסומן?':'איפה התו <b style="color:'+COL[PC(q.m)]+'">'+nm(q.m)+'</b> ('+ln(q.m)+')?')+' <small>('+(G.i+1)+'/'+G.q.length+')</small>';
+ if(str){G.marks=[{s:q.s,f:0,cls:'tg',txt:'?'}];G.opt=[1,2,3,4,5,6].map(s=>({s,f:0,ok:s==q.s,l:s+' · '+SN[s]+' ('+SL[s]+')'}))}
+ else{G.marks=[];const w=fWhere(q),r=w[Math.floor(Math.random()*w.length)],o=[{...r,ok:true}];let n=0;
+  while(o.length<4&&n++<200){const s=1+Math.floor(Math.random()*3),f=Math.floor(Math.random()*5);if(PC(midiOf(s,f))!=PC(q.m)&&!o.some(x=>x.s==s&&x.f==f))o.push({s,f,ok:false})}
+  o.sort(()=>Math.random()-.5);G.opt=o.map(x=>({...x,l:'מיתר '+x.s+' · '+(x.f?'שריג '+x.f:'פתוח')}))}
+ $('#opts').innerHTML=G.opt.map((x,i)=>'<button class="big alt" data-a="'+i+'">'+x.l+'</button>').join('');$$('#opts button').forEach(b=>b.onclick=()=>fAns(+b.dataset.a));
+ $('#sub').textContent=micMode?'בחרו תשובה, או פשוט נגנו את זה על הגיטרה 🎤':G.it.d;fbDraw()}
+function fWhere(q){if(G.it.mode=='str')return[{s:q.s,f:0}];const a=[];for(let s=1;s<=3;s++){const f=q.m-OPEN[s];if(f>=0&&f<=4)a.push({s,f})}return a}
+function fRight(p){const q=G.q[G.i];G.lock=true;G.marks=p?[{s:p.s,f:p.f,cls:'ok',txt:'✔'}]:[];fbDraw();if(p)pluck(p.s,p.f);
+ $('#sub').textContent='✔ נכון!'+(p?' עכשיו נגנו '+(G.it.mode=='str'?'את מיתר '+q.s+' ('+SN[q.s]+')':'את '+nm(q.m)+' במיתר '+p.s+', '+(p.f?'שריג '+p.f:'פתוח'))+' על הגיטרה שלכם.':'');
+ $$('#opts button').forEach(b=>b.disabled=true);later(()=>{G.i++;fAsk()},p?1700:700)}
+function fAns(i){if(G.lock)return;const x=G.opt[i],q=G.q[G.i];if(x.ok)return fRight(x);G.err++;shake($('#opts'));
+ const b=$$('#opts button')[i];if(b)b.disabled=true;pluck(x.s,x.f);
+ $('#sub').textContent=G.it.mode=='str'?'לא. מספרים מלמעלה: מיתר 1 הוא הדק. נסו שוב.':'לא. שם יש '+nm(midiOf(x.s,x.f))+'. נסו שוב.'}
+function fHit(s,f,m){if(G.lock)return;const q=G.q[G.i];
+ if(G.it.mode=='str'?m==q.m:PC(m)==PC(q.m))return fRight(G.it.mode=='str'?{s:q.s,f:0}:fWhere(q)[0]);
+ G.err++;$('#sub').textContent='שמעתי '+nm(m)+'. נסו שוב.'}
+
+/* --- טאב --- */
+function tStart(){G.tk=parseTab(G.it.tab);G.i=0;G.run=false;
+ if(micMode){G.hint=true;ctl([['pLis','🔊 שמעו איך זה נשמע','alt',tListen],againBtn]);$('#sub').textContent='נגנו על הגיטרה את התו שמאיר. המשחק מקשיב ומתקדם לבד 🎤';return tStep()}
+ ctl([['pGo','▶ נגנו יחד','big',tGo],['pNext','תו הבא ⬅️','alt',()=>tMove(1)],['pPrev','➡️ תו קודם','alt',()=>tMove(-1)],sndBtn()].concat(tempoBtns(x=>{if(G.run)return;G.tempo=x;tempoUp()})));tempoUp();
+ $('#sub').textContent=(G.it.d||'')+' קודם עברו תו־תו עם ״תו הבא״, ואז ״נגנו יחד״ בקצב.';tShow(0)}
+function tShow(i){const k=G.tk[i];G.marks=[{s:k.s,f:k.f,cls:'tg',txt:k.n||nm(midiOf(k.s,k.f)),col:k.n?FC[k.n]:COL[PC(midiOf(k.s,k.f))]}];
+ $('#prompt').innerHTML='מיתר <b>'+k.s+'</b>, '+(k.f?'שריג <b>'+k.f+'</b>':'<b>פתוח</b>')+(k.n?' · אצבע '+k.n:'')+' <small>('+(i+1)+'/'+G.tk.length+')</small>';tDraw(i);fbDraw();scrollTo1(k.s,k.f)}
+function tStep(){if(G.i>=G.tk.length)return finish();tShow(G.i)}
+function tMove(d){if(G.run)return;G.i=clamp(G.i+d,0,G.tk.length-1);tShow(G.i);const k=G.tk[G.i];pluck(k.s,k.f)}
+function tGo(){if(G.run)return tEnd(false);audio();hush();G.run=true;$('#opts').innerHTML='';const bt=60/(G.it.bpm*G.tempo*.75),t0=ac.currentTime+.4+4*bt;
+ for(let i=0;i<4;i++){click(i==0,t0-(4-i)*bt);later(()=>{$('#prompt').innerHTML='מתחילים בעוד <b>'+(4-i)+'</b>…'},(t0-(4-i)*bt-ac.currentTime)*1000)}
+ G.tk.forEach((k,i)=>{const at=t0+i*bt;if(SND)pluck(k.s,k.f,at-ac.currentTime,.6);click(i%4==0,at,.22);later(()=>{G.i=i;tShow(i)},(at-ac.currentTime)*1000)});
+ later(()=>tEnd(true),(t0+G.tk.length*bt-ac.currentTime)*1000+600);
+ $('#pGo').textContent='⏹ עצירה';$('#pGo').className='big';$('#sub').textContent='נגנו על הגיטרה שלכם כל תו בדיוק כשהוא נדלק.'}
+function tEnd(done){timers.forEach(clearTimeout);timers=[];hush();G.run=false;G.i=0;tShow(0);$('#pGo').textContent='▶ נגנו יחד';
+ if(done){$('#sub').textContent='סיימתם! איך הלך?';rate('איך הלך לכם על הגיטרה?',rateDone)}}
+function tDraw(cur){const cv=$('#pc'),c=fitCanvas(cv),W=cv._w,H=cv._h;pcBg(c,W,H);drawTab(c,70,H*.2,W-100,H*.6,G.tk,cur!=null?cur:G.i,{sp:58})}
+function tHit(s,f,m){if(G.lock||!micMode||G.run)return;const k=G.tk[G.i],want=midiOf(k.s,k.f);
+ if(m==want||Math.abs(m-want)==12){G.i++;$('#sub').textContent='✔ יפה! הבא…';tStep()}
+ else{G.err++;$('#sub').textContent='שמעתי '+nm(m)+'. צריך מיתר '+k.s+', '+(k.f?'שריג '+k.f:'פתוח')+' ('+nm(want)+').'}}
+function tListen(){if(G.lock)return;G.lock=true;$('#pLis').disabled=true;const bt=60/G.it.bpm,keep=G.i;
+ G.tk.forEach((k,i)=>{later(()=>{pluck(k.s,k.f);tShow(i)},i*bt*1000)});
+ later(()=>{G.lock=false;$('#pLis').disabled=false;G.i=keep;tStep()},G.tk.length*bt*1000+400)}
+
+/* --- אקורדים --- */
+function cStart(){G.i=0;ctl([['pLis','🔊 איך זה צריך להישמע','alt',()=>strum(G.ch)],['pArp','🎵 מיתר אחרי מיתר','alt',()=>arp(G.ch,0,.5)],againBtn]);cStep()}
+function cStep(){if(G.i>=G.it.l.length)return finish();const k=G.ch=G.it.l[G.i],sh=shape(k);G.sh=sh;G.lock=false;G.bad=0;
+ G.marks=sh.dots.map(d=>({s:d.s,f:d.f,txt:d.n,col:FC[d.n]}));G.barre=sh.barre;G.mute=sh.mute;G.open=sh.open;
+ $('#prompt').innerHTML='אקורד <b>'+CH[k].name+'</b> <small>('+(G.i+1)+'/'+G.it.l.length+')</small>';
+ $('#sub').textContent='שימו את האצבעות על הגיטרה שלכם כמו בציור, ופרטו לאט מלמעלה למטה.'+(micMode?' המשחק מקשיב 🎤':' כל מיתר מצלצל נקי?');
+ $('#opts').innerHTML='<button class="big" id="cY">✔ נשמע נקי</button><button class="big alt" id="cN">😕 יש זמזום או מיתר שקט</button>';
+ $('#cY').onclick=()=>{if(!G.lock){strum(G.ch);cOK()}};$('#cN').onclick=cTips;cDraw();fbDraw()}
+function cTips(){if(G.lock)return;if(!G.bad++)G.err++;$('#sub').innerHTML='ככה מתקנים: ① לוחצים עם <b>קצה</b> האצבע, קרוב לשריג. ② האצבעות עומדות זקופות ולא נוגעות במיתר השכן. ③ פורטים כל מיתר לבד (🎵) ומוצאים איזה לא מצלצל. נסו שוב!'}
+function cDraw(){const cv=$('#pc'),c=fitCanvas(cv),W=cv._w,H=cv._h,k=H/400,wide=W>620;pcBg(c,W,H);sBox(c,{ch:G.ch},0,wide?W*.28:W/2,H*.34,k);
+ if(!wide)return;const x=W*.93,ln=(t,col,sz=17,wt=500)=>{T(c,t,x,y,sz,col,'right',wt);y+=29};let y=34;
+ ln('איך שמים את '+CH[G.ch].name+':','#fde68a',20,700);y+=4;
+ if(G.sh.barre){const b=G.sh.barre;ln('• אצבע 1 שוכבת על מיתרים '+b.s1+' עד '+b.s2+', שריג '+b.f,'#f1e7dc')}
+ G.sh.dots.forEach(d=>ln('• אצבע '+d.n+' ('+FNAME[d.n]+'): מיתר '+d.s+', שריג '+d.f,'#f1e7dc'));
+ if(G.sh.mute.length)ln('✕ לא מנגנים על מיתר '+G.sh.mute.join(' ו־'),'#fca5a5');
+ y+=6;ln('ואז פורטים ⬇️ על הגיטרה','#c8b8a4',18,700)}
+function cOK(){G.lock=true;$('#sub').textContent='✔ איזה צליל! '+CH[G.ch].name;$('#opts').innerHTML='';G.i++;later(cStep,1300)}
+
+/* --- שמיעה --- */
+function eStart(){const it=G.it;G.q=[];for(let i=0;i<it.q;i++){if(it.mode=='hl'){let a,b;do{a=1+Math.floor(Math.random()*6);b=1+Math.floor(Math.random()*6)}while(a==b);G.q.push({a,b,ans:OPEN[a]>OPEN[b]?0:1})}
+ else{const all=MAJ.concat(MIN),k=all[Math.floor(Math.random()*all.length)];G.q.push({k,ans:MAJ.includes(k)?0:1})}}G.i=0;ctl([['pLis','🔊 שמעו שוב','',ePlay],againBtn]);eAsk()}
+function eAsk(){if(G.i>=G.q.length)return finish();G.lock=false;const L=G.it.mode=='hl'?['1️⃣ הראשון גבוה יותר','2️⃣ השני גבוה יותר']:['😀 מז׳ור (שמח)','😢 מינור (עצוב)'];
+ $('#prompt').innerHTML='👂 '+(G.it.mode=='hl'?'איזה צליל גבוה יותר?':'איך האקורד נשמע?')+' <small>('+(G.i+1)+'/'+G.q.length+')</small>';
+ $('#opts').innerHTML=L.map((l,i)=>'<button class="big alt" data-a="'+i+'">'+l+'</button>').join('');$$('#opts button').forEach(b=>b.onclick=()=>eAns(+b.dataset.a));later(ePlay,350)}
+function ePlay(){const q=G.q[G.i];if(!q)return;if(G.it.mode=='hl'){pluck(q.a,0);pluck(q.b,0,1)}else strum(q.k,'d')}
+function eAns(a){if(G.lock)return;const q=G.q[G.i];if(a==q.ans){G.lock=true;$('#sub').textContent='✔ נכון!'+(G.it.mode=='mm'?' זה היה '+CH[q.k].name+'.':'');G.i++;later(eAsk,800)}
+ else{G.err++;shake($('#opts'));$('#sub').textContent=G.it.mode=='hl'?'לא. הקשיבו שוב: '+(q.ans==0?'הראשון':'השני')+' גבוה יותר.':'לא. זה '+CH[q.k].name+', אקורד '+(q.ans==0?'מז׳ור':'מינור')+'. הקשיבו שוב.';later(ePlay,300)}}
+
+/* --- מנגנים בקצב --- */
+const WIN=()=>micMode?.21:.18;
+function pStart(){const it=G.it;G.tempo=G.tempo||1;G.run=false;G.bpb=it.bpb||4;pBuild(0);
+ ctl([['pGo','▶ התחילו','big',()=>pGo(false)],['pDemo','🔊 הדגמה','alt',()=>pGo(true)]].concat(micMode?[]:[sndBtn()],tempoBtns(pTempo)));
+ pTempo(G.tempo);pShow(it.bars[0]);
+ $('#prompt').innerHTML='♩ = '+Math.round(it.bpm*G.tempo)+' · '+it.bars.length+' תיבות';
+ $('#sub').textContent=(it.d||'')+(micMode?' 🎤 אחרי הספירה המטרונום שותק, כדי שהמשחק ישמע רק אתכם.':' פורטים על הגיטרה שלכם, והמשחק נותן קצב.');$('#hNow').textContent=CH[it.bars[0]].name;$('#hNext').textContent=it.bars[1]?CH[it.bars[1]].name:'-';$('#hAcc').textContent='-';$('#hStr').textContent='0';pDraw()}
+function pTempo(x){if(G.run)return;G.tempo=x;tempoUp();pBuild(0);$('#prompt').innerHTML='♩ = '+Math.round(G.it.bpm*x)+' · '+G.it.bars.length+' תיבות';pDraw()}
+function pShow(k){const sh=shape(k);G.marks=sh.dots.map(d=>({s:d.s,f:d.f,txt:d.n,col:FC[d.n]}));G.barre=sh.barre;G.mute=sh.mute;G.open=sh.open;fbDraw()}
+function pBuild(t0){const it=G.it,sp=60/(it.bpm*G.tempo),n=G.bpb*2;G.sp=sp;G.t0=t0;G.E=[];it.bars.forEach((ch,b)=>{for(let i=0;i<n;i++){const c=it.pat[i];if(c=='D'||c=='U')G.E.push({t:t0+(b*n+i)*sp/2,d:c=='D'?'d':'u',ch,res:null})}});G.end=t0+it.bars.length*G.bpb*sp}
+function pGo(demo){if(G.run){G.run=false;cancelAnimationFrame(G.raf);hush();timers.forEach(clearTimeout)}audio();const it=G.it;G.demo=demo;pBuild(ac.currentTime+.6+G.bpb*60/(it.bpm*G.tempo));const sp=G.sp;
+ for(let i=0;i<G.bpb;i++)click(i==0,G.t0-(G.bpb-i)*sp);
+ if(!micMode||demo)for(let b=0;b<it.bars.length*G.bpb;b++)click(b%G.bpb==0,G.t0+b*sp,.55);
+ G.along=!demo&&!micMode;if(demo||(G.along&&SND))G.E.forEach(e=>strum(e.ch,e.d,e.t-ac.currentTime,(e.d=='d'?.7:.5)*(demo?1:.6)));
+ if(micMode&&!demo)muteUntil=performance.now()+(G.t0-ac.currentTime-.15)*1000;
+ G.run=true;G.pts=0;G.streak=0;G.best=0;G.fbk=[];G.curCh=null;$('#opts').innerHTML='';$('#pGo').textContent='⏹ עצירה';$('#pGo').onclick=pStop;$('#pDemo').disabled=true;
+ $('#sub').textContent=demo?'🔊 הקשיבו והסתכלו: ככה זה צריך להישמע.':'פרטו על הגיטרה כשהחץ מגיע לקו הצהוב. ⬇️ כתום = למטה, ⬆️ טורקיז = למעלה. האקורד מופיע למעלה ועל הגיטרה למטה.';G.raf=requestAnimationFrame(pTick)}
+function pStop(){G.run=false;cancelAnimationFrame(G.raf);hush();pStart()}
+function pTick(){if(!G||G.t!='play'||!G.run)return;const now=ac.currentTime,W=WIN(),it=G.it;
+ for(const e of G.E){if(e.res)continue;if(G.demo||G.along){if(now>=e.t){e.res=G.demo?'demo':'go';e.rt=now}}else if(now>e.t+W){e.res='miss';e.rt=now;G.streak=0;fbk('פספוס','#f87171')}}
+ const bi=clamp(Math.floor((now-G.t0)/(G.bpb*G.sp)),0,it.bars.length-1),cur=it.bars[bi];
+ if(cur!=G.curCh){G.curCh=cur;pShow(cur);$('#hNow').textContent=CH[cur].name;$('#hNext').textContent=it.bars[bi+1]?CH[it.bars[bi+1]].name:'סוף'}
+ const judged=G.E.filter(e=>e.res&&e.res!='demo'&&e.res!='go');$('#hAcc').textContent=judged.length?Math.round(G.pts/judged.length*100)+'%':'-';$('#hStr').textContent=G.streak;
+ pDraw(now);if(now>G.end+.7)return pEnd();G.raf=requestAnimationFrame(pTick)}
+function fbk(txt,col){G.fbk.push({txt,col,at:ac.currentTime});if(G.fbk.length>4)G.fbk.shift()}
+function pStrum(){if(!G.run||G.demo||G.along)return;const now=ac.currentTime-.06;let best=null,bd=9;
+ for(const e of G.E){if(e.res)continue;const x=Math.abs(e.t-now);if(x<bd){bd=x;best=e}}
+ if(!best||bd>WIN()){if(now>G.t0-.3)fbk('לא בזמן','#a8a29e');return}
+ let p=bd<.075?1:.8,msg=bd<.075?'מושלם!':now<best.t?'קצת מוקדם':'קצת מאוחר';
+ best.res=p>=.8?'hit':'meh';best.rt=ac.currentTime;G.pts+=p;G.streak=p>=.8?G.streak+1:0;G.best=Math.max(G.best,G.streak);fbk(msg,p>=1?'#4ade80':p>=.8?'#a3e635':'#fbbf24')}
+function pEnd(){G.run=false;const it=G.it;if(G.demo){pStart();$('#sub').textContent='עכשיו תורכם! לחצו ״התחילו״ ונגנו על הגיטרה.';return}
+ if(G.along){pStart();$('#sub').textContent='סיימתם את השיר! איך הלך?';rate('איך הלך לכם על הגיטרה?',rateDone);return}
+ const acc=G.pts/G.E.length;let s=acc>=.9?3:acc>=.75?2:acc>=.5?1:0;const slow=G.tempo<1&&s>2;if(slow)s=2;
+ doneWith(s,s?'דיוק '+Math.round(acc*100)+'% · הרצף הכי ארוך: '+G.best+(slow?'<br>כדי לקבל 3 כוכבים, נסו במהירות 100%.':''):'הדיוק היה '+Math.round(acc*100)+'%, וצריך לפחות 50%. נסו שוב. אפשר קודם לשמוע 🔊 הדגמה, או לנגן לאט 🐢 60%.')}
+function pDraw(now){const cv=$('#pc'),c=fitCanvas(cv),W=cv._w,H=cv._h,sp=G.sp,pps=Math.max(80,W/9)/sp,hx=Math.min(110,W*.16),cy=H*.56;pcBg(c,W,H);
+ if(now==null)now=G.t0-1.1;const it=G.it,nb=it.bars.length*G.bpb;
+ c.fillStyle='#ffffff0c';c.fillRect(0,cy-44,W,88);
+ for(let k=0;k<=nb;k++){const x=hx+(G.t0+k*sp-now)*pps;if(x<-60||x>W+60)continue;const bar=k%G.bpb==0;c.strokeStyle=bar?'#ffffff66':'#ffffff1f';c.lineWidth=bar?2.5:1;c.beginPath();c.moveTo(x,bar?34:cy-44);c.lineTo(x,cy+44);c.stroke();
+  if(k<nb){T(c,String(k%G.bpb+1),x+pps*sp*.0+8,H-14,13,'#c8b8a4','left',600);T(c,'וְ',x+pps*sp/2,H-14,12,'#8a7a6a')}
+  if(bar&&k<nb){const ch=it.bars[k/G.bpb],w=Math.max(46,ch.length*16+22);rr(c,x+4,6,w,28,9);c.fillStyle=CCOL[ch]||'#64748b';c.fill();T(c,CH[ch].name,x+4+w/2,21,17,'#fff')}}
+ c.strokeStyle='#fde68a';c.lineWidth=4;c.shadowColor='#fbbf24';c.shadowBlur=14;c.beginPath();c.moveTo(hx,cy-50);c.lineTo(hx,cy+50);c.stroke();c.shadowBlur=0;
+ for(const e of G.E){let x=hx+(e.t-now)*pps;if(x<-40||x>W+40)continue;let k=.55,col=e.d=='d'?'#f97316':'#14b8a6',al=1;
+  if(e.res=='hit'||e.res=='meh'||e.res=='go'){const a=(ac&&ac.currentTime||0)-e.rt;if(a>.35)continue;k=.55+a;al=1-a/.35;col=e.res=='hit'?'#4ade80':e.res=='go'?'#fde68a':'#fbbf24';x=hx}
+  else if(e.res=='miss'){al=.35;col='#f87171'}else if(e.res=='demo'){al=.3;col='#a8a29e'}
+  c.globalAlpha=al;arrow(c,x,cy,e.d,k,col);c.globalAlpha=1}
+ if(G.run&&now<G.t0){const n=Math.ceil((G.t0-now)/sp);T(c,String(n),W/2,cy,64,'#fde68a')}
+ if(!G.run)T(c,'לחצו ▶ התחילו',W/2,cy,26,'#fde68a');
+ if(G.fbk)G.fbk.forEach(f=>{const a=ac.currentTime-f.at;if(a>.8)return;c.globalAlpha=1-a/.8;T(c,f.txt,hx+80,cy-62-a*30,20,f.col,'center',800);c.globalAlpha=1})}
+
+/* ===== מיקרופון (לא חובה) ===== */
+let micMode=false,mic=null;
+function yin(B,sr){const W=2048,tmin=Math.floor(sr/1100),tmax=Math.floor(sr/70),b=B.subarray(Math.max(0,B.length-W-tmax-2)),dn=new Float32Array(tmax+2);let run=0;dn[0]=1;
+ for(let t=1;t<=tmax+1;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;dn[t]=run?s*t/run:1}
+ let best=-1,bv=1;for(let t=tmin;t<=tmax;t++){if(dn[t]<.15){while(t+1<=tmax&&dn[t+1]<dn[t])t++;best=t;bv=dn[t];break}if(dn[t]<bv){bv=dn[t];best=t}}
+ if(best<1||bv>.35)return -1;const a=dn[best-1],c=dn[best+1],m=dn[best],den=a+c-2*m;return sr/(best+(den?(a-c)/(2*den):0))}
+async function micStart(){audio();try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const an=ac.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;ac.createMediaStreamSource(st).connect(an);
+ mic={st,an,b:new Float32Array(an.fftSize),fd:new Float32Array(an.frequencyBinCount),rh:[],ch:[],nf:.002,cand:-1,cn:0,cur:-1,armed:0,lastOn:0,f:-1,fAt:0};micLoop();return true}
+ catch(e){$('#winB').innerHTML='<div style="font-size:50px">🎤</div><h2>אין גישה למיקרופון</h2><p>כדי שהמשחק ישמע את הגיטרה שלכם, צריך לאשר לדפדפן להשתמש במיקרופון. בלי מיקרופון הכל עובד רגיל: מנגנים ומסמנים לבד איך הלך.</p><button id="wX">הבנתי</button>';$('#win').classList.add('on');$('#wX').onclick=()=>$('#win').classList.remove('on');return false}}
+function micStop(){if(mic&&mic.st)mic.st.getTracks().forEach(t=>t.stop());mic=null}
+function micLoop(){if(!mic)return;requestAnimationFrame(micLoop);const M=mic;M.an.getFloatTimeDomainData(M.b);let r=0;for(let i=0;i<M.b.length;i++)r+=M.b[i]*M.b[i];r=Math.sqrt(r/M.b.length);
+ M.nf=Math.min(r,M.nf*1.002+1e-6);const gate=Math.max(.003,Math.min(.015,M.nf*3));$('#micL').style.width=Math.min(100,r*500)+'%';
+ if(G&&G.t=='chord'){M.ch.push(chroma());if(M.ch.length>8)M.ch.shift()}
+ const now=performance.now(),muted=now<muteUntil||!G||G.lock||$('#win').classList.contains('on');
+ let q=0;for(let i=M.b.length-1024;i<M.b.length;i++)q+=M.b[i]*M.b[i];q=Math.sqrt(q/1024);M.rh.push(q);if(M.rh.length>7)M.rh.shift();const mn=Math.min(...M.rh.slice(0,-1));
+ if(q>gate*1.5&&q>mn*1.7&&now-M.lastOn>180){M.lastOn=now;M.armed=1;M.cn=0;M.cand=-1;if(!muted&&micMode)micOnset()}
+ if(r<gate){M.cur=-1;M.armed=0;M.cand=-1;if(now-M.fAt>600)M.f=-1;return}
+ const f=yin(M.b,ac.sampleRate);if(f<0)return;M.f=f;M.fAt=now;const m=Math.round(69+12*Math.log2(f/440));if(m==M.cand)M.cn++;else{M.cand=m;M.cn=1}
+ if(M.cn>=3&&(M.armed||m!=M.cur)){M.armed=0;M.cur=m;$('#micN').textContent='שומע: '+nm(m)+' ('+ln(m)+')';if(!muted&&micMode)micNote(m)}}
+function micNote(m){if(!G)return;if(G.t=='find')fHit(null,null,m);else if(G.t=='tab')tHit(null,null,m);else if(G.t=='free'){let p=null;for(let s=6;s>=1;s--){const f=m-OPEN[s];if(f>=0&&f<=5){p={s,f}}}if(p){G.heard=p;freeMarks()}}}
+function micOnset(){if(!G)return;if(G.t=='play'&&G.run)pStrum();if(G.t=='chord'&&!G.lock){const H=mic.ch,pre=H.length>5?H[H.length-6]:new Array(12).fill(0);setTimeout(()=>chordMic(pre),260)}}
+function chroma(){const M=mic;M.an.getFloatFrequencyData(M.fd);const c=new Array(12).fill(0),bw=ac.sampleRate/M.an.fftSize;
+ for(let i=Math.ceil(75/bw);i<Math.min(M.fd.length-1,2000/bw);i++){if(M.fd[i]<M.fd[i-1]||M.fd[i]<M.fd[i+1]||M.fd[i]<-85)continue;const a=M.fd[i-1],b=M.fd[i],d=M.fd[i+1],off=(a-d)/(2*(a+d-2*b)||1),m=Math.round(69+12*Math.log2((i+off)*bw/440));c[PC(m)]+=Math.pow(10,b/20)}return c}
+const TPL={};function tpl(k){if(TPL[k])return TPL[k];const t=new Array(12).fill(0);for(let s=1;s<=6;s++){const f=fretOf(k,s);if(f<0)continue;const m=midiOf(s,f);for(let h=1;h<=8;h++){const fr=hz(m)*h;if(fr<75||fr>2000)continue;t[PC(Math.round(m+12*Math.log2(h)))]+=1/h}}const n=Math.hypot(...t);return TPL[k]=t.map(x=>x/n)}
+function chordMic(pre){if(!G||G.t!='chord'||G.lock||!mic)return;const c=chroma().map((v,i)=>Math.max(0,v-pre[i]*.5)),n=Math.hypot(...c)||1,t=G.ch,
+ set=/5$/.test(t)?G.it.l:[...new Set(G.it.l.concat(['Em','Am','E','A','D','Dm','C','G']))],sc={};set.forEach(k=>sc[k]=tpl(k).reduce((a,v,i)=>a+v*c[i],0)/n);const mx=Math.max(...Object.values(sc));
+ if(sc[t]>=mx*.96)cOK();else{const b=Object.keys(sc).find(k=>sc[k]==mx);$('#sub').textContent='שמעתי משהו שדומה ל־'+CH[b].name+'. בדקו את האצבעות ונסו שוב 🙂'}}
+async function setMic(on){if(on&&!mic&&!(await micStart()))return;if(!on&&TOOL!='tuner')micStop();micMode=on;document.body.classList.toggle('mic',on);
+ $('#micT').textContent='🎤 בדיקה במיקרופון: '+(on?'פועלת':'כבויה');$('#micT').classList.toggle('on',on);if(G&&SCR=='pr'&&!G.run)startEx(G.it)}
+$('#micT').onclick=()=>setMic(!micMode);
+
+/* ===== כלים ===== */
+let TOOL=null;
+const TOOLS=[['tuner','🎚️','כוונן','צליל נכון לכל מיתר, ומחט עם מיקרופון (לא חובה).'],['met','⏱️','מטרונום','קצב מדויק לאימון, מ־40 עד 200.'],['lib','📖','ספריית אקורדים','כל האקורדים של הקורס, עם צליל.'],['free','🎧','ליווי לאלתור','להקה מלווה אתכם, ואתם מנגנים סולו על הגיטרה שלכם.']];
+$('#tcards').innerHTML=TOOLS.map(t=>'<button class="it" data-t="'+t[0]+'"><span class="ic">'+t[1]+'</span><b>'+t[2]+'</b><small>'+t[3]+'</small></button>').join('');
+$('#tcards').onclick=e=>{const b=e.target.closest('.it');if(b){audio();openTool(b.dataset.t)}};
+$('#tBack').onclick=()=>{TOOL=null;if(!micMode)micStop();home();$('#tbT').click()};
+function openTool(k){stopAll();TOOL=k;G=null;show('tool');$('#gear').hidden=true;const t=TOOLS.find(x=>x[0]==k);$('#tT').textContent=t[1]+' '+t[2];$('#slotT').innerHTML='';
+ ({tuner:tunerUI,met:metUI,lib:libUI,free:freeUI})[k]()}
+/* כוונן */
+let refOn=null;
+function refStop(){clearInterval(refOn&&refOn.iv);refOn=null;$$('.strs button').forEach(b=>b.classList.remove('on'))}
+function tunerUI(){$('#tBody').innerHTML='<div class="tool"><h3>🔊 צלילי ייחוס</h3><p>לחצו על מיתר כדי לשמוע את הצליל הנכון שלו (עוד לחיצה מפסיקה). סובבו את המפתח עד שהגיטרה שלכם נשמעת בדיוק אותו דבר.</p><div class="strs">'
+ +[6,5,4,3,2,1].map(s=>'<button data-s="'+s+'">מיתר '+s+'<b>'+SN[s]+'</b><small>'+SL[s]+(s==1?4:s>=5?2:3)+'</small></button>').join('')+'</div></div>'
+ +'<div class="tool"><h3>🎤 כוונן עם מיקרופון (לא חובה)</h3><canvas id="gc"></canvas><div><button id="tMic">🎤 הפעלת הכוונן</button></div><p style="font-size:14px;opacity:.8">פורטים מיתר אחד בכל פעם. המחט באמצע ובירוק = מכוון. שמאלה = נמוך מדי: מותחים. ימינה = גבוה מדי: משחררים.</p></div>';
+ $$('.strs button').forEach(b=>b.onclick=()=>{const s=+b.dataset.s,was=refOn&&refOn.s==s;refStop();if(was)return;b.classList.add('on');pluck(s,0);refOn={s,iv:setInterval(()=>pluck(s,0),2600)}});
+ $('#tMic').onclick=async()=>{if(!mic&&!(await micStart()))return;$('#tMic').textContent='🎤 הכוונן מקשיב';$('#tMic').disabled=true;gauge()};gaugeDraw(null)}
+let gEma=0;
+function gauge(){if(TOOL!='tuner')return;requestAnimationFrame(gauge);gaugeDraw(mic&&mic.f>0?mic.f:null)}
+function gaugeDraw(f){const cv=$('#gc');if(!cv)return;const c=fitCanvas(cv),W=cv._w,H=cv._h,cx=W/2,cy=H-34,R=Math.min(W*.42,H-60);c.clearRect(0,0,W,H);
+ c.lineWidth=14;[[-50,-15,'#f87171'],[-15,-5,'#fbbf24'],[-5,5,'#22c55e'],[5,15,'#fbbf24'],[15,50,'#f87171']].forEach(([a,b,col])=>{c.strokeStyle=col;c.beginPath();c.arc(cx,cy,R,-Math.PI/2+a/50*1.1,-Math.PI/2+b/50*1.1);c.stroke()});
+ if(f==null){T(c,'פרטו על מיתר…',cx,cy-R*.45,22,'#a8988a');return}
+ const mf=69+12*Math.log2(f/440);let best=1,bd=99;for(let s=1;s<=6;s++){const d=Math.abs(mf-OPEN[s]);if(d<bd){bd=d;best=s}}const m=Math.round(mf),cents=(mf-m)*100;gEma=gEma*.7+cents*.3;
+ const a=-Math.PI/2+clamp(gEma,-50,50)/50*1.1,ok=Math.abs(gEma)<5;c.strokeStyle=ok?'#22c55e':'#ea580c';c.lineWidth=5;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*R*.92,cy+Math.sin(a)*R*.92);c.stroke();c.beginPath();c.arc(cx,cy,9,0,7);c.fillStyle='#888';c.fill();
+ T(c,nm(m)+' '+ln(m),cx,cy-R*.52,34,ok?'#16a34a':'#ea580c');T(c,(gEma>0?'+':'')+Math.round(gEma)+' סנט · '+f.toFixed(1)+' הרץ',cx,cy-R*.3,16,'#8a7a6a');
+ const tgt=OPEN[best],off=mf-tgt;T(c,Math.abs(off)<.5?(ok?'✔ מכוון! מיתר '+best:off<0?'נמוך מדי: מותחים קצת ↑':'גבוה מדי: משחררים קצת ↓'):'הכי קרוב למיתר '+best+' ('+SN[best]+'): '+(off<0?'מותחים ↑':'משחררים ↓'),cx,cy+20,18,ok?'#16a34a':'#c2410c')}
+/* מטרונום */
+const MET={on:false,bpm:80,bpb:4,taps:[]};
+function metUI(){$('#tBody').innerHTML='<div class="tool"><div id="mBeats"></div><div class="bpm"><button id="mM">−</button><b id="mB">'+MET.bpm+'</b><button id="mP">+</button></div><div>פעמות בדקה (BPM)</div><input type="range" id="mR" min="40" max="200" value="'+MET.bpm+'">'
+ +'<div style="margin:8px">פעמות בתיבה: <select id="mS">'+[2,3,4,6].map(n=>'<option'+(n==MET.bpb?' selected':'')+'>'+n+'</option>').join('')+'</select></div><button class="big" id="mGo">▶ הפעלה</button><button class="alt" id="mTap">👆 הקישו בקצב כדי לקבוע אותו</button>'
+ +'<p style="font-size:14px;opacity:.8">טיפ של מקצוענים: מתחילים לאט עד שהכל נקי, ומעלים 5 פעמות כל פעם.</p></div>';
+ const set=v=>{MET.bpm=clamp(Math.round(v),40,200);$('#mB').textContent=MET.bpm;$('#mR').value=MET.bpm};$('#mM').onclick=()=>set(MET.bpm-1);$('#mP').onclick=()=>set(MET.bpm+1);$('#mR').oninput=e=>set(+e.target.value);
+ const beats=()=>{$('#mBeats').innerHTML='<i></i>'.repeat(MET.bpb)};beats();$('#mS').onchange=e=>{MET.bpb=+e.target.value;beats()};
+ $('#mGo').onclick=()=>{MET.on?metStop():metGo()};$('#mTap').onclick=()=>{const t=performance.now();MET.taps=MET.taps.filter(x=>t-x<2500);MET.taps.push(t);if(MET.taps.length>=3){const d=(MET.taps[MET.taps.length-1]-MET.taps[0])/(MET.taps.length-1);set(60000/d)}click(true)}}
+function metGo(){audio();MET.on=true;MET.n=0;MET.next=ac.currentTime+.1;$('#mGo').textContent='⏹ עצירה';MET.iv=setInterval(()=>{while(MET.next<ac.currentTime+.12){const b=MET.n%MET.bpb,at=MET.next;click(b==0,at);setTimeout(()=>{$$('#mBeats i').forEach((e,i)=>{e.classList.toggle('on',i==b);e.classList.toggle('a',i==0)})},Math.max(0,(at-ac.currentTime)*1000));MET.n++;MET.next+=60/MET.bpm}},25)}
+function metStop(){MET.on=false;clearInterval(MET.iv);if($('#mGo'))$('#mGo').textContent='▶ הפעלה';$$('#mBeats i').forEach(e=>e.classList.remove('on'))}
+/* ספריית אקורדים */
+function libUI(){const grp=[['בסיסיים',['Em','Am','E','A','D','Dm','C','G']],['עוד',['G7','F','Fb']],['פאוור (רוק)',['E5','A5','D5','G5']]];
+ $('#tBody').innerHTML=grp.map(g=>'<div class="tool"><h3>'+g[0]+'</h3><div class="lib">'+g[1].map(k=>'<button data-k="'+k+'" title="לחצו לשמוע"><canvas data-k="'+k+'"></canvas></button>').join('')+'</div></div>').join('')+'<p style="text-align:center;opacity:.8">לחצו על אקורד כדי לשמוע אותו.</p>';
+ $$('.lib canvas').forEach(cv=>{const c=fitCanvas(cv),W=cv._w,H=cv._h;pcBg(c,W,H);sBox(c,{ch:cv.dataset.k},0,W/2,H*.36,H/430);if(cv.dataset.k=='Fb')T(c,'ברה מלא',W-8,12,12,'#c8b8a4','right');if(cv.dataset.k=='F')T(c,'ברה קטן',W-8,12,12,'#c8b8a4','right')});
+ $$('.lib button').forEach(b=>b.onclick=()=>{strum(b.dataset.k,'d')})}
+/* נגינה חופשית */
+const PENTA=[[6,5],[6,8],[5,5],[5,7],[4,5],[4,7],[3,5],[3,7],[2,5],[2,8],[1,5],[1,8]];
+function freeUI(){G={t:'free',sel:null,marks:[],mute:[],open:[],back:false};
+ $('#tBody').innerHTML='<div class="note" style="text-align:center">🎧 הפעילו את הליווי ונגנו על הגיטרה שלכם תווים מהקופסה שמסומנת למטה (הסולם הפנטטוני בלה מינור, שריג 5). התווים הכתומים הם ״לה״, הבית של השיר: טוב לסיים עליהם.</div><div class="ctl"><button class="big" id="fBk">🎧 הפעלת הליווי</button><button class="alt" id="fNm">🏷️ שמות התווים</button></div><div id="fNow" style="text-align:center;font-size:22px;min-height:30px"></div>';
+ $('#fNm').onclick=()=>{names=!names;$('#fNm').className=names?'':'alt';fbDraw()};$('#fBk').onclick=()=>{G.back?backStop():backGo()};
+ gearTo('#slotT');$('#fbw').hidden=false;freeMarks()}
+function freeMarks(){if(!G||G.t!='free')return;let M=[];const sh=G.sel?shape(G.sel):null;
+ M=PENTA.map(([s,f])=>({s,f,txt:PC(midiOf(s,f))==9?'לה':String(f==5?1:f==7?3:4),col:PC(midiOf(s,f))==9?'#f97316':'#2563eb'}));
+ if(sh){M=M.filter(m=>!sh.dots.some(d=>d.s==m.s&&d.f==m.f)).concat(sh.dots.map(d=>({s:d.s,f:d.f,txt:d.n,col:FC[d.n]})))}
+ if(G.heard)M.push({s:G.heard.s,f:G.heard.f,cls:'hr',txt:nm(midiOf(G.heard.s,G.heard.f))});
+ G.marks=M;G.barre=sh&&sh.barre;G.mute=sh?sh.mute:[];G.open=sh?sh.open:[];fbDraw();scrollTo1(1,8)}
+const BACK={seq:['Am','G','F','G'],root:{Am:[5,0],G:[6,3],F:[4,3]}};
+function backGo(){audio();G.back=true;$('#fBk').textContent='⏹ עצירת הליווי';freeMarks();const sp=60/84;let n=0,next=ac.currentTime+.15;
+ BACK.iv=setInterval(()=>{while(next<ac.currentTime+.2){const bar=Math.floor(n/4)%4,b=n%4,ch=BACK.seq[bar],[rs,rf]=BACK.root[ch];if(b==0){const at=next;setTimeout(()=>{if($('#fNow'))$('#fNow').innerHTML='הלהקה מנגנת: <b>'+CH[ch].name+'</b>'},Math.max(0,(at-ac.currentTime)*1000))}
+  if(b==0||b==2)pluck(rs,rf,next-ac.currentTime,.55);if(b==1||b==3){strum(ch,'d',next-ac.currentTime,.28);strum(ch,'u',next+sp/2-ac.currentTime,.2)}click(b==0,next,.25);n++;next+=sp}},40)}
+function backStop(){clearInterval(BACK.iv);if(G&&G.t=='free'){G.back=false;if($('#fBk')){$('#fBk').textContent='🎧 הפעלת הליווי'}if($('#fNow'))$('#fNow').textContent='';freeMarks()}}
+
+renderCourse();
+addEventListener('resize',()=>{if(SCR=='pr'&&G){if(G.t=='tab')tDraw(G.i);if(G.t=='chord')cDraw();if(G.t=='play'&&!G.run)pDraw()}});
+</script>
+</body>
+</html>
