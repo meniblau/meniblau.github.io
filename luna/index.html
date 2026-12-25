@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>לונה פארק ילד שעשועים</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#87c8ff;font-family:"Heebo","Segoe UI",Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block;position:fixed;inset:0;touch-action:none}
+button{font-family:inherit;cursor:pointer}
+#top{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:5;pointer-events:none}
+#top>*{pointer-events:auto}
+.chip{background:#fff;border-radius:20px;padding:5px 12px;font-size:16px;font-weight:800;color:#1d3557;box-shadow:0 3px 0 #0002,0 4px 12px #0002;border:3px solid #fff;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chip.money{background:linear-gradient(#ffe066,#ffc300);border-color:#fff3b0;color:#5a3d00;font-size:18px}
+.chip.money.flash{animation:fl .4s}
+@keyframes fl{50%{transform:scale(1.15)}}
+.bar{display:inline-block;width:60px;height:10px;border-radius:6px;background:#ddd;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff595e,#ffca3a,#8ac926);width:50%;transition:width .5s}
+.sp{flex:1}
+.grp{display:flex;background:#fff;border-radius:20px;padding:3px;gap:2px;box-shadow:0 3px 0 #0002}
+.grp button,.rb{border:0;background:#eef3f9;border-radius:16px;min-width:38px;height:34px;font-size:16px;color:#1d3557}
+.grp button.on{background:#ffc300}
+.rb{background:#fff;box-shadow:0 3px 0 #0002;text-decoration:none;display:flex;align-items:center;justify-content:center}
+#hint{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#1d3557e8;color:#fff;padding:10px 18px;border-radius:18px;font-size:16px;font-weight:700;max-width:92vw;text-align:center;z-index:4;transition:opacity .4s;pointer-events:none;box-shadow:0 4px 14px #0004}
+#sheet{position:fixed;inset:0;background:#0005;z-index:20;display:none;align-items:flex-end;justify-content:center}
+#sheet.open{display:flex}
+#sheet .card{background:#fffdf6;width:min(720px,100%);max-height:82vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));position:relative;animation:up .25s ease-out;color:#1d3557}
+@keyframes up{from{transform:translateY(60%)}}
+#sheet h2{margin:0 0 4px;font-size:22px}
+#sheet .sub{margin:0 0 12px;opacity:.75;font-size:14px}
+.close{position:absolute;top:12px;left:12px;border:0;background:#eee;border-radius:50%;width:36px;height:36px;font-size:18px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.item{border:3px solid #e8e1cf;border-radius:16px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:4px;text-align:right}
+.item .em{font-size:36px;line-height:1}
+.item b{font-size:17px}
+.item small{opacity:.75;font-size:12.5px;flex:1}
+.item .row{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.item .row span{background:#f1ecdf;border-radius:8px;padding:1px 7px}
+.buy{border:0;border-radius:12px;padding:9px;font-size:16px;font-weight:800;background:linear-gradient(#7bd389,#2fa84f);color:#fff;box-shadow:0 3px 0 #1d7a35;margin-top:4px}
+.buy:disabled{background:#ccc;box-shadow:0 3px 0 #999;color:#777;cursor:default}
+.buy.blue{background:linear-gradient(#6db3ff,#2a7de1);box-shadow:0 3px 0 #1a56a0}
+.buy.gold{background:linear-gradient(#ffe066,#ffb700);box-shadow:0 3px 0 #b07d00;color:#5a3d00}
+.item.done{opacity:.55}
+.big{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.big .buy{flex:1;min-width:200px;font-size:18px;padding:13px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.stats span{background:#f1ecdf;border-radius:10px;padding:4px 10px;font-size:14px}
+#rideHud{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:6px;z-index:6}
+#rideHud.on{display:flex}
+#rideName{background:#fff;border-radius:16px;padding:6px 16px;font-weight:800;font-size:18px;color:#1d3557;box-shadow:0 3px 0 #0002}
+#rideHud .small{color:#fff;text-shadow:0 1px 4px #000;font-size:14px}
+#bExit{border:0;border-radius:16px;padding:10px 20px;font-size:17px;font-weight:800;background:#ff595e;color:#fff;box-shadow:0 3px 0 #b3262b}
+#intro{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(#1d3557cc,#0b1730ee);padding:16px}
+#intro .box{background:#fffdf6;border-radius:28px;max-width:520px;width:100%;padding:22px;text-align:center;color:#1d3557;box-shadow:0 10px 40px #0007}
+#intro h1{margin:0;font-size:34px;line-height:1.1}
+#intro h1 span{color:#e63946}
+#intro p{font-size:16px;line-height:1.5;margin:10px 0}
+#intro .keys{font-size:13.5px;opacity:.8;background:#f1ecdf;border-radius:12px;padding:8px}
+#intro .buy{font-size:20px;padding:13px 30px;margin:6px}
+#toast{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%) scale(.6);background:#fff;border-radius:22px;padding:14px 24px;font-size:22px;font-weight:800;color:#1d3557;box-shadow:0 8px 30px #0005;opacity:0;transition:all .35s;z-index:15;pointer-events:none;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#fade{position:fixed;inset:0;background:#0b1730;opacity:0;pointer-events:none;transition:opacity .6s;z-index:12;display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;font-weight:800}
+@media (max-width:600px){.chip{font-size:13px;padding:3px 8px}.chip.money{font-size:15px}.bar{width:38px}.grp button,.rb{min-width:32px;height:30px;font-size:14px}#hint{font-size:14px}}
+</style>
+</head>
+<body>
+<div id="top">
+ <div class="chip money" id="moneyChip">🪙 <b id="money">0</b></div>
+ <div class="chip" title="מבקרים">👥 <b id="vis">0</b></div>
+ <div class="chip" title="שמחה">😊 <span class="bar"><i id="happy"></i></span></div>
+ <div class="chip" title="מתקנים">🎡 <b id="ridesN">0/8</b></div>
+ <div class="sp"></div>
+ <div class="chip" id="clock">יום 1 · 08:00</div>
+ <div class="grp"><button id="bPause" title="עצירה">⏸</button><button id="b1" class="on" title="רגיל">▶</button><button id="b3" title="מהיר">⏩</button></div>
+ <button class="rb" id="bMute" title="צליל">🔊</button>
+ <button class="rb" id="bMenu" title="תפריט">☰</button>
+ <a class="rb" href="../" title="לכל המשחקים">🏠</a>
+</div>
+<div id="hint"></div>
+<div id="sheet"><div class="card"><button class="close" onclick="closeSheet()">✕</button><div id="sheetBody"></div></div></div>
+<div id="rideHud"><div id="rideName"></div><div class="small">גררו כדי להסתכל מסביב 👀</div><button id="bExit">⬅ יציאה מהמתקן</button></div>
+<div id="toast"></div>
+<div id="fade"></div>
+<div id="intro"><div class="box">
+ <div style="font-size:54px">🎡🎢🎠</div>
+ <h1>לונה פארק<br><span>ילד שעשועים</span></h1>
+ <p>הפארק עוד <b>ריק לגמרי!</b> מבקרים מגיעים ומשלמים כניסה, ואתם קונים מתקנים מהכסף שלהם. כל מתקן חדש מביא עוד אנשים ועוד כסף.</p>
+ <p>🎢 <b>על כל מתקן שבניתם אפשר לעלות בעצמכם</b> ולנסוע מבפנים!</p>
+ <div class="keys">🖱️ גוררים לסיבוב · גלגלת או צביטה לזום · מקש ימני או שתי אצבעות להזזה</div>
+ <div id="introBtns"></div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="rides.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
