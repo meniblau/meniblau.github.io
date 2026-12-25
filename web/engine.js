@@ -4,8 +4,7 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const IMG=new URL('../web/img/',location.href).href;
 const SERIES=[['code','🤖','ביטי והאי של הקוד','codeDone'],['space','🚀','ביטי בחלל','spaceDone'],['deep','🌊','ביטי במעמקים','deepDone'],
  ['html1','🏗️','HTML 1','html1Done'],['html2','🔗','HTML 2','html2Done'],['html3','🧱','HTML 3','html3Done'],
- ['css1','🎨','CSS 1','css1Done'],['css2','📦','CSS 2','css2Done'],['css3','🧩','CSS 3','css3Done'],
- ['web1','🔌','אתר שלם 1','web1Done'],['web2','⚡','אתר שלם 2','web2Done'],['web3','🌐','אתר שלם 3','web3Done']];
+ ['css1','🎨','CSS 1','css1Done'],['css2','📦','CSS 2','css2Done'],['css3','🧩','CSS 3','css3Done']];
 const SI=SERIES.findIndex(s=>s[0]==P.id),PREV=SERIES[SI-1],NEXT=SERIES[SI+1];
 const flag=k=>{try{return localStorage.getItem(k)=='1'}catch(e){return false}},setFlag=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
 let SV={},DR={},SEEN={};try{SV=JSON.parse(localStorage.getItem(P.id+'Stars'))||{};DR=JSON.parse(localStorage.getItem(P.id+'Code'))||{};SEEN=JSON.parse(localStorage.getItem(P.id+'Seen'))||{}}catch(e){}
