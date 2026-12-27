@@ -666,9 +666,9 @@ const LESSONS=[
 function startLesson(i){const L=LESSONS[i];closeModal();endJob();MODE='lesson';clearShop();chips();
  modal('<div style="font-size:46px">'+L.e+'</div><h2>שיעור '+(i+1)+': '+L.n+'</h2><ul>'+L.facts.map(f=>'<li>'+f+'</li>').join('')+'</ul><button id="go" class="big">⚒️ לעבודה!</button> <button class="alt" id="back">חזרה</button>');
  $('#go').onclick=()=>{au();lit=i>0;if(!lit)fire=0;startJob(L.spec,{li:i,steps:L.steps,si:0,noTarget:!!L.heat})};$('#back').onclick=()=>{closeModal();schoolUI()}}
-function schoolUI(){$('#menu').hidden=true;modal('<h2>📖 בית הספר לנפחים</h2><p>כל שיעור מלמד עבודה אמיתית של נפח. שיעור נפתח אחרי שמקבלים לפחות כוכב אחד בשיעור הקודם.</p><div class="lgrid">'+LESSONS.map((L,i)=>{const op=i==0||SV.stars[i-1]>0,s=SV.stars[i]||0;return '<button class="lcard" data-i="'+i+'"'+(op?'':' disabled')+'><b>'+(op?L.e:'🔒')+'</b><span>'+(i+1)+'. '+L.n+'</span>'+'⭐'.repeat(s)+'☆'.repeat(3-s)+'</button>'}).join('')+'</div><button class="alt" id="back">חזרה</button>');
+function schoolUI(){$('#menu').hidden=true;modal('<h2>📖 בית הספר לנפחים</h2><p>כל שיעור מלמד עבודה אמיתית של נפח. כל השיעורים פתוחים: אפשר ללמוד בכל סדר שרוצים, וגם לקפוץ ישר ללקוחות.</p><div class="lgrid">'+LESSONS.map((L,i)=>{const op=true,s=SV.stars[i]||0;return '<button class="lcard" data-i="'+i+'"'+(op?'':' disabled')+'><b>'+(op?L.e:'🔒')+'</b><span>'+(i+1)+'. '+L.n+'</span>'+'⭐'.repeat(s)+'☆'.repeat(3-s)+'</button>'}).join('')+'</div><button class="alt" id="back">חזרה</button>');
  $$('.lcard').forEach(b=>b.onclick=()=>startLesson(+b.dataset.i));$('#back').onclick=()=>{closeModal();menuUI()}}
-function menuUI(){$('#menu').hidden=false;const ok=LESSONS.every((l,i)=>SV.stars[i]>0);$('#mShop').disabled=!ok;$('#mShopS').textContent=ok?'לקוחות מכל הכפר מגיעים עם הזמנות. יום '+SV.day+' · 🪙 '+SV.coins:'🔒 נפתח אחרי שמסיימים את כל 7 השיעורים';
+function menuUI(){$('#menu').hidden=false;const ok=true;$('#mShop').disabled=false;$('#mShopS').textContent=ok?'לקוחות מכל הכפר מגיעים עם הזמנות. יום '+SV.day+' · 🪙 '+SV.coins:'🔒 נפתח אחרי שמסיימים את כל 7 השיעורים';
  const tot=LESSONS.reduce((a,l,i)=>a+(SV.stars[i]||0),0);$('#mSchool').querySelector('small').textContent='7 שיעורים · ⭐ '+tot+'/21'}
 $('#mSchool').onclick=()=>{au();schoolUI()};$('#mShop').onclick=()=>{au();openShop()};
 $('#mHelp').onclick=()=>{$('#menu').hidden=true;modal('<h2>❓ איך משחקים</h2><ul><li><b>🔥 כבשן</b>: שמים את המוט באש. <b>💨 מפוח</b> (או רווח) מחמם את האש. המחוון בוחר איזה חלק של המוט באש.</li><li><b>🔨 סדן</b>: בוחרים כלי ולוחצים על המוט כדי להכות שם. <b>מתיחה</b> מאריכה ומצרה, <b>שיטוח</b> מרחיב. <b>R</b> מסובב את המוט 90°.</li><li><b>↪️ כיפוף, ⭕ ניקוב, ✂️ חיתוך, 🌀 פיתול</b>: כלים נוספים על הסדן.</li><li><b>🔥 הדלקה</b>: בשיעור הראשון מדליקים את הכבשן בעצמכם.</li><li><b>💧 דלי</b>: טבילה במים או בשמן מקשה פלדה חמה (חיסום). אחר כך <b>🌡️ הרפיה עדינה</b> בכבשן עד צבע קש או ברונזה. <b>⚙️ משחזת</b>: מחדדת להבים כשהם קרים.</li><li><b>מד החום</b> משמאל: עובדים רק בכתום־צהוב (המסגרת הירוקה). לבן = נשרף, אדום כהה = קר מדי.</li><li><b>השרטוט</b> מימין: הקו הצהוב המקווקו הוא מה שצריך לייצר. ▼ אדום = עבה מדי, להכות שם.</li></ul><button id="back">הבנתי</button>');$('#back').onclick=()=>{closeModal();menuUI()}};
@@ -690,7 +690,7 @@ const PEOPLE=[
  {n:'אהרון הספן',e:'⚓',it:'link',q:'השרשרת של העוגן נקרעה. אני צריך חוליה חדשה וחזקה!',lk:{shirt:0x0f766e,hat:'cap',beard:1}},
  {n:'המלכה אסתר',e:'👑',it:'sword',q:'בעוד שבוע טקס האבירים. אני צריכה את החרב הכי טובה בממלכה!',lk:{shirt:0x7e22ce,hat:'crown',cape:0xb91c1c},vip:1},
 ];
-const POOL=d=>{const a=['nail','hook','spat','stake'];if(d>=2)a.push('chisel','strap','shook','ring','link');if(d>=3)a.push('shoe','knife','poker','hinge');return a};
+const POOL=d=>['nail','hook','spat','stake','chisel','strap','shook','ring','link','shoe','knife','poker','hinge'];
 const SHOPUP=[['bellows','💨','מפוח עור גדול','האש מחממת את הברזל הרבה יותר מהר.',110],['hammer','🔨','פטיש כבד','כל מכה מזיזה יותר ברזל.',90],['coal','🪨','פחם איכותי','האש נשארת חמה זמן רב בלי לנפח.',70],['anvil','🛡️','סדן מקצועי','הברזל מתקרר לאט יותר על הסדן.',100],['helper','🧒','שוליה','מחזיק את האש חמה, והלקוחות סבלניים יותר.',150]];
 let SHOP=null;// {queue:[], plan:[], next:t, served, left, earned, act}
 const VMAT={};const vm=c=>VMAT[c]||(VMAT[c]=std({color:c,roughness:.8}));
@@ -709,7 +709,7 @@ function villager(lk){const g=new THREE.Group(),skin=[0xf1c27d,0xe0ac69,0xc68642
 const DOOR=new THREE.Vector3(3.6,0,1.4),SLOTS=[[2.25,.95],[2.25,.25],[2.25,1.65],[1.9,-.35]];
 function clearShop(){if(SHOP){SHOP.queue.forEach(c=>S.remove(c.mesh));SHOP=null}$('#bubbles').innerHTML='';$('#orders').hidden=true}
 function openShop(){closeModal();endJob();$('#menu').hidden=true;MODE='shop';chips();$('#bMenu').hidden=false;$('#bottom').hidden=false;$('#orders').hidden=false;
- const n=Math.min(7,3+Math.floor(SV.day/2)),pool=POOL(SV.day),plan=[];for(let i=0;i<n;i++){let it=pool[Math.floor(rnd(0,pool.length))];plan.push(it)}if(SV.day>=4&&SV.rep>=4)plan[Math.floor(rnd(1,n))]='sword';
+ const n=Math.min(7,3+Math.floor(SV.day/2)),pool=POOL(SV.day),plan=[];for(let i=0;i<n;i++){let it=pool[Math.floor(rnd(0,pool.length))];plan.push(it)}if((SV.day>=4&&SV.rep>=4)||rnd(0,1)<.3)plan[Math.floor(rnd(1,n))]='sword';
  SHOP={queue:[],plan,next:1.5,served:0,left:0,earned:0,act:null,total:n};STATION='shop';setStation('shop');ordersUI();
  modal('<div style="font-size:46px">🏪</div><h2>יום '+SV.day+' בנפחייה</h2><p>היום יגיעו <b>'+n+'</b> לקוחות. לחצו על לקוח כדי לראות מה הוא רוצה, קבלו את ההזמנה ותכינו אותה. כמה שיותר מדויק, ככה משלמים יותר!</p><p style="opacity:.85">לקוחות שמחכים יותר מדי הולכים. 🙁</p><button id="go">▶ פותחים!</button>');$('#go').onclick=()=>{au();closeModal();bell()}}
 function spawnCust(){const it=SHOP.plan.shift();const cands=PEOPLE.filter(p=>p.it==it&&!SHOP.queue.some(q=>q.p==p));const p=cands.length?cands[Math.floor(rnd(0,cands.length))]:PEOPLE.find(x=>x.it==it);
