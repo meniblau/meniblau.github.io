@@ -35,6 +35,9 @@ button{font:inherit;cursor:pointer}
 #btns [data-k=attack]{right:98px;bottom:4px}
 #btns [data-k=star]{right:4px;bottom:98px}
 #btns [data-k=dash]{right:92px;bottom:88px;width:62px;height:62px;font-size:24px}
+#btns [data-k=power]{right:184px;bottom:10px;width:62px;height:62px;font-size:24px}#btns [data-k=spin]{right:10px;bottom:184px;width:62px;height:62px;font-size:24px}
+#btns [data-k=power].full{background:#ffd23f99;box-shadow:0 0 18px #ffd23f}
+#hEn{min-width:74px}
 #scr{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;pointer-events:none}
 #scr>.pn{pointer-events:auto}
 #scr.low{align-items:flex-end}#scr.low .pn{max-height:58vh}
@@ -47,6 +50,7 @@ button{font:inherit;cursor:pointer}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #a44a00}
 .btn.alt{background:linear-gradient(180deg,#5a4a78,#3c2f56);color:#fff;box-shadow:0 4px 0 #1f1830}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.grid.g5{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
 .card{background:#ffffff0d;border:2px solid #ffffff1f;border-radius:16px;padding:12px 10px;color:#fdf6e8;text-align:center;transition:transform .15s,border-color .15s}
 .card:hover{transform:translateY(-2px);border-color:#ffb34799}
 .card.sel{border-color:#ffb347;background:#ffb3471f;box-shadow:0 0 0 3px #ffb34733}
@@ -70,7 +74,7 @@ button{font:inherit;cursor:pointer}
 <div id="load"><div class="sp"></div>טוענים את ההר…</div>
 <div id="hud" hidden>
  <a class="chip" href="../">🏠 דף הבית</a>
- <span class="chip" id="hHearts"></span><span class="chip" id="hGems"></span><span class="chip" id="hScr"></span>
+ <span class="chip" id="hHearts"></span><span class="chip" id="hGems"></span><span class="chip" id="hScr"></span><span class="chip" id="hEn"></span>
  <div id="hLvl"></div>
  <button class="hb" id="bSnd">🔊</button><button class="hb" id="bPause">⏸</button>
 </div>
@@ -79,7 +83,7 @@ button{font:inherit;cursor:pointer}
 <div id="bossUI" hidden><span>👹 אדון הערפל</span><div class="bar"><i id="bossHp"></i></div></div>
 <div id="touch" hidden>
  <div id="joy"><div id="knob"></div></div>
- <div id="btns"><button data-k="jump">⤒</button><button data-k="attack">⚔️</button><button data-k="star">✴️</button><button data-k="dash">💨</button></div>
+ <div id="btns"><button data-k="jump">⤒</button><button data-k="attack">⚔️</button><button data-k="star">✴️</button><button data-k="dash">💨</button><button data-k="power" id="bPow">⚡</button><button data-k="spin">🌪️</button></div>
 </div>
 <div id="scr"></div>
 <script type="module">
@@ -187,10 +191,11 @@ function music(){if(!AC||!MUS)return;const bpm=MODE=='play'?96:80,st=60/bpm/2;wh
 
 /* ================= נתונים ================= */
 const NINJAS=[
- {id:'fox',e:'🦊',name:'נועה',title:'נינג׳ת השועל',c1:0xff7a1a,c2:0xfff1dc,c3:0x3a2418,abil:'הכי מהירה, עם זינוק ארוך במיוחד',run:8,dash:1.45,jumps:2,hearts:3,atk:1.9},
- {id:'owl',e:'🦉',name:'עידו',title:'נינג׳ת הינשוף',c1:0x6b3fa0,c2:0xf3c64a,c3:0x2a1f3a,abil:'מחזיקים קפיצה באוויר ודואים לאט',run:7.2,dash:1,jumps:2,hearts:3,atk:1.9,glide:true},
- {id:'crane',e:'🪽',name:'תמר',title:'נינג׳ת העגורה',c1:0xff5d8f,c2:0xffffff,c3:0x3b2230,abil:'קפיצה משולשת, הכי גבוה בהר',run:7.2,dash:1,jumps:3,hearts:3,atk:1.9},
- {id:'bear',e:'🐻',name:'גיא',title:'נינג׳ת הדוב',c1:0x9a6430,c2:0x7fb04a,c3:0x2b1d12,abil:'מכה סיבובית רחבה ולב נוסף',run:6.7,dash:1,jumps:2,hearts:4,atk:2.7,spin:true}];
+ {id:'lava',e:'🔥',name:'רון',title:'נינג׳ת הלבה',c1:0xff7a14,c2:0xffcc33,c3:0x3a1a0a,abil:'הכי מהיר, עם זינוק ארוך',pw:'שלושה כדורי לבה',run:8,dash:1.45,jumps:2,hearts:3,atk:1.9},
+ {id:'rock',e:'🪨',name:'מאיה',title:'נינג׳ת הסלע',c1:0x7d8a7a,c2:0x9fd05a,c3:0x2a2a26,abil:'מכה סיבובית רחבה ולב נוסף',pw:'אגרוף שמרעיד את הקרקע',run:6.7,dash:1,jumps:2,hearts:4,atk:2.7,spin:true},
+ {id:'storm',e:'⚡',name:'אורי',title:'נינג׳ת הסערה',c1:0x7a46d8,c2:0xece4ff,c3:0x22163a,abil:'קפיצה משולשת, הכי גבוה בהר',pw:'ברק שקופץ בין אויבים',run:7.2,dash:1,jumps:3,hearts:3,atk:1.9},
+ {id:'snow',e:'❄️',name:'שירה',title:'נינג׳ת השלג',c1:0x86d4fa,c2:0xffffff,c3:0x1e3a5a,abil:'מחזיקים קפיצה באוויר ודואים לאט',pw:'מקפיאה אויבים לכמה שניות',run:7.2,dash:1,jumps:2,hearts:3,atk:1.9,glide:true},
+ {id:'light',e:'✨',name:'אלון',title:'נינג׳ת האור',c1:0xfff0c4,c2:0xffb92e,c3:0x5a4626,abil:'הכוח נטען מהר פי שניים',pw:'קרן אור חזקה',run:7.4,dash:1.1,jumps:2,hearts:3,atk:2,charge:2}];
 const THEMES={
  bamboo:{top:0x4f9fe0,mid:0xc6e6ee,bot:0x8fbf88,fog:0xb9dccf,fogD:.011,sun:0xfff0cc,sunI:2.5,sd:[.5,.8,.3],hs:0xd6ecff,hg:0x557a3a,hi:1,body:0x8a7458,topc:0x74b444,topT:'grass',below:'mist',belowC:0xd9efe4,part:'leaf',pc:0x9ccf5a,deco:'bamboo',key:146.8,gem:0x3fe0ff},
  cherry:{top:0x5f70c8,mid:0xf7b98c,bot:0xe58aa0,fog:0xf1bba8,fogD:.012,sun:0xffc890,sunI:2.3,sd:[-.6,.35,.45],hs:0xffd8ca,hg:0x6b5a7a,hi:1,body:0x8e7a6a,topc:0x93c060,topT:'grass',below:'water',belowC:0x2f6f9a,part:'petal',pc:0xffb6d0,deco:'cherry',key:164.8,gem:0x7affd0},
@@ -201,6 +206,7 @@ const THEMES={
  ice:{top:0x16305a,mid:0x5a8ab8,bot:0xbfe0f5,fog:0x8ab4d4,fogD:.015,sun:0xd8f0ff,sunI:1.9,sd:[-.3,.7,.5],hs:0xbfe4ff,hg:0x3a5068,hi:1,body:0x5a6a80,topc:0xd8f0ff,topT:'snow',below:'mist',belowC:0xa8cce4,part:'snow',pc:0xd8f4ff,deco:'pine',slip:true,key:138.6,gem:0xffe25a},
  storm:{top:0x0a0e1a,mid:0x2a3448,bot:0x141a26,fog:0x222a3a,fogD:.019,sun:0xa8c0ff,sunI:1.1,sd:[.4,.6,.5],hs:0x5a6a90,hg:0x1a1418,hi:.8,body:0x3e3a40,topc:0x4a5a70,topT:'tile',below:'city',belowC:0x0a0c18,part:'snow',pc:0x9ab8ff,deco:'roof',night:true,key:116.5,gem:0x5affff},
  core:{top:0x200408,mid:0x6a1a10,bot:0x2a0606,fog:0x4a1610,fogD:.021,sun:0xffa040,sunI:1.5,sd:[-.2,.8,.3],hs:0xc05a3a,hg:0x3a0a04,hi:.8,body:0x3a2a28,topc:0x5a3a30,topT:'stone',below:'lava',belowC:0xff5a10,part:'ember',pc:0xffa030,deco:'crystal',night:true,key:110,gem:0x5affe0},
+ sky:{top:0x3a7ae0,mid:0xbfe4ff,bot:0xffffff,fog:0xd8ecff,fogD:.0075,sun:0xfff4dc,sunI:2.4,sd:[.4,.7,.3],hs:0xe4f2ff,hg:0x7a9ab0,hi:1.05,body:0x8a7a6a,topc:0x8fcf6a,topT:'grass',below:'mist',belowC:0xffffff,part:'snow',pc:0xffffff,deco:'cherry',key:174.6,gem:0xffd23f},
  lair:{top:0x1a0a22,mid:0x521a34,bot:0x260a0a,fog:0x3c1626,fogD:.02,sun:0xff9a60,sunI:1.4,sd:[.2,.8,.2],hs:0x8a4a8a,hg:0x3a1008,hi:.75,body:0x3a3036,topc:0x5c4852,topT:'stone',below:'lava',belowC:0xff5a10,part:'ember',pc:0xff8a30,deco:'crystal',night:true,key:138.6,gem:0xff5fe0}};
 const LEVELS=[
  {name:'יער הבמבוק',e:'🎋',theme:'bamboo',seed:11,seq:'P!move G!jump G P!scroll H!double ST E!attack C!cp G PI M!mover P E2!star T P G!dash U G SP!spikes C F!fall G P E P END',
@@ -222,14 +228,18 @@ const LEVELS=[
  {name:'גשרי הסערה',e:'⛈️',theme:'storm',seed:109,hard:.75,seq:'P G E2 B NA C F M T PI G E3 H L SP C B NA F G U M E2 PI C F E3 G NA L G END',
   story:'סערה מעל גגות העיר. גשרים צרים, עטלפים בכל מקום ועמודים גבוהים. זה השלב הכי ארוך במסע.'},
  {name:'לב ההר',e:'🔥',theme:'core',seed:131,hard:.8,boss:8,seq:'P G E2 F C NA M PI SP E3 T L C F G B E2 C G BOSS',
-  story:'זה הקרב האחרון. אדון הערפל חזר חזק יותר בלב ההר הבוער: הטבעות שלו מהירות יותר והוא צריך יותר מכות. בהצלחה, נינג׳ות!'}];
-const KEYTXT=TOUCH?{jump:'⤒',atk:'⚔️',star:'✴️',dash:'💨',move:'הג׳ויסטיק משמאל'}:{jump:'רווח',atk:'J',star:'K',dash:'Shift',move:'החצים או W A S D'};
+  story:'זה הקרב האחרון. אדון הערפל חזר חזק יותר בלב ההר הבוער: הטבעות שלו מהירות יותר והוא צריך יותר מכות. בהצלחה, נינג׳ות!'},
+ {name:'מעוף הדרקונים',e:'🐉',theme:'sky',seed:151,bonus:true,fly:true,seq:'',
+  story:'שלב בונוס! כל נינג׳ה מקבל דרקון בצבעים שלו. טסים בין האיים בשמיים, עוברים דרך הטבעות ואוספים אבני חן. 3 מגילות מסתתרות קצת מחוץ למסלול.'}];
+const LASTMAIN=LEVELS.findLastIndex(l=>!l.bonus);
+const KEYTXT=TOUCH?{jump:'⤒',atk:'⚔️',star:'✴️',dash:'💨',pow:'⚡',spin:'🌪️',move:'הג׳ויסטיק משמאל'}:{jump:'רווח',atk:'J',star:'K',dash:'Shift',pow:'E',spin:'F',move:'החצים או W A S D'};
 const TIPS={move:`זזים עם ${KEYTXT.move}. ${TOUCH?'גוררים על המסך':'גוררים עם העכבר'} כדי לסובב את המצלמה.`,jump:`קופצים עם ${KEYTXT.jump}. קפיצה ארוכה יותר כשמחזיקים.`,
- double:`לחיצה נוספת באוויר נותנת קפיצה כפולה! (לתמר יש אפילו משולשת)`,attack:`צללים! מכים עם ${KEYTXT.atk}, או קופצים עליהם מלמעלה.`,
+ double:`לחיצה נוספת באוויר נותנת קפיצה כפולה! (לאורי יש אפילו משולשת)`,attack:`צללים! מכים עם ${KEYTXT.atk}, או קופצים עליהם מלמעלה.`,
  star:`עטלף! זורקים כוכב נינג׳ה עם ${KEYTXT.star} על אויבים רחוקים.`,cp:'פנס האבן הוא נקודת שמירה. אם נופלים, חוזרים לכאן, והוא גם מחזיר לב אחד.',
  mover:'מחכים שהאבן הנעה תתקרב, וקופצים עליה. היא תיקח אתכם לצד השני.',dash:`זינוק! לוחצים ${KEYTXT.dash} כדי לזנק קדימה, גם באוויר.`,
  spikes:'קוצים! קופצים מעליהם.',fall:'אבנים סדוקות נופלות רגע אחרי שעולים עליהן. לא לעצור!',scroll:'בכל שלב מסתתרות 3 מגילות סודיות 📜. חפשו בצדדים ובמקומות גבוהים.'};
-let SV={stars:{},scr:{},best:{},ninja:0,snd:true};try{Object.assign(SV,JSON.parse(localStorage.getItem('ninjaSave'))||{})}catch(e){}
+let SV={stars:{},scr:{},best:{},ninja:0,snd:true,goldOn:false};try{Object.assign(SV,JSON.parse(localStorage.getItem('ninjaSave'))||{})}catch(e){}
+const goldOpen=()=>LEVELS.every((l,i)=>l.bonus||(SV.stars[i]||0)>0);
 const save=()=>{try{localStorage.setItem('ninjaSave',JSON.stringify(SV))}catch(e){}};
 sndOn=SV.snd!==false;
 
@@ -239,9 +249,9 @@ const EMBT={};function embTex(N){if(EMBT[N.id])return EMBT[N.id];const c=documen
  x.fillStyle='#'+N.c2.toString(16).padStart(6,'0');x.beginPath();x.arc(64,64,60,0,PI*2);x.fill();x.lineWidth=8;x.strokeStyle='#'+N.c3.toString(16).padStart(6,'0');x.stroke();
  x.font='72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(N.e,64,70);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return EMBT[N.id]=t}
-function makeNinja(N){
+function makeNinja(N,gold=false){
  // דמות צעצוע מקוביות בבגדי נינג׳ה: ברדס, מסכה, חגורה, כריות כתפיים וסמל על החזה
- const M1=std(N.c1,.38),M2=std(N.c2,.32,.15),M3=std(N.c3,.5),SK=std(0xf6d2a8,.45),EY=new THREE.MeshBasicMaterial({color:0x14101a}),WH=new THREE.MeshBasicMaterial({color:0xffffff}),MT=std(0xd9dee6,.25,.85);
+ const M1=std(N.c1,.38),M2=gold?std(0xffc83a,.22,.95,0x6a4200,.5):std(N.c2,.32,.15),M3=std(N.c3,.5),SK=std(0xf6d2a8,.45),EY=new THREE.MeshBasicMaterial({color:0x14101a}),WH=new THREE.MeshBasicMaterial({color:0xffffff}),MT=std(0xd9dee6,.25,.85);
  const g=new THREE.Group(),hip=new THREE.Group();hip.position.y=.62;g.add(hip);
  mesh(RB(.5,.16,.3),M3,0,.02,0,hip);
  const mkLeg=x=>{const l=new THREE.Group();l.position.set(x,0,0);hip.add(l);mesh(RB(.22,.46,.26),M1,0,-.24,0,l);mesh(RB(.235,.07,.275,.02),M2,0,-.36,0,l);mesh(RB(.24,.14,.33),M3,0,-.53,.03,l);return l};
@@ -253,7 +263,7 @@ function makeNinja(N){
  mesh(RB(.6,.1,.36,.03),M2,0,.13,0,torso);mesh(RB(.13,.12,.06,.02),M2,.12,.13,.18,torso);
  for(const s of [1,-1]){const tl=mesh(RB(.06,.2,.03,.01),M2,.12+s*.04,.0,.19,torso,false);tl.rotation.z=s*.25}
  for(const s of [1,-1]){const sp=mesh(RB(.24,.08,.38,.03),M2,s*.33,.6,0,torso);sp.rotation.z=-s*.28;mesh(RB(.26,.03,.4,.012),MT,s*.34,.645,0,torso,false).rotation.z=-s*.28}
- if(N.id=='bear'){mesh(RB(.4,.08,.36,.03),M3,0,.66,0,torso)}
+ if(N.id=='rock'){mesh(RB(.4,.08,.36,.03),M3,0,.66,0,torso)}
  const mkArm=x=>{const a=new THREE.Group();a.position.set(x,.56,0);torso.add(a);mesh(RB(.16,.4,.18),M1,0,-.18,0,a);mesh(RB(.17,.07,.19,.02),M2,0,-.33,0,a);mesh(RB(.14,.12,.15),M3,0,-.44,0,a);return a};
  const armL=mkArm(.37),armR=mkArm(-.37);
  const head=new THREE.Group();head.position.y=.92;torso.add(head);
@@ -267,11 +277,12 @@ function makeNinja(N){
  mesh(RB(.1,.06,.02,.01),MT,0,.12,.228,head,false);
  for(const s of [1,-1]){mesh(new THREE.BoxGeometry(.075,.055,.02),EY,s*.085,0,.202,head,false);mesh(new THREE.BoxGeometry(.02,.02,.01),WH,s*.085+.018,.012,.214,head,false)}
  mesh(RB(.1,.09,.08,.02),M2,0,.07,-.255,head);
- if(N.id=='fox'){for(const s of [1,-1]){const e=mesh(new THREE.ConeGeometry(.1,.2,4),M1,s*.15,.34,-.03,head);e.rotation.y=PI/4;const i=mesh(new THREE.ConeGeometry(.05,.12,4),M2,s*.15,.33,.02,head,false);i.rotation.y=PI/4}
-  const tail=new THREE.Group();tail.position.set(0,.02,-.16);hip.add(tail);mesh(RB(.2,.2,.36,.07),M1,0,0,-.2,tail);mesh(RB(.17,.17,.16,.06),M2,0,.0,-.44,tail);tail.rotation.x=.5;g.userData.tail=tail}
- if(N.id=='owl'){for(const s of [1,-1]){const e=mesh(RB(.07,.22,.07,.02),M2,s*.19,.31,-.02,head);e.rotation.z=-s*.5}mesh(new THREE.ConeGeometry(.035,.08,4),std(0xf3a83a,.4),0,-.07,.235,head,false).rotation.x=PI/2}
- if(N.id=='crane'){mesh(RB(.06,.16,.3,.02),std(0xd8223a,.35),0,.32,-.04,head);for(let i=0;i<3;i++){const f=mesh(RB(.07,.03,.36,.01),M2,0,.12-i*.05,-.4-i*.03,head);f.rotation.x=.35+i*.15}}
- if(N.id=='bear'){for(const s of [1,-1]){const e=mesh(new THREE.CylinderGeometry(.08,.08,.06,14),M1,s*.17,.28,-.02,head);e.rotation.x=PI/2;mesh(new THREE.CylinderGeometry(.045,.045,.07,12),std(0xe8c89a,.5),s*.17,.28,-.01,head,false).rotation.x=PI/2}}
+ if(N.id=='lava'){for(let i=0;i<3;i++){const f=mesh(new THREE.ConeGeometry(.06-i*.01,.22-i*.04,4),std(0xffb020,.4,0,0xff5a00,1.2),(i-1)*.09,.33-Math.abs(i-1)*.04,-.02,head,false);f.rotation.y=PI/4}}
+ if(N.id=='rock'){for(const s of [1,-1]){const r=mesh(RB(.13,.1,.2,.03),std(0x9a9a90,.85),s*.16,.29,-.03,head);r.rotation.z=-s*.3}}
+ if(N.id=='storm'){for(const s of [1,-1]){const z1=mesh(RB(.04,.16,.04,.01),M2,s*.2,.32,0,head,false);z1.rotation.z=-s*.5;const z2=mesh(RB(.04,.14,.04,.01),M2,s*.25,.43,0,head,false);z2.rotation.z=s*.5}}
+ if(N.id=='snow'){for(let i=0;i<5;i++){const c=mesh(new THREE.OctahedronGeometry(.055),std(0xd8f4ff,.15,.3,0x6ad8ff,.6),(i-2)*.09,.3-Math.abs(i-2)*.02,-.02,head,false);c.scale.y=1.8}}
+ if(N.id=='light'){const h=mesh(new THREE.TorusGeometry(.2,.022,8,28),std(0xffe27a,.3,.6,0xffc040,1.4),0,.36,-.02,head,false);h.rotation.x=PI/2}
+ if(gold){const GD=std(0xffc83a,.22,.95,0x6a4200,.5);for(const s of [1,-1]){const sp=mesh(RB(.3,.12,.42,.04),GD,s*.34,.63,0,torso);sp.rotation.z=-s*.28}mesh(RB(.5,.2,.05,.03),GD,0,.46,.165,torso,false);mesh(RB(.49,.06,.47,.02),GD,0,.07,-.003,head,false)}
  const scarf=[];for(const s of [1,-1]){let par=new THREE.Group();par.position.set(s*.04,.07,-.3);head.add(par);for(let i=0;i<3;i++){const seg=new THREE.Group();seg.position.z=i?-.16:0;par.add(seg);mesh(new THREE.BoxGeometry(.08,.02,.17),M2,0,0,-.08,seg);scarf.push({g:seg,s,i});par=seg}}
  const kat=new THREE.Group();kat.position.set(0,.42,-.2);kat.rotation.z=.7;torso.add(kat);mesh(new THREE.BoxGeometry(.05,.75,.03),std(0xd8dee6,.2,.9),0,.25,0,kat);mesh(new THREE.BoxGeometry(.16,.04,.06),M2,0,-.14,0,kat);mesh(new THREE.CylinderGeometry(.03,.03,.22,6),M3,0,-.28,0,kat);
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.42,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));shadow.rotation.x=-PI/2;shadow.renderOrder=1;
@@ -304,6 +315,16 @@ function makeBat(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);mesh(n
 function makeGolem(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const rk=std(0x7a7470,.9),ms=std(0x5f8f3a,.8),rn=new THREE.MeshBasicMaterial({color:0x5ff0ff});
  mesh(boxGeo(1.2,1.2,.85,1),rk,0,1.15,0,b);mesh(boxGeo(.7,.6,.6,1),rk,0,2.05,0,b);mesh(boxGeo(1.25,.15,.9,1),ms,0,1.8,0,b);
  mesh(new THREE.PlaneGeometry(.35,.35),rn,0,1.2,.43,b,false);for(const s of [1,-1]){mesh(new THREE.BoxGeometry(.12,.08,.04),rn,s*.15,2.1,.31,b,false);mesh(boxGeo(.35,.9,.4,1),rk,s*.82,1.1,0,b);mesh(boxGeo(.38,.5,.42,1),rk,s*.3,.3,0,b)}return {g,b}}
+function makeClay(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const cl=std(0xb86a3a,.85),dk=std(0x6a3a20,.8),ey=new THREE.MeshBasicMaterial({color:0xffd23f});
+ mesh(RB(.6,.7,.4,.06),cl,0,.85,0,b);mesh(RB(.46,.42,.42,.08),cl,0,1.45,0,b);mesh(RB(.56,.12,.52,.04),dk,0,1.7,0,b);mesh(new THREE.ConeGeometry(.12,.3,4),dk,0,1.88,0,b);
+ for(const s of [1,-1]){mesh(new THREE.BoxGeometry(.1,.05,.04),ey,s*.1,1.48,.22,b,false);mesh(RB(.22,.5,.26,.05),dk,s*.15,.28,0,b);mesh(RB(.16,.46,.18,.05),cl,s*.42,.85,0,b)}
+ const sp=new THREE.Group();sp.position.set(-.45,.75,.1);b.add(sp);mesh(new THREE.CylinderGeometry(.03,.03,1.7,6),std(0x5a3a20,.8),0,.3,0,sp);mesh(new THREE.ConeGeometry(.07,.25,4),std(0xc8ccd4,.3,.8),0,1.25,0,sp);
+ mesh(RB(.5,.6,.08,.05),std(0x8a4a2a,.7),.48,.85,.12,b);return {g,b}}
+function makeScorp(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const sh=std(0x3a1a14,.45,0,0xff3a00,.35),gl=std(0xff6a10,.3,0,0xff4a00,1.8);
+ mesh(RB(.6,.25,.8,.08),sh,0,.3,0,b);mesh(RB(.4,.2,.3,.06),sh,0,.32,.5,b);for(const s of [1,-1]){mesh(new THREE.BoxGeometry(.06,.06,.04),gl,s*.1,.38,.66,b,false);
+  const c=mesh(RB(.18,.12,.3,.04),sh,s*.32,.3,.75,b);c.rotation.y=-s*.3;for(let i=0;i<3;i++){const l=mesh(new THREE.BoxGeometry(.35,.05,.06),sh,s*.42,.2,-.25+i*.25,b);l.rotation.z=-s*.5}}
+ const tail=new THREE.Group();tail.position.set(0,.35,-.4);b.add(tail);let par=tail;for(let i=0;i<4;i++){const seg=new THREE.Group();seg.position.set(0,i?.18:0,i?-.08:0);seg.rotation.x=-.55;par.add(seg);mesh(RB(.16,.18,.16,.04),i==3?gl:sh,0,.09,0,seg);par=seg}
+ return {g,b,tail}}
 function makeBoss(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const robe=std(0x2c1a50,.45,0,0x3a1470,1),mask=std(0xefe6d2,.4),gold=std(0xd9a640,.3,.8);
  const r=mesh(new THREE.ConeGeometry(1.5,3.2,12,1,true),robe,0,-.4,0,b);r.material.side=THREE.DoubleSide;
  mesh(new THREE.SphereGeometry(.95,20,14),robe,0,1.35,-.05,b);
@@ -366,8 +387,8 @@ function addScroll(x,y,z){const g=new THREE.Group();g.position.set(x,y,z);W.grou
  mesh(new THREE.TorusGeometry(.155,.025,6,16),red,0,0,0,g).rotation.y=PI/2;
  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.glow,color:0xffd26a,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.set(2,2,1);g.add(gl);
  W.scrolls.push({g,p:new V3(x,y,z),got:false})}
-function addEnemy(type,p,o={}){const m=type=='mist'?makeMist():type=='bat'?makeBat():makeGolem();W.group.add(m.g);m.g.traverse(x=>{if(x.isMesh)x.castShadow=true});
- const e={type,m,p:new V3(o.x??p.cx,o.y??p.top,o.z??p.cz),plat:p,hp:type=='golem'?3:1,ax:o.ax||'z',a:o.a??-3,b:o.b??3,dir:1,spd:(type=='golem'?2.1:type=='bat'?1.5:1.7)*(W.espd||1),t:Math.random()*6,base:new V3(o.x??p.cx,o.y??p.top,o.z??p.cz),dead:false,hitT:0,chase:!!o.chase,vy:0};
+function addEnemy(type,p,o={}){const m=type=='mist'?makeMist():type=='bat'?makeBat():type=='clay'?makeClay():type=='scorp'?makeScorp():makeGolem();W.group.add(m.g);m.g.traverse(x=>{if(x.isMesh)x.castShadow=true});
+ const e={type,m,p:new V3(o.x??p.cx,o.y??p.top,o.z??p.cz),plat:p,hp:type=='golem'?3:type=='clay'?2:1,ax:o.ax||'z',a:o.a??-3,b:o.b??3,dir:1,spd:(type=='golem'?2.1:type=='bat'?1.5:type=='scorp'?3.4:type=='clay'?1.9:1.7)*(W.espd||1),t:Math.random()*6,base:new V3(o.x??p.cx,o.y??p.top,o.z??p.cz),dead:false,hitT:0,chase:!!o.chase,vy:0};
  m.g.position.copy(e.p);W.enem.push(e);return e}
 function addGoal(p,x,z){const g=new THREE.Group();g.position.set(x,p.top,z);W.group.add(g);const red=std(0xc8322a,.55),blk=std(0x24161a,.6);
  for(const s of [1,-1])mesh(new THREE.CylinderGeometry(.2,.24,4.6,10),red,s*2,2.3,0,g);
@@ -381,6 +402,7 @@ function addSpikes(p,cx,cz,w,d){const n=Math.max(2,Math.round((p.h?d:w)/.45));co
  im.castShadow=true;W.group.add(im);W.spikes.push({cx,cz,w,d,top:p.top,p})}
 
 function buildLevel(li){
+ if(LEVELS[li].fly)return buildFly(li);
  const L=LEVELS[li],T=THEMES[L.theme];newWorld(T,{li,L});MATC={};
  const r=rng(L.seed),rr=(a,b)=>a+(b-a)*r(),HD=L.hard||0,HC=HD*(T.slip?.4:.8);W.fallD=.75-HD*.25;W.espd=1+HD*.45;
  let h=0,last=null;const yawOf=h=>h==0?0:h==1?PI/2:-PI/2;
@@ -403,7 +425,7 @@ function buildLevel(li){
    case 'L':{place(2.7,2.7,1.0,0,{mover:{ay:4.6,w:1.1,ph:0},th:.6});p=place(5,4.2,.9,4.6);gemRow(p);break}
    case 'E':case 'E2':case 'E3':{p=place(11,9,rr(1.8,2.3),rr(-.3,.4));const axn=p.h?'x':'z';
     const sp=(lat,t0)=>{const [x,z]=along(p,t0,lat);return {x,z,ax:axn,a:-3.5,b:3.5}};
-    if(ty=='E3'){addEnemy('golem',p,sp(0,1));addEnemy('mist',p,sp(2.4,-1))}else{addEnemy('mist',p,sp(-2.3,-1));addEnemy('mist',p,sp(2.3,1.5))}
+    if(ty=='E3'){addEnemy('golem',p,sp(0,1));addEnemy(HD>0?'scorp':'mist',p,sp(2.4,-1))}else{addEnemy(HD>0?'clay':'mist',p,sp(-2.3,-1));addEnemy(HD>.5?'scorp':'mist',p,sp(2.3,1.5))}
     if(ty=='E2'||(HD>=.5&&ty=='E')){const [x,z]=along(p,0,0);addEnemy('bat',p,{x,z,y:p.top+2.3,ax:p.h?'z':'x',a:-3.5,b:3.5})}
     for(let i=0;i<5;i++){const [x,z]=along(p,-4+i*2,0);addGem(x,p.top+.9,z)}break}
    case 'SP':{p=place(13,4.2,1.8,0);for(const t of [-2.6,2.6]){const [x,z]=along(p,t,0);addSpikes(p,x,z,p.h?.9:4.2,p.h?4.2:.9);addGem(x,p.top+1.9,z)}break}
@@ -467,12 +489,12 @@ function buildDeco(r){
  const pl=new THREE.Mesh(pg,bm);pl.rotation.x=-PI/2;pl.position.set(c.cx,W.deathY-3,c.cz);if(T.below=='city'||T.below=='water')pl.position.y=low-.5;pl.receiveShadow=true;G.add(pl);W.below=pl}
 
 /* ================= שחקן ================= */
-const P={pos:new V3(),vel:new V3(),yaw:0,onGround:false,ground:null,jumps:0,coyote:0,jbuf:0,dashT:0,dashCD:0,airDash:true,atkT:0,atkCD:0,starCD:0,inv:0,hearts:3,maxH:3,flip:0,hurtT:0,jumpHeld:false,cut:false,N:NINJAS[0],m:null,landT:0};
-function setNinja(i){SV.ninja=i;save();P.N=NINJAS[i];if(P.m){W.group.remove(P.m.g);W.group.remove(P.m.shadow)}P.m=makeNinja(P.N);W.group.add(P.m.g);W.group.add(P.m.shadow);P.maxH=P.N.hearts;if(W.T.night){const L=new THREE.PointLight(0xffd8a8,5,7,1.4);L.position.set(0,2.2,1.2);P.m.g.add(L)}}
+const P={pos:new V3(),vel:new V3(),yaw:0,onGround:false,ground:null,jumps:0,coyote:0,jbuf:0,dashT:0,dashCD:0,airDash:true,atkT:0,atkCD:0,starCD:0,inv:0,hearts:3,maxH:3,flip:0,hurtT:0,jumpHeld:false,cut:false,N:NINJAS[0],m:null,landT:0,en:0,spinT:0,spinCD:0,tor:null};
+function setNinja(i){SV.ninja=i%NINJAS.length;i=SV.ninja;save();P.N=NINJAS[i];if(P.m){W.group.remove(P.m.g);W.group.remove(P.m.shadow)}const GO=SV.goldOn&&goldOpen();P.m=makeNinja(P.N,GO);W.group.add(P.m.g);W.group.add(P.m.shadow);P.maxH=P.N.hearts+(GO?1:0);if(W.fly){if(W.dragon)W.group.remove(W.dragon.g);W.dragon=makeDragon(P.N);W.group.add(W.dragon.g)}if(W.T.night){const L=new THREE.PointLight(0xffd8a8,5,7,1.4);L.position.set(0,2.2,1.2);P.m.g.add(L)}}
 const K={f:0,b:0,l:0,r:0,jump:0},PR=new Set();const joy={x:0,y:0};
 const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
 addEventListener('keydown',e=>{if(e.repeat&&!KM[e.code])return;au();if(KM[e.code])K[KM[e.code]]=1;
- if(e.code=='Space'){if(!K.jump)PR.add('jump');K.jump=1;e.preventDefault()}if(e.code=='KeyJ'||e.code=='KeyX')PR.add('attack');if(e.code=='KeyK'||e.code=='KeyC')PR.add('star');if(e.code.startsWith('Shift')||e.code=='KeyL')PR.add('dash');
+ if(e.code=='Space'){if(!K.jump)PR.add('jump');K.jump=1;e.preventDefault()}if(e.code=='KeyJ'||e.code=='KeyX')PR.add('attack');if(e.code=='KeyK'||e.code=='KeyC')PR.add('star');if(e.code.startsWith('Shift')||e.code=='KeyL')PR.add('dash');if(e.code=='KeyE'||e.code=='KeyQ')PR.add('power');if(e.code=='KeyF'||e.code=='KeyU')PR.add('spin');
  if((e.code=='Escape'||e.code=='KeyP')&&MODE=='play')togglePause()});
 addEventListener('keyup',e=>{if(KM[e.code])K[KM[e.code]]=0;if(e.code=='Space')K.jump=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
@@ -492,17 +514,19 @@ canvas.addEventListener('wheel',e=>{zoom=clamp(zoom+e.deltaY*.001,.7,1.5)},{pass
   const u=()=>{b.classList.remove('on');if(k=='jump')K.jump=0};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u)})}
 
 const GR=-28,JV=10.2,RH=1.5,RR=.32;
-function respawn(full){const s=W.cp?{x:W.cp.pos.x,y:W.cp.pos.y,z:W.cp.pos.z+0,yaw:W.cp.p.yaw}:W.start;
+function respawn(full){if(W.fly){const q=W.path[W.flyCPi||0];P.pos.set(q.x,q.y,q.z);P.vel.set(0,0,0);P.ground=null;P.onGround=false;P.inv=1.5;P.dashT=0;if(full)P.hearts=P.maxH;P.yaw=0;camBase=0;camOff=0;updCam(0,true);hud();return}
+ const s=W.cp?{x:W.cp.pos.x,y:W.cp.pos.y,z:W.cp.pos.z+0,yaw:W.cp.p.yaw}:W.start;
  let x=s.x,z=s.z;if(W.cp){x=W.cp.p.cx;z=W.cp.p.cz}
  P.pos.set(x,(W.cp?W.cp.p.top:s.y)+.05,z);P.vel.set(0,0,0);P.ground=null;P.inv=1.5;P.dashT=0;if(full)P.hearts=P.maxH;P.yaw=W.cp?W.cp.p.yaw:0;camBase=P.yaw;camOff=0;
  for(const p of W.plats)if(p.fall){p.ft=-1;p.fv=0;p.top=p.btop;p.active=true;p.mesh.visible=true;p.mesh.position.set(p.cx,p.top,p.cz)}
  updCam(0,true);hud()}
-function hurt(from,amt=1){if(P.inv>0||P.dashT>0||MODE!='play')return;P.hearts-=amt;P.inv=1.4;P.hurtT=.35;SFX.hurt();
+function hurt(from,amt=1){if(P.inv>0||P.dashT>0||P.spinT>0||MODE!='play')return;P.hearts-=amt;P.inv=1.4;P.hurtT=.35;SFX.hurt();
  const d=new V3(P.pos.x-from.x,0,P.pos.z-from.z);if(d.lengthSq()<.01)d.set(Math.sin(P.yaw),0,Math.cos(P.yaw)).negate();d.normalize();P.vel.x=d.x*9;P.vel.z=d.z*9;P.vel.y=7;P.ground=null;
  burst(P.pos.clone().add(new V3(0,1,0)),0xff4060,14,4,.5,.25);
  if(P.hearts<=0){toast('אוי! חוזרים לנקודת השמירה');setTimeout(()=>{if(MODE=='play')respawn(true)},500);P.inv=2}hud()}
 
 function updatePlayer(dt){
+ if(W.fly)return updFly(dt);
  const N=P.N,slip=W.T.slip;
  let ix=(K.r?1:0)-(K.l?1:0)+joy.x,iz=(K.f?1:0)-(K.b?1:0)+joy.y;const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
  const yw=camBase+camOff,fx=Math.sin(yw),fz=Math.cos(yw),rx=-fz,rz=fx;
@@ -525,6 +549,8 @@ function updatePlayer(dt){
  if(PR.has('attack')&&P.atkCD<=0){P.atkT=.24;P.atkCD=.34;SFX.slash();slashFx();doAttack()}
  if(P.atkT>0)P.atkT-=dt;
  if(PR.has('star')&&P.starCD<=0){P.starCD=.42;throwStar()}
+ if(PR.has('power')){if(P.en>=1)usePower();else toast('⚡ אוספים עוד אבני חן כדי לטעון את הכוח')}
+ P.spinCD-=dt;if(PR.has('spin')&&P.spinCD<=0&&P.spinT<=0)startSpin();updSpin(dt);
  physics(dt);
  if(P.pos.y<W.deathY){SFX.fall();P.hearts--;if(P.hearts<=0){toast('אוי! חוזרים לנקודת השמירה');respawn(true)}else respawn(false)}
 }
@@ -566,6 +592,90 @@ function throwStar(){SFX.star();const m=mesh(GEO.star,std(0xcfd6de,.25,.9),0,0,0
  if(best)dir=best.normalize();
  const p=P.pos.clone().add(new V3(0,.9,0)).addScaledVector(dir,.5);m.position.copy(p);W.stars.push({m,p,v:dir.multiplyScalar(19),t:1})}
 
+
+/* ================= כוחות וסערה ================= */
+function fxMesh(geo,col,pos,t,o={}){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));m.position.copy(pos);W.group.add(m);W.fx.push({m,t,max:t,...o});return m}
+function enemyC(e){return e.p.clone().add(new V3(0,e.type=='bat'?0:e.type=='golem'?1.1:e.type=='scorp'?.4:.8,0))}
+function bossStunHit(pos,r){const B=W.boss;if(B&&B.st=='stun'&&B.hitCD<=0&&B.p.distanceTo(pos)<r)bossHit()}
+function usePower(){const N=P.N,c=P.pos.clone().add(new V3(0,.9,0)),fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);P.en=0;SFX.scroll();hud();
+ const col=new THREE.Color(N.c1).lerp(new THREE.Color(0xffffff),.25).getHex();burst(c,col,30,5,.6,.35,-1);
+ if(N.id=='lava'){for(const a of [-.28,0,.28]){const dir=new V3(Math.sin(P.yaw+a),.08,Math.cos(P.yaw+a)).normalize();const m=mesh(new THREE.SphereGeometry(.32,12,10),new THREE.MeshStandardMaterial({color:0xff7a14,emissive:0xff4a00,emissiveIntensity:2.4}),0,0,0,W.group,false);
+   const p=c.clone().addScaledVector(dir,.6);m.position.copy(p);W.stars.push({m,p,v:dir.multiplyScalar(17),t:1.3,dmg:3,lava:true})}toast('🔥 כדורי לבה!')}
+ if(N.id=='rock'){const g=new THREE.RingGeometry(.6,1,40);g.rotateX(-PI/2);fxMesh(g,0xc8d890,P.pos.clone().add(new V3(0,.15,0)),.5,{grow:5.5});
+  for(const e of W.enem){if(e.dead||e.type=='bat')continue;if(Math.hypot(e.p.x-P.pos.x,e.p.z-P.pos.z)<6&&Math.abs(e.p.y-P.pos.y)<2.2)dmgEnemy(e,3,0,0)}
+  burst(P.pos.clone(),0x9a8a70,40,7,.7,.4,2,1);bossStunHit(P.pos,7);toast('🪨 רעידת אדמה!')}
+ if(N.id=='storm'){let from=c,hit=0;const done=new Set();for(let k=0;k<5;k++){let best=null,bd=14;for(const e of W.enem){if(e.dead||done.has(e))continue;const d=enemyC(e).distanceTo(from);if(d<bd){bd=d;best=e}}
+   if(!best)break;done.add(best);const to=enemyC(best);boltFx(from,to);dmgEnemy(best,3,0,0);best.hitT=0;from=to;hit++}
+  const B=W.boss;if(B&&B.st=='stun'&&B.p.distanceTo(c)<16){boltFx(c,B.p.clone().add(new V3(0,1,0)));bossHit()}
+  if(!hit&&!(B&&B.st=='stun'))boltFx(c,c.clone().add(new V3(fx*6,2,fz*6)));toast('⚡ ברק!')}
+ if(N.id=='snow'){const g=new THREE.SphereGeometry(1,24,16);fxMesh(g,0xaee8ff,c,.6,{grow:8});
+  for(const e of W.enem){if(e.dead)continue;if(enemyC(e).distanceTo(c)<9){e.frozen=4.5}}for(const o of W.orbs)if(o.p.distanceTo(c)<9){o.dead=true;burst(o.p,0xaee8ff,10,3,.5,.3)}toast('❄️ הקפאה!')}
+ if(N.id=='light'){const L=16,g=new THREE.CylinderGeometry(.35,.35,L,12,1,true);g.rotateX(PI/2);g.translate(0,0,L/2);const m=fxMesh(g,0xfff0a0,c,.45,{});m.rotation.y=P.yaw;
+  for(const e of W.enem){if(e.dead)continue;const v=enemyC(e).sub(c);const along=v.x*fx+v.z*fz,perp=Math.abs(v.x*fz-v.z*fx);if(along>0&&along<L&&perp<1.5&&Math.abs(v.y)<2.4)dmgEnemy(e,3,fx,fz)}
+  const B=W.boss;if(B&&B.st=='stun'&&B.hitCD<=0){const v=B.p.clone().sub(c);const along=v.x*fx+v.z*fz,perp=Math.abs(v.x*fz-v.z*fx);if(along>0&&along<L+2&&perp<2.5)bossHit()}toast('✨ קרן אור!')}}
+function boltFx(a,b){const pts=[];const n=8;for(let i=0;i<=n;i++){const p=a.clone().lerp(b,i/n);if(i&&i<n)p.add(new V3((Math.random()-.5)*.7,(Math.random()-.5)*.7,(Math.random()-.5)*.7));pts.push(p)}
+ for(let i=0;i<n;i++){const p0=pts[i],p1=pts[i+1],len=p0.distanceTo(p1);const g=new THREE.CylinderGeometry(.07,.07,len,5);g.rotateX(PI/2);const m=fxMesh(g,0xd8c8ff,p0.clone().lerp(p1,.5),.35);m.lookAt(p1)}
+ burst(b,0xc8b0ff,14,4,.4,.3)}
+function startSpin(){P.spinT=1.2;P.spinCD=4.5;SFX.dash();const N=P.N;
+ const g=new THREE.CylinderGeometry(1.5,.45,2.6,24,1,true);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(N.c1).lerp(new THREE.Color(0xffffff),.3),transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+ W.group.add(m);P.tor=m;toast('🌪️ מכת סערה!')}
+function updSpin(dt){if(P.spinT<=0)return;P.spinT-=dt;const m=P.tor;m.position.copy(P.pos).add(new V3(0,1.2,0));m.rotation.y+=dt*22;m.material.opacity=.55*Math.min(1,P.spinT/.25);
+ if(Math.random()<.8)burst(P.pos.clone().add(new V3((Math.random()-.5)*2,Math.random()*2,(Math.random()-.5)*2)),P.N.c1,1,2,.4,.25,-2,0);
+ for(const e of W.enem){if(e.dead)continue;const dx=e.p.x-P.pos.x,dz=e.p.z-P.pos.z,d=Math.hypot(dx,dz);if(d<2.5&&Math.abs(enemyC(e).y-P.pos.y-.9)<2)dmgEnemy(e,1,dx/(d||1),dz/(d||1))}
+ for(const o of W.orbs)if(!o.dead&&o.p.distanceTo(P.pos)<2.6){o.dead=true;burst(o.p,0xd08aff,10,3,.4,.3)}
+ bossStunHit(P.pos,3.2);
+ if(P.spinT<=0){W.group.remove(m);m.geometry.dispose();m.material.dispose();P.tor=null}}
+
+
+/* ================= מעוף הדרקונים ================= */
+function makeDragon(N){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const M1=std(N.c1,.4),M2=std(N.c2,.35,.2),M3=std(N.c3,.5),ey=new THREE.MeshBasicMaterial({color:0xfff6c0});
+ mesh(RB(1.1,.85,2.3,.18),M1,0,0,0,b);mesh(RB(.8,.3,1.9,.1),M2,0,-.36,.05,b);
+ for(let i=0;i<4;i++)mesh(RB(.18,.22,.3,.05),M2,0,.5,.8-i*.5,b);
+ const neck=new THREE.Group();neck.position.set(0,.25,1.05);neck.rotation.x=-.6;b.add(neck);mesh(RB(.55,.55,1,.12),M1,0,0,.45,neck);
+ const head=new THREE.Group();head.position.set(0,.1,1);head.rotation.x=.6;neck.add(head);mesh(RB(.8,.55,.85,.14),M1,0,.05,.2,head);mesh(RB(.6,.32,.55,.1),M1,0,-.05,.75,head);mesh(RB(.56,.1,.5,.04),M2,0,-.22,.74,head);
+ for(const s of [1,-1]){mesh(new THREE.BoxGeometry(.12,.1,.04),ey,s*.25,.18,.62,head,false);mesh(new THREE.BoxGeometry(.05,.05,.02),new THREE.MeshBasicMaterial({color:0x14101a}),s*.25,.17,.645,head,false);
+  const h=mesh(new THREE.ConeGeometry(.08,.45,4),M2,s*.22,.4,-.1,head);h.rotation.x=-.7;mesh(new THREE.BoxGeometry(.05,.05,.05),M3,s*.12,0,1.02,head,false)}
+ const tail=[];let par=b;for(let i=0;i<5;i++){const t=new THREE.Group();t.position.set(0,i?0:.05,i?-.45:-1.15);par.add(t);const sz=.5-i*.08;mesh(RB(sz,sz*.85,.55,.08),i==4?M2:M1,0,0,-.22,t);tail.push(t);par=t}
+ mesh(new THREE.ConeGeometry(.22,.5,4),M2,0,0,-.6,par).rotation.x=-PI/2;
+ const wings=[];for(const s of [1,-1]){const w=new THREE.Group();w.position.set(s*.5,.3,.2);b.add(w);mesh(RB(1.6,.08,.3,.03),M1,s*.8,0,.25,w);const mem=mesh(new THREE.BoxGeometry(1.6,.04,1.2),std(N.c2,.5,0,N.c1,.15),s*.8,0,-.4,w);
+  const w2=new THREE.Group();w2.position.set(s*1.6,0,.25);w.add(w2);mesh(RB(1.2,.07,.24,.03),M1,s*.6,0,0,w2);mesh(new THREE.BoxGeometry(1.2,.04,.9),std(N.c2,.5,0,N.c1,.15),s*.6,0,-.5,w2);wings.push({w,w2,s})}
+ for(const s of [1,-1])for(const z of [.6,-.6])mesh(RB(.2,.4,.26,.06),M1,s*.4,-.5,z,b);
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});return {g,b,wings,tail,neck}}
+function buildFly(li){const L=LEVELS[li],T=THEMES[L.theme];newWorld(T,{li,L,fly:true});MATC={};W.deathY0=-30;
+ const r=rng(L.seed),rr=(a,b)=>a+(b-a)*r();W.fallD=.75;W.espd=1;
+ const path=[];let x=0,y=8,vx=0,vy=0;for(let i=0;i<36;i++){if(i>2){vx=clamp(vx+rr(-2.2,2.2),-3.2,3.2);vy=clamp(vy+rr(-1.4,1.4),-1.8,1.8)}x=clamp(x+vx,-16,16);y=clamp(y+vy,3,16);if(Math.abs(x)>=16)vx*=-.5;if(y<=3||y>=16)vy*=-.5;path.push(new V3(x,y,i*13))}
+ W.path=path;W.flyEnd=path.at(-1).z+4;W.flyCPi=0;
+ const st=addPlat(0,0,-7,7,7,3);W.route=[st];
+ const end=addPlat(path.at(-1).x,path.at(-1).y-2,path.at(-1).z+12,10,10,3);W.route.push(end);addGoal(end,end.cx,end.cz+1);
+ const rm=std(T.gem,.3,.4,T.gem,.9);W.flyRings=[];
+ for(let i=2;i<path.length-1;i+=2){const q=path[i];const t=mesh(new THREE.TorusGeometry(2.3,.16,8,32),rm,q.x,q.y,q.z,W.group,false);W.flyRings.push({m:t,i,got:false})}
+ for(let i=1;i<path.length-1;i++){const a=path[i],b=path[i+1];for(let k=0;k<3;k++){const p=a.clone().lerp(b,(k+.5)/3);addGem(p.x,p.y,p.z)}}
+ for(const f of [.27,.55,.83]){const i=Math.floor(f*path.length),q=path[i];const s=i%2?1:-1;addScroll(clamp(q.x+s*5,-20,20),q.y+3.5,q.z+6)}W.scrTot=3;
+ for(let i=5;i<path.length-2;i+=3){const a=path[i],b=path[i+1];const p=a.clone().lerp(b,.5);addEnemy('bat',st,{x:p.x,y:p.y+rr(-1,1),z:p.z,ax:'x',a:-3,b:3+rr(0,2)})}
+ W.deathY=-40;const fake=path.filter((q,i)=>i%2==0).map(q=>({cx:q.x,cz:q.z,top:q.y-5}));W.route=[...W.route,...fake];buildDeco(r);W.route=[st,end];
+ W.start={x:0,y:path[0].y,z:-1,yaw:0};W.cp=null;
+ W.dragon=makeDragon(P.N);W.group.add(W.dragon.g)}
+function updFly(dt){const N=P.N;
+ let ix=(K.r?1:0)-(K.l?1:0)+joy.x,iz=(K.f?1:0)-(K.b?1:0)+joy.y+(K.jump?1:0);ix=clamp(ix,-1,1);iz=clamp(iz,-1,1);
+ P.inv-=dt;P.hurtT-=dt;P.starCD-=dt;P.dashCD-=dt;
+ if(PR.has('dash')&&P.dashCD<=0){P.dashT=.6;P.dashCD=1.6;SFX.dash()}P.dashT-=dt;
+ const fwd=12*(P.dashT>0?1.6:1);
+ P.vel.x=lerp(P.vel.x,-ix*10,1-Math.exp(-dt*4));P.vel.y=lerp(P.vel.y,iz*8,1-Math.exp(-dt*4));
+ P.pos.x+=P.vel.x*dt;P.pos.y+=P.vel.y*dt;P.pos.z+=fwd*dt;
+ const i=clamp(Math.floor(P.pos.z/13),0,W.path.length-2),a=W.path[i],b=W.path[i+1],u=clamp((P.pos.z-a.z)/13,0,1),cx=lerp(a.x,b.x,u),cy=lerp(a.y,b.y,u);
+ if(Math.abs(P.pos.x-cx)>12)P.pos.x=lerp(P.pos.x,cx,dt*3);if(Math.abs(P.pos.y-cy)>8)P.pos.y=lerp(P.pos.y,cy,dt*3);P.pos.y=Math.max(P.pos.y,-2);
+ P.yaw=Math.atan2(P.vel.x,fwd);
+ for(const R of W.flyRings){if(R.got)continue;const q=R.m.position;if(Math.abs(P.pos.z-q.z)<.6&&Math.hypot(P.pos.x-q.x,P.pos.y-q.y)<2.4){R.got=true;W.flyCPi=R.i;R.m.material=std(0xffffff,.3,0,0xffffff,1.2);SFX.cp();burst(q.clone(),W.T.gem,16,4,.5,.3)}}
+ if(PR.has('attack')||PR.has('star')){if(P.starCD<=0){P.starCD=.3;throwStar()}}
+ if(PR.has('power')){if(P.en>=1)usePower();else toast('⚡ אוספים עוד אבני חן כדי לטעון את הכוח')}
+ if(P.pos.z>W.flyEnd)finishLevel()}
+function animFly(dt){const D=W.dragon,m=P.m;if(!D)return;const T=performance.now()/1000;
+ D.g.position.copy(P.pos);D.g.rotation.set(-P.vel.y*.045,P.yaw,-P.vel.x*.035,'YXZ');
+ const fl=Math.sin(T*(P.dashT>0?9:6));for(const w of D.wings){w.w.rotation.z=w.s*fl*.55;w.w2.rotation.z=w.s*fl*.35}
+ D.tail.forEach((t,i)=>t.rotation.y=Math.sin(T*3-i*.7)*.18);D.b.position.y=Math.sin(T*6+1)*.08;
+ m.g.position.copy(P.pos).add(new V3(0,.33+D.b.position.y,-.15));m.g.rotation.copy(D.g.rotation);
+ m.legL.rotation.set(-1.45,0,.45);m.legR.rotation.set(-1.45,0,-.45);m.hip.rotation.set(0,0,0);m.torso.rotation.set(.15,0,0);m.armL.rotation.set(-1,0,.2);m.armR.rotation.set(-1,0,-.2);m.shadow.visible=false}
+
 /* ================= עדכון עולם ================= */
 function updPlats(dt,t){for(const p of W.plats){const ox=p.cx,oy=p.top,oz=p.cz;
  if(p.mover){const m=p.mover;if(m.ay){const u=((t+m.ph)%6)/6,e=x=>x*x*(3-2*x);p.liftU=u;p.top=p.btop+(u<.2?0:u<.5?e((u-.2)/.3):u<.7?1:1-e((u-.7)/.3))*m.ay}else{const o=Math.sin(t*m.w+m.ph)*m.amp;if(m.ax=='z')p.cz=p.bz+o;else p.cx=p.bx+o}}
@@ -577,12 +687,20 @@ function clampEnemy(e){const p=e.plat;if(!p)return;if(p.circle){const dx=e.p.x-p
 function updEnemies(dt,t){
  for(const e of W.enem){const m=e.m;
   if(e.dead){if(e.dieT>0){e.dieT-=dt;m.g.scale.setScalar(Math.max(.01,e.dieT/.35));if(e.dieT<=0)m.g.visible=false}continue}
-  e.t+=dt;e.hitT-=dt;
+  e.hitT-=dt;
+  if(e.frozen>0){e.frozen-=dt;if(!e.ice){e.ice=mesh(RB(1.3,e.type=='golem'?2.6:1.6,1.3,.1),new THREE.MeshStandardMaterial({color:0xbfeaff,transparent:true,opacity:.5,roughness:.1,metalness:.2,emissive:0x2a6a9a,emissiveIntensity:.5}),0,e.type=='bat'?0:e.type=='golem'?1.3:.8,0,m.g,false)}e.ice.visible=true;
+   if(e.plat&&e.type!='bat'){e.p.x+=e.plat.dx;e.p.z+=e.plat.dz;e.p.y=e.plat.top}m.g.position.copy(e.p);if(e.plat&&!e.plat.active&&e.type!='bat'){e.dead=true;e.dieT=.35}continue}
+  if(e.ice)e.ice.visible=false;
+  e.t+=dt;
   const toP=new V3(P.pos.x-e.p.x,0,P.pos.z-e.p.z),dP=toP.length();
   if(e.type=='mist'){
    if(e.chase){if(dP>.5){toP.normalize();e.p.addScaledVector(toP,dt*2.3*(W.espd||1))}clampEnemy(e);m.g.rotation.y=Math.atan2(toP.x,toP.z)}
    else{const c=e.ax=='z'?'z':'x';e.p[c]+=e.dir*e.spd*dt;const rel=e.p[c]-e.base[c];if(rel>e.b){e.dir=-1}else if(rel<e.a){e.dir=1}m.g.rotation.y=e.ax=='z'?(e.dir>0?0:PI):(e.dir>0?PI/2:-PI/2)}
    m.b.position.y=.15+Math.sin(e.t*3)*.12;m.b.scale.set(1+Math.sin(e.t*6)*.04,1-Math.sin(e.t*6)*.04,1)}
+  if(e.type=='clay'||e.type=='scorp'){const near=dP<(e.type=='scorp'?6:5)&&Math.abs(P.pos.y-e.p.y)<2;
+   if(near){toP.normalize();e.p.addScaledVector(toP,dt*e.spd*(e.type=='clay'?1.25:1));clampEnemy(e);m.g.rotation.y=Math.atan2(toP.x,toP.z)}
+   else{const c=e.ax=='z'?'z':'x';e.p[c]+=e.dir*e.spd*.6*dt;const rel=e.p[c]-e.base[c];if(rel>e.b)e.dir=-1;else if(rel<e.a)e.dir=1;clampEnemy(e);m.g.rotation.y=e.ax=='z'?(e.dir>0?0:PI):(e.dir>0?PI/2:-PI/2)}
+   if(e.type=='clay')m.b.position.y=Math.abs(Math.sin(e.t*(near?9:5)))*.06;else{m.tail.rotation.x=Math.sin(e.t*4)*.2;m.b.position.y=0}}
   if(e.type=='bat'){const c=e.ax;e.p[c]=e.base[c]+Math.sin(e.t*e.spd)*e.b;e.p.y=e.base.y+Math.sin(e.t*3)*.4;const fl=Math.sin(e.t*22)*.8;m.wl.rotation.z=fl;m.wr.rotation.z=-fl;m.g.rotation.y=Math.atan2(toP.x,toP.z)}
   if(e.type=='golem'){if(dP<7.5&&Math.abs(P.pos.y-e.p.y)<2.5){toP.normalize();e.p.addScaledVector(toP,dt*e.spd);clampEnemy(e);m.g.rotation.y=Math.atan2(toP.x,toP.z);m.b.rotation.z=Math.sin(e.t*7)*.06}else m.b.rotation.z=Math.sin(e.t*2)*.03}
   if(e.plat&&!e.plat.active&&e.type!='bat'){e.dead=true;e.dieT=.35}
@@ -596,15 +714,15 @@ function updEnemies(dt,t){
    if(P.vel.y<-1&&P.pos.y>ey+.05){dmgEnemy(e,e.type=='golem'?1:9);P.vel.y=JV*.85;P.jumps=1;P.cut=true}
    else if(P.dashT>0){dmgEnemy(e,1,dx,dz)}
    else hurt(e.p)}}}
-function updStars(dt){for(const s of W.stars){if(s.t<=0)continue;s.t-=dt;s.p.addScaledVector(s.v,dt);s.m.position.copy(s.p);s.m.rotation.y+=dt*25;
- for(const e of W.enem){if(e.dead)continue;const c=e.p.clone();c.y+=e.type=='bat'?0:e.type=='golem'?1.1:.8;if(c.distanceTo(s.p)<(e.type=='golem'?1:.75)){dmgEnemy(e,1,s.v.x/19,s.v.z/19);s.t=0;break}}
+function updStars(dt){for(const s of W.stars){if(s.t<=0)continue;s.t-=dt;s.p.addScaledVector(s.v,dt);s.m.position.copy(s.p);if(!s.lava)s.m.rotation.y+=dt*25;else if(Math.random()<.6)burst(s.p,0xff9a30,1,1,.3,.25,0,0);
+ for(const e of W.enem){if(e.dead)continue;const c=e.p.clone();c.y+=e.type=='bat'?0:e.type=='golem'?1.1:.8;if(c.distanceTo(s.p)<(e.type=='golem'?1:.75)+(s.lava?.4:0)){dmgEnemy(e,s.dmg||1,s.v.x/19,s.v.z/19);if(s.lava)burst(s.p,0xff7a14,16,4,.5,.3);s.t=0;break}}
  for(const o of W.orbs){if(!o.dead&&o.p.distanceTo(s.p)<.7){o.dead=true;s.t=0;burst(o.p,0xd08aff,12,3,.5,.3)}}
  const B=W.boss;if(B&&B.st!='dead'&&s.t>0&&s.p.distanceTo(B.p.clone().add(new V3(0,1,0)))<2){s.t=0;if(B.st=='stun'&&B.hitCD<=0)bossHit();else{burst(s.p,0xffffff,6,2,.3,.2);SFX.land()}}
  if(s.t<=0){W.group.remove(s.m)}else{for(const p of W.plats){if(p.active&&!p.circle&&overXZ(p,s.p.x,s.p.z,0)&&s.p.y<p.top-.1&&s.p.y>p.top-p.th){s.t=0;W.group.remove(s.m);break}}}}
  W.stars=W.stars.filter(s=>s.t>0)}
-function updPickups(dt,t){const c=P.pos.clone().add(new V3(0,.8,0));
- for(const g of W.gems){if(g.got)continue;g.m.rotation.y=t*2+g.ph;g.m.position.y=g.p.y+Math.sin(t*2.5+g.ph)*.12;if(c.distanceTo(g.m.position)<.95){g.got=true;g.m.visible=false;W.gemsGot++;SFX.gem();burst(g.m.position,W.T.gem,8,2.5,.4,.2,0);hud()}}
- for(const s of W.scrolls){if(s.got)continue;s.g.rotation.y=t*1.5;s.g.position.y=s.p.y+Math.sin(t*2)*.15;if(c.distanceTo(s.g.position)<1.15){s.got=true;s.g.visible=false;W.scrGot++;SFX.scroll();burst(s.g.position,0xffd26a,24,4,.8,.3,-2);toast(`📜 מגילה סודית! (${W.scrGot}/${W.scrTot})`);hud()}}
+function updPickups(dt,t){const c=P.pos.clone().add(new V3(0,.8,0)),GR2=W.fly?1.8:.95,SR=W.fly?2.2:1.15;
+ for(const g of W.gems){if(g.got)continue;g.m.rotation.y=t*2+g.ph;g.m.position.y=g.p.y+Math.sin(t*2.5+g.ph)*.12;if(c.distanceTo(g.m.position)<GR2){g.got=true;g.m.visible=false;W.gemsGot++;{const was=P.en;P.en=Math.min(1,P.en+.1*(P.N.charge||1)*(SV.goldOn&&goldOpen()?1.5:1));if(was<1&&P.en>=1){toast(P.N.e+' הכוח טעון!');SFX.cp()}}SFX.gem();burst(g.m.position,W.T.gem,8,2.5,.4,.2,0);hud()}}
+ for(const s of W.scrolls){if(s.got)continue;s.g.rotation.y=t*1.5;s.g.position.y=s.p.y+Math.sin(t*2)*.15;if(c.distanceTo(s.g.position)<SR){s.got=true;s.g.visible=false;W.scrGot++;SFX.scroll();burst(s.g.position,0xffd26a,24,4,.8,.3,-2);toast(`📜 מגילה סודית! (${W.scrGot}/${W.scrTot})`);hud()}}
  for(const k of W.cps){k.lm.emissiveIntensity=k.on?2.2+Math.sin(t*5)*.3:1;if(!k.on&&Math.hypot(P.pos.x-k.pos.x,P.pos.z-k.pos.z)<2.2&&Math.abs(P.pos.y-k.pos.y)<2){k.on=true;k.lm.emissive.set(0xffa040);W.cp=k;P.hearts=Math.min(P.maxH,P.hearts+1);SFX.cp();burst(k.pos.clone().add(new V3(0,1.5,0)),0xffb040,20,3,.7,.3,-1);toast('🏮 נקודת שמירה');hud()}}
  for(const s of W.spikes){if(P.inv>0||!s.p.active)continue;if(Math.abs(P.pos.x-s.cx)<s.w/2+.1&&Math.abs(P.pos.z-s.cz)<s.d/2+.1&&P.pos.y<s.top+.5){hurt(new V3(P.pos.x-Math.sin(P.yaw),0,P.pos.z-Math.cos(P.yaw)));P.vel.y=9}}
  const G=W.goal;if(G&&G.active){G.orb.position.y=1.7+Math.sin(t*2)*.15;if(Math.hypot(P.pos.x-G.pos.x,P.pos.z-(G.pos.z-.5*(G.p.h?0:1)))<2.4&&Math.abs(P.pos.y-G.pos.y)<3)finishLevel()}}
@@ -642,7 +760,7 @@ function updBoss(dt,t){const B=W.boss;if(!B)return;const m=B.m;B.t+=dt;B.hitCD-=
   case 'stun':B.p.y=fl+1.5+Math.sin(t*8)*.05;m.b.rotation.z=Math.sin(t*5)*.12;if(B.t>(ph2?2.8:3.4)*(1-B.hd*.15)){B.st='up';B.t=0}break;
   case 'up':m.b.rotation.z=0;B.p.lerp(new V3(B.cx,hover,B.cz),1-Math.exp(-dt*2.5));if(B.t>1.3){B.st='wave';B.t=0;B.n=0}break;
   case 'dead':{const k=B.t/2.2;m.g.scale.setScalar(Math.max(.01,1-k));m.b.rotation.y+=dt*10;if(Math.random()<.5)burst(B.p.clone().add(new V3(0,1,0)),Math.random()<.5?0xffe25a:0xff4fd8,6,6,.7,.35);
-   if(B.t>2.2&&m.g.visible){m.g.visible=false;$('#bossUI').hidden=true;W.goal.active=true;W.goal.g.visible=true;burst(W.goal.pos.clone().add(new V3(0,2,0)),0xffe0a0,60,6,1.2,.4,-1);toast(W.li==LEVELS.length-1?'🌟 האור האחרון חזר!':'🌟 האור חזר! אבל אדון הערפל ברח...');for(const e of W.enem)if(e.chase&&!e.dead){e.dead=true;e.dieT=.35}}break}}
+   if(B.t>2.2&&m.g.visible){m.g.visible=false;$('#bossUI').hidden=true;W.goal.active=true;W.goal.g.visible=true;burst(W.goal.pos.clone().add(new V3(0,2,0)),0xffe0a0,60,6,1.2,.4,-1);toast(W.li==LASTMAIN?'🌟 האור האחרון חזר!':'🌟 האור חזר! אבל אדון הערפל ברח...');for(const e of W.enem)if(e.chase&&!e.dead){e.dead=true;e.dieT=.35}}break}}
  m.g.position.copy(B.p);
  // מגע בגוף הבוס
  if(B.st!='dead'&&B.st!='idle'){const d=Math.hypot(P.pos.x-B.p.x,P.pos.z-B.p.z),top=B.p.y+1.6;
@@ -673,39 +791,40 @@ function panel(html,low){scr.innerHTML='<div class="pn">'+html+'</div>';scr.hidd
 function closePanel(){scr.innerHTML='';scr.hidden=true}
 function showTip(s){const e=$('#tip');e.textContent=s;e.classList.add('on');tipT=6}
 function toast(s){if(!s)return;const e=$('#toast');e.textContent=s;e.classList.add('on');toastT=1.6}
-function hud(){if(!W)return;$('#hHearts').textContent='❤️'.repeat(Math.max(0,P.hearts))+'🤍'.repeat(Math.max(0,P.maxH-P.hearts));$('#hGems').textContent='💎 '+W.gemsGot+'/'+W.gemsTot;$('#hScr').textContent='📜 '+W.scrGot+'/'+W.scrTot;
+function hud(){if(!W)return;$('#hHearts').textContent='❤️'.repeat(Math.max(0,P.hearts))+'🤍'.repeat(Math.max(0,P.maxH-P.hearts));$('#hGems').textContent='💎 '+W.gemsGot+'/'+W.gemsTot;$('#hScr').textContent='📜 '+W.scrGot+'/'+W.scrTot;{const k=Math.round(P.en*100);$('#hEn').textContent=(P.en>=1?P.N.e+' מוכן!':'⚡ '+k+'%');$('#bPow').classList.toggle('full',P.en>=1)}
  if(W.boss)$('#bossHp').style.width=(W.boss.hp/W.boss.max*100)+'%'}
 const starsOf=i=>SV.stars[i]||0;
 function titleUI(){leaveLevel();MODE='menu';menuScene();panel(`<h1>🥷 מסע הנינג׳ות</h1><p class="sub">אורות ההר</p>
  <div class="sensei"><div class="av">🐢</div><div><b>סבא צב, המורה הזקן:</b><p style="margin:4px 0 0">אדון הערפל גנב את אורות ההר! ארבעה נינג׳ות צעירים יוצאים למסע של עשרה שלבים: מיער הבמבוק ועד לב ההר הבוער. חמשת השלבים האחרונים הם שבילי המאסטר, והם קשים במיוחד.</p></div></div>
  <button class="btn" id="go">▶ יוצאים למסע</button><button class="btn alt" id="hlp">❓ איך משחקים</button>`,true);
  $('#go').onclick=()=>{au();pickUI()};$('#hlp').onclick=()=>helpUI(titleUI)}
-function pickUI(){leaveLevel();MODE='menu';menuFocus(SV.ninja);panel(`<h2>בוחרים נינג׳ה</h2><p>לכל נינג׳ה יש כוח מיוחד. אפשר להחליף בכל זמן מהמפה.</p><div class="grid">${NINJAS.map((n,i)=>`<button class="card${i==SV.ninja?' sel':''}" data-i="${i}"><div class="e">${n.e}</div><b>${n.name}<span class="dot" style="background:#${n.c1.toString(16).padStart(6,'0')}"></span></b><small>${n.title}</small><small style="color:#ffcf8a;margin-top:4px">${n.abil}</small><small>${'❤️'.repeat(n.hearts)}</small></button>`).join('')}</div><button class="btn" id="ok">✔ בוחרים ב${NINJAS[SV.ninja].name}</button>`,true);
+function pickUI(){leaveLevel();MODE='menu';menuFocus(SV.ninja);panel(`<h2>בוחרים נינג׳ה</h2><p>לכל נינג׳ה יש כוח טבע משלו. אפשר להחליף בכל זמן מהמפה.</p><div class="grid g5">${NINJAS.map((n,i)=>`<button class="card${i==SV.ninja?' sel':''}" data-i="${i}"><div class="e">${n.e}</div><b>${n.name}<span class="dot" style="background:#${n.c1.toString(16).padStart(6,'0')}"></span></b><small>${n.title}</small><small style="color:#ffcf8a;margin-top:4px">${n.abil}</small><small style="color:#9fe8ff">⚡ ${n.pw}</small><small>${'❤️'.repeat(n.hearts)}</small></button>`).join('')}</div>${goldOpen()?`<button class="btn alt" id="gold">${SV.goldOn?'✨ שריון השמש: לובשים':'✨ שריון השמש: מורידים'}</button>`:'<p style="font-size:14px">🔒 שריון השמש הזהוב נפתח כשיש כוכב בכל עשרת השלבים.</p>'}<button class="btn" id="ok">✔ בוחרים ב${NINJAS[SV.ninja].name}</button>`,true);
+ if($('#gold'))$('#gold').onclick=()=>{SV.goldOn=!SV.goldOn;save();MENU=null;menuScene();pickUI();SFX.cp()};
  $$('.card').forEach(b=>b.onclick=()=>{SV.ninja=+b.dataset.i;save();pickUI();SFX.jump()});$('#ok').onclick=mapUI}
-function mapUI(){leaveLevel();MODE='menu';menuScene();const n=NINJAS[SV.ninja];const lights=LEVELS.filter((l,i)=>starsOf(i)>0).length;
- panel(`<h2>🗺️ מפת המסע</h2><p>${'🌟'.repeat(lights)}${'⚫'.repeat(LEVELS.length-lights)} אורות שחזרו להר. כל השלבים פתוחים, ואפשר לשחק בכל סדר.</p><div class="grid">${LEVELS.map((l,i)=>`<button class="card" data-i="${i}"><div class="e">${l.e}</div><b>${i+1}. ${l.name}</b><div class="st">${'⭐'.repeat(starsOf(i))}${'☆'.repeat(3-starsOf(i))}</div><small>📜 ${SV.scr[i]||0}/3${SV.best[i]?' · ⏱️ '+fmt(SV.best[i]):''}</small></button>`).join('')}</div>
+function mapUI(){leaveLevel();MODE='menu';menuScene();const n=NINJAS[SV.ninja];const lights=LEVELS.filter((l,i)=>!l.bonus&&starsOf(i)>0).length,NM=LASTMAIN+1;
+ panel(`<h2>🗺️ מפת המסע</h2><p>${'🌟'.repeat(lights)}${'⚫'.repeat(NM-lights)} אורות שחזרו להר. כל השלבים פתוחים, ואפשר לשחק בכל סדר.</p><div class="grid">${LEVELS.map((l,i)=>`<button class="card" data-i="${i}"><div class="e">${l.e}</div><b>${l.bonus?'בונוס':i+1+'.'} ${l.name}</b><div class="st">${'⭐'.repeat(starsOf(i))}${'☆'.repeat(3-starsOf(i))}</div><small>📜 ${SV.scr[i]||0}/3${SV.best[i]?' · ⏱️ '+fmt(SV.best[i]):''}</small></button>`).join('')}</div>
  <button class="btn alt" id="ch">${n.e} ${n.name} · החלפה</button><button class="btn alt" id="hlp">❓ איך משחקים</button>`);
  $$('.card').forEach(b=>b.onclick=()=>storyUI(+b.dataset.i));$('#ch').onclick=pickUI;$('#hlp').onclick=()=>helpUI(mapUI)}
-function helpUI(back){panel(`<h2>❓ איך משחקים</h2><div class="keys">${TOUCH?`<b>🕹️ ג׳ויסטיק</b><span>הולכים לכל כיוון</span><b>⤒</b><span>קפיצה. שוב באוויר: קפיצה כפולה</span><b>⚔️</b><span>מכת חרב</span><b>✴️</b><span>זריקת כוכב נינג׳ה</span><b>💨</b><span>זינוק מהיר</span><b>גרירה</b><span>סיבוב המצלמה</span>`:
- `<kbd>W A S D</kbd><span>הולכים (גם החצים)</span><kbd>רווח</kbd><span>קפיצה. שוב באוויר: קפיצה כפולה</span><kbd>J</kbd><span>מכת חרב</span><kbd>K</kbd><span>זריקת כוכב נינג׳ה</span><kbd>Shift</kbd><span>זינוק מהיר</span><kbd>עכבר</kbd><span>גוררים לסיבוב המצלמה, גלגלת לזום</span><kbd>Esc</kbd><span>הפסקה</span>`}</div>
+function helpUI(back){panel(`<h2>❓ איך משחקים</h2><div class="keys">${TOUCH?`<b>🕹️ ג׳ויסטיק</b><span>הולכים לכל כיוון</span><b>⤒</b><span>קפיצה. שוב באוויר: קפיצה כפולה</span><b>⚔️</b><span>מכת חרב</span><b>✴️</b><span>זריקת כוכב נינג׳ה</span><b>💨</b><span>זינוק מהיר</span><b>⚡</b><span>כוח הטבע של הנינג׳ה (נטען מאבני חן)</span><b>🌪️</b><span>מכת סערה מסתובבת</span><b>גרירה</b><span>סיבוב המצלמה</span>`:
+ `<kbd>W A S D</kbd><span>הולכים (גם החצים)</span><kbd>רווח</kbd><span>קפיצה. שוב באוויר: קפיצה כפולה</span><kbd>J</kbd><span>מכת חרב</span><kbd>K</kbd><span>זריקת כוכב נינג׳ה</span><kbd>Shift</kbd><span>זינוק מהיר</span><kbd>E</kbd><span>כוח הטבע של הנינג׳ה (נטען מאבני חן)</span><kbd>F</kbd><span>מכת סערה מסתובבת</span><kbd>עכבר</kbd><span>גוררים לסיבוב המצלמה, גלגלת לזום</span><kbd>Esc</kbd><span>הפסקה</span>`}</div>
  <p>💎 אוספים אבני חן · 📜 מוצאים 3 מגילות סודיות · 🏮 פנס אבן שומר את המקום · ⛩️ השער בסוף מחזיר את האור להר.</p><p>⭐ כוכב על סיום, ⭐ על 70% מאבני החן, ⭐ על כל 3 המגילות.</p><button class="btn" id="bk">הבנתי</button>`);$('#bk').onclick=back}
-function storyUI(i){const L=LEVELS[i];panel(`<div style="font-size:50px">${L.e}</div><h2>שלב ${i+1}: ${L.name}</h2><div class="sensei"><div class="av">🐢</div><div><p style="margin:0">${L.story}</p></div></div><button class="btn" id="go">▶ יוצאים!</button><button class="btn alt" id="bk">חזרה</button>`);
+function storyUI(i){const L=LEVELS[i];panel(`<div style="font-size:50px">${L.e}</div><h2>${L.bonus?'שלב בונוס':'שלב '+(i+1)}: ${L.name}</h2><div class="sensei"><div class="av">🐢</div><div><p style="margin:0">${L.story}</p></div></div><button class="btn" id="go">▶ יוצאים!</button><button class="btn alt" id="bk">חזרה</button>`);
  $('#go').onclick=()=>{au();startLevel(i)};$('#bk').onclick=mapUI}
 const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function startLevel(i){closePanel();buildLevel(i);setNinja(SV.ninja);P.hearts=P.maxH;P.jumps=0;W.cp=null;respawn(true);MODE='play';PAUSE=false;$('#hud').hidden=false;$('#touch').hidden=!TOUCH;$('#bossUI').hidden=true;$('#hLvl').textContent=LEVELS[i].e+' '+LEVELS[i].name;hud();
- if(i==0){W.tips.scroll=0}showTip(i==0?TIPS.move:`${LEVELS[i].e} ${LEVELS[i].name}: מגיעים לשער בסוף הדרך!`)}
+ if(i==0){W.tips.scroll=0}showTip(i==0?TIPS.move:LEVELS[i].fly?(TOUCH?'🐉 הג׳ויסטיק מכוון את הדרקון למעלה, למטה ולצדדים. ✴️ יורה כוכבים, 💨 מאיץ.':'🐉 W/S למעלה ולמטה, A/D לצדדים, Shift מאיץ, K יורה כוכבים.'):`${LEVELS[i].e} ${LEVELS[i].name}: מגיעים לשער בסוף הדרך!`)}
 function togglePause(){if(MODE!='play')return;PAUSE=!PAUSE;if(PAUSE){panel(`<h2>⏸ הפסקה</h2><button class="btn" id="c1">▶ ממשיכים</button><button class="btn alt" id="c2">🔁 מתחילים את השלב מחדש</button><button class="btn alt" id="c3">🗺️ למפה</button>`);
  $('#c1').onclick=togglePause;$('#c2').onclick=()=>{PAUSE=false;startLevel(W.li)};$('#c3').onclick=()=>{PAUSE=false;leaveLevel();mapUI()}}else closePanel()}
 function leaveLevel(){MODE='menu';$('#hud').hidden=true;$('#touch').hidden=true;$('#bossUI').hidden=true;$('#tip').classList.remove('on')}
 function finishLevel(){if(MODE!='play')return;MODE='done';SFX.win();const i=W.li,gp=W.gemsTot?W.gemsGot/W.gemsTot:1;let st=1+(gp>=.7?1:0)+(W.scrGot>=3?1:0);
  SV.stars[i]=Math.max(starsOf(i),st);SV.scr[i]=Math.max(SV.scr[i]||0,W.scrGot);if(!SV.best[i]||W.time<SV.best[i])SV.best[i]=Math.round(W.time);save();
  burst(P.pos.clone().add(new V3(0,2,0)),0xffe0a0,50,6,1.2,.4,-1);leaveLevel();MODE='done';
- const last=i==LEVELS.length-1,all=LEVELS.every((l,k)=>starsOf(k)>0);
- setTimeout(()=>{panel(`<div style="font-size:54px">🌟</div><h2>האור ה־${i+1} חזר להר!</h2><div class="st" style="font-size:34px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
+ const last=i==LASTMAIN,all=LEVELS.every((l,k)=>l.bonus||starsOf(k)>0),hasNext=i<LEVELS.length-1;
+ const W0=W;setTimeout(()=>{if(MODE!='done'||W!==W0)return;panel(`<div style="font-size:54px">🌟</div><h2>${LEVELS[i].bonus?'🐉 טיסה מושלמת!':'האור ה־'+(i+1)+' חזר להר!'}</h2><div class="st" style="font-size:34px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
   <div class="res">💎 ${W.gemsGot}/${W.gemsTot} אבני חן<br>📜 ${W.scrGot}/${W.scrTot} מגילות<br>⏱️ ${fmt(W.time)}</div>
   ${last&&all?'<p class="sub">כל עשרת האורות חזרו! ההר מתעורר, ואדון הערפל נעלם לתמיד. אתם מאסטרים של נינג׳וטסו! 🎉</p>':last?'<p class="sub">ניצחתם בקרב האחרון! השלימו את כל השלבים כדי להחזיר את כל האורות.</p>':i==4?'<p class="sub">אדון הערפל ברח אל לב ההר! שבילי המאסטר מחכים לכם.</p>':''}
-  ${!last?'<button class="btn" id="nx">▶ לשלב הבא</button>':''}<button class="btn alt" id="ag">🔁 שוב</button><button class="btn alt" id="mp">🗺️ מפה</button>`);
-  if(!last)$('#nx').onclick=()=>storyUI(i+1);$('#ag').onclick=()=>startLevel(i);$('#mp').onclick=mapUI},900)}
+  ${hasNext?`<button class="btn" id="nx">▶ ${LEVELS[i+1].bonus?'לשלב הבונוס':'לשלב הבא'}</button>`:''}<button class="btn alt" id="ag">🔁 שוב</button><button class="btn alt" id="mp">🗺️ מפה</button>`);
+  if(hasNext)$('#nx').onclick=()=>storyUI(i+1);$('#ag').onclick=()=>startLevel(i);$('#mp').onclick=mapUI},900)}
 $('#bPause').onclick=()=>{au();togglePause()};
 $('#bSnd').onclick=()=>{au();sndOn=!sndOn;SV.snd=sndOn;save();if(MAST)MAST.gain.value=sndOn?.55:0;$('#bSnd').textContent=sndOn?'🔊':'🔇'};$('#bSnd').textContent=sndOn?'🔊':'🔇';
 
@@ -714,7 +833,7 @@ let MENU=null;
 function menuScene(){if(MENU&&W&&W.menu)return;newWorld(THEMES.bamboo,{menu:true});MATC={};W.deathY0=-14;
  const p=addPlat(0,0,0,0,0,3,{circle:6.5});p.kind='menu';W.route=[p];
  const rim=std(0xffcf5a,.4,0,0xffa020,1);
- MENU={ninjas:NINJAS.map((n,i)=>{const m=makeNinja(n);const a=(i-1.5)*.55;m.g.position.set(Math.sin(a)*3.2,0,Math.cos(a)*3.2-1.4);m.g.rotation.y=a+PI;W.group.add(m.g);m.home=m.g.position.clone();return m}),t:0,focus:SV.ninja};
+ MENU={ninjas:NINJAS.map((n,i)=>{const m=makeNinja(n,SV.goldOn&&goldOpen());const a=(i-(NINJAS.length-1)/2)*.5;m.g.position.set(Math.sin(a)*3.2,0,Math.cos(a)*3.2-1.4);m.g.rotation.y=a+PI;W.group.add(m.g);m.home=m.g.position.clone();return m}),t:0,focus:SV.ninja};
  const ring=new THREE.Mesh(new THREE.RingGeometry(.55,.75,32),new THREE.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.8}));ring.rotation.x=-PI/2;ring.position.y=.03;W.group.add(ring);MENU.ring=ring;
  addLanternAt(-4.2,-3.2);addLanternAt(4.2,-3.2);
  buildDeco(rng(7));setAmb('leaf',0x9ccf5a);P.pos.set(0,0,0)}
@@ -732,8 +851,9 @@ function step(dt){TIME+=dt;
  if(MODE=='play'&&!PAUSE){sim(dt/2);sim(dt/2);W.time+=dt;
   const m=P.m;m.g.position.copy(P.pos);m.g.rotation.y=P.yaw;m.g.visible=!(P.inv>0&&Math.floor(TIME*14)%2==0&&P.inv<1.3);
   animNinja(m,{speed:Math.hypot(P.vel.x,P.vel.z),air:!P.onGround,glide:P.N.glide&&K.jump&&P.vel.y<=-2.1&&!P.onGround,flip:P.flip,dash:P.dashT,atk:P.atkT,spin:P.N.spin,hurt:P.hurtT},dt);
+  if(W.fly)animFly(dt);else{
   // צל
-  let gy=-1e9;for(const p of W.plats){if(p.active&&overXZ(p,P.pos.x,P.pos.z,0)&&p.top<=P.pos.y+.05&&p.top>gy)gy=p.top}m.shadow.visible=gy>-1e8;if(gy>-1e8){m.shadow.position.set(P.pos.x,gy+.02,P.pos.z);const s=clamp(1-(P.pos.y-gy)/8,.3,1);m.shadow.scale.setScalar(s);m.shadow.material.opacity=.3*s}
+  let gy=-1e9;for(const p of W.plats){if(p.active&&overXZ(p,P.pos.x,P.pos.z,0)&&p.top<=P.pos.y+.05&&p.top>gy)gy=p.top}m.shadow.visible=gy>-1e8;if(gy>-1e8){m.shadow.position.set(P.pos.x,gy+.02,P.pos.z);const s=clamp(1-(P.pos.y-gy)/8,.3,1);m.shadow.scale.setScalar(s);m.shadow.material.opacity=.3*s}}
   updCam(dt)}
  else if(MODE=='menu')menuAnim(dt,TIME);
  if(W){updFx(dt);if(W.lava)W.lava.offset.set(TIME*.01,TIME*.006);if(W.below&&W.T.below=='water')W.below.material.color.setHSL(.57,.5,.32+Math.sin(TIME)*.02)}
