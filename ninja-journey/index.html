@@ -88,6 +88,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -195,6 +196,11 @@ const THEMES={
  cherry:{top:0x5f70c8,mid:0xf7b98c,bot:0xe58aa0,fog:0xf1bba8,fogD:.012,sun:0xffc890,sunI:2.3,sd:[-.6,.35,.45],hs:0xffd8ca,hg:0x6b5a7a,hi:1,body:0x8e7a6a,topc:0x93c060,topT:'grass',below:'water',belowC:0x2f6f9a,part:'petal',pc:0xffb6d0,deco:'cherry',key:164.8,gem:0x7affd0},
  snow:{top:0x5e8fdc,mid:0xdfeaf5,bot:0xffffff,fog:0xe2ecf5,fogD:.0105,sun:0xffffff,sunI:2.4,sd:[.3,.6,-.5],hs:0xeaf4ff,hg:0x8395a8,hi:1.05,body:0x6f7884,topc:0xf4f8ff,topT:'snow',below:'mist',belowC:0xf0f5fa,part:'snow',pc:0xffffff,deco:'pine',slip:true,key:130.8,gem:0x5ab8ff},
  roof:{top:0x070b26,mid:0x23305e,bot:0x0e1226,fog:0x182040,fogD:.018,sun:0xc6d2ff,sunI:1.1,sd:[-.4,.6,.6],hs:0x5a6cb0,hg:0x22141e,hi:.8,body:0x4a3a34,topc:0x55617e,topT:'tile',below:'city',belowC:0x0a0c18,part:'firefly',pc:0xffe27a,deco:'roof',night:true,key:155.6,gem:0xffd23f},
+ dusk:{top:0x3a3a8a,mid:0xffa060,bot:0xd8705a,fog:0xe69a78,fogD:.013,sun:0xffb070,sunI:2.2,sd:[-.7,.25,.4],hs:0xffc8a0,hg:0x4a3a5a,hi:.95,body:0x7a5a48,topc:0xa0a048,topT:'grass',below:'mist',belowC:0xe8b49a,part:'leaf',pc:0xffb050,deco:'bamboo',key:123.5,gem:0x7affb0},
+ moon:{top:0x050a24,mid:0x1e2e66,bot:0x182a4a,fog:0x1a2850,fogD:.016,sun:0xb8c8ff,sunI:1.2,sd:[.5,.55,-.4],hs:0x6a7ac8,hg:0x221a30,hi:.85,body:0x5a5468,topc:0x5a8a6a,topT:'grass',below:'water',belowC:0x0e2a4a,part:'firefly',pc:0x9affe0,deco:'cherry',night:true,key:146.8,gem:0xff9ad8},
+ ice:{top:0x16305a,mid:0x5a8ab8,bot:0xbfe0f5,fog:0x8ab4d4,fogD:.015,sun:0xd8f0ff,sunI:1.9,sd:[-.3,.7,.5],hs:0xbfe4ff,hg:0x3a5068,hi:1,body:0x5a6a80,topc:0xd8f0ff,topT:'snow',below:'mist',belowC:0xa8cce4,part:'snow',pc:0xd8f4ff,deco:'pine',slip:true,key:138.6,gem:0xffe25a},
+ storm:{top:0x0a0e1a,mid:0x2a3448,bot:0x141a26,fog:0x222a3a,fogD:.019,sun:0xa8c0ff,sunI:1.1,sd:[.4,.6,.5],hs:0x5a6a90,hg:0x1a1418,hi:.8,body:0x3e3a40,topc:0x4a5a70,topT:'tile',below:'city',belowC:0x0a0c18,part:'snow',pc:0x9ab8ff,deco:'roof',night:true,key:116.5,gem:0x5affff},
+ core:{top:0x200408,mid:0x6a1a10,bot:0x2a0606,fog:0x4a1610,fogD:.021,sun:0xffa040,sunI:1.5,sd:[-.2,.8,.3],hs:0xc05a3a,hg:0x3a0a04,hi:.8,body:0x3a2a28,topc:0x5a3a30,topT:'stone',below:'lava',belowC:0xff5a10,part:'ember',pc:0xffa030,deco:'crystal',night:true,key:110,gem:0x5affe0},
  lair:{top:0x1a0a22,mid:0x521a34,bot:0x260a0a,fog:0x3c1626,fogD:.02,sun:0xff9a60,sunI:1.4,sd:[.2,.8,.2],hs:0x8a4a8a,hg:0x3a1008,hi:.75,body:0x3a3036,topc:0x5c4852,topT:'stone',below:'lava',belowC:0xff5a10,part:'ember',pc:0xff8a30,deco:'crystal',night:true,key:138.6,gem:0xff5fe0}};
 const LEVELS=[
  {name:'יער הבמבוק',e:'🎋',theme:'bamboo',seed:11,seq:'P!move G!jump G P!scroll H!double ST E!attack C!cp G PI M!mover P E2!star T P G!dash U G SP!spikes C F!fall G P E P END',
@@ -206,7 +212,17 @@ const LEVELS=[
  {name:'גגות העיר בלילה',e:'🏮',theme:'roof',seed:41,seq:'P G G E2 B C M T PI G F T H L E3 C SP G M U B G U E2 PI C G F G END',
   story:'כל העיר נרדמה. עכשיו קופצים מגג לגג לאור הפנסים, והעיקר לא להסתכל למטה!'},
  {name:'מבצר הערפל',e:'🌋',theme:'lair',seed:59,seq:'P G E2 F C M PI SP E3 T L G T C G BOSS',
-  story:'זה המבצר של אדון הערפל, מעל נהר של לבה. כשהוא נוחת בכוח על הרצפה הוא מסוחרר לכמה שניות. זה הזמן להכות!'}];
+  story:'זה המבצר של אדון הערפל, מעל נהר של לבה. כשהוא נוחת בכוח על הרצפה הוא מסוחרר לכמה שניות. זה הזמן להכות!'},
+ {name:'מקדש השקיעה',e:'🌅',theme:'dusk',seed:71,hard:.4,seq:'P G E2 G NA C PI F M G E3 T ST H SP C B G F U G E2 PI NA C M G E3 F G END',
+  story:'אדון הערפל ברח אל לב ההר, ועכשיו מתחילים שבילי המאסטר! במקדש השקיעה הקפיצות ארוכות יותר, הקורות צרות, והאויבים מהירים יותר.'},
+ {name:'אגם הירח',e:'🌙',theme:'moon',seed:83,hard:.55,seq:'P G M G E2 NA T F PI C B M E3 H SP G U F L G C E2 NA M G PI F E3 G END',
+  story:'על אגם הירח האבנים הנעות זזות מהר, והאבנים הסדוקות נופלות כמעט מיד. רק הגחליליות מאירות את הדרך.'},
+ {name:'מערות הקרח',e:'🧊',theme:'ice',seed:97,hard:.6,seq:'P G ST E3 C PI G F H M G E2 T SP C L G E3 PI U F G B C M G E3 ST G END',
+  story:'במערות הקרח הכול חלקלק והאיים קטנים. שומרי האבן מחכים בכל פינה. נוגעים בפנסים, כי הדרך ארוכה!'},
+ {name:'גשרי הסערה',e:'⛈️',theme:'storm',seed:109,hard:.75,seq:'P G E2 B NA C F M T PI G E3 H L SP C B NA F G U M E2 PI C F E3 G NA L G END',
+  story:'סערה מעל גגות העיר. גשרים צרים, עטלפים בכל מקום ועמודים גבוהים. זה השלב הכי ארוך במסע.'},
+ {name:'לב ההר',e:'🔥',theme:'core',seed:131,hard:.8,boss:8,seq:'P G E2 F C NA M PI SP E3 T L C F G B E2 C G BOSS',
+  story:'זה הקרב האחרון. אדון הערפל חזר חזק יותר בלב ההר הבוער: הטבעות שלו מהירות יותר והוא צריך יותר מכות. בהצלחה, נינג׳ות!'}];
 const KEYTXT=TOUCH?{jump:'⤒',atk:'⚔️',star:'✴️',dash:'💨',move:'הג׳ויסטיק משמאל'}:{jump:'רווח',atk:'J',star:'K',dash:'Shift',move:'החצים או W A S D'};
 const TIPS={move:`זזים עם ${KEYTXT.move}. ${TOUCH?'גוררים על המסך':'גוררים עם העכבר'} כדי לסובב את המצלמה.`,jump:`קופצים עם ${KEYTXT.jump}. קפיצה ארוכה יותר כשמחזיקים.`,
  double:`לחיצה נוספת באוויר נותנת קפיצה כפולה! (לתמר יש אפילו משולשת)`,attack:`צללים! מכים עם ${KEYTXT.atk}, או קופצים עליהם מלמעלה.`,
@@ -218,33 +234,46 @@ const save=()=>{try{localStorage.setItem('ninjaSave',JSON.stringify(SV))}catch(e
 sndOn=SV.snd!==false;
 
 /* ================= דמות נינג׳ה ================= */
-const G_CAP=(r,l)=>new THREE.CapsuleGeometry(r,l,4,10);
+const RB=(w,h,d,r=.035)=>new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2-.001,h/2-.001,d/2-.001));
+const EMBT={};function embTex(N){if(EMBT[N.id])return EMBT[N.id];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+ x.fillStyle='#'+N.c2.toString(16).padStart(6,'0');x.beginPath();x.arc(64,64,60,0,PI*2);x.fill();x.lineWidth=8;x.strokeStyle='#'+N.c3.toString(16).padStart(6,'0');x.stroke();
+ x.font='72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(N.e,64,70);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return EMBT[N.id]=t}
 function makeNinja(N){
- const M1=std(N.c1,.55),M2=std(N.c2,.5),M3=std(N.c3,.75),SK=std(0xf3cfa6,.6),EY=new THREE.MeshBasicMaterial({color:0x14101a}),WH=new THREE.MeshBasicMaterial({color:0xffffff});
+ // דמות צעצוע מקוביות בבגדי נינג׳ה: ברדס, מסכה, חגורה, כריות כתפיים וסמל על החזה
+ const M1=std(N.c1,.38),M2=std(N.c2,.32,.15),M3=std(N.c3,.5),SK=std(0xf6d2a8,.45),EY=new THREE.MeshBasicMaterial({color:0x14101a}),WH=new THREE.MeshBasicMaterial({color:0xffffff}),MT=std(0xd9dee6,.25,.85);
  const g=new THREE.Group(),hip=new THREE.Group();hip.position.y=.62;g.add(hip);
- const mkLeg=x=>{const l=new THREE.Group();l.position.set(x,0,0);hip.add(l);mesh(G_CAP(.12,.3),M3,0,-.27,0,l);mesh(new THREE.SphereGeometry(.13,10,8),M3,0,-.5,.05,l).scale.set(1,.6,1.4);return l};
- const legL=mkLeg(.15),legR=mkLeg(-.15);
+ mesh(RB(.5,.16,.3),M3,0,.02,0,hip);
+ const mkLeg=x=>{const l=new THREE.Group();l.position.set(x,0,0);hip.add(l);mesh(RB(.22,.46,.26),M1,0,-.24,0,l);mesh(RB(.235,.07,.275,.02),M2,0,-.36,0,l);mesh(RB(.24,.14,.33),M3,0,-.53,.03,l);return l};
+ const legL=mkLeg(.13),legR=mkLeg(-.13);
  const torso=new THREE.Group();hip.add(torso);
- mesh(G_CAP(.27,.28),M1,0,.32,0,torso);
- mesh(new THREE.CylinderGeometry(.285,.285,.09,16),M2,0,.17,0,torso);
- const wrap=mesh(new THREE.BoxGeometry(.08,.5,.06),M2,0,.4,.25,torso);wrap.rotation.z=.6;
- if(N.id=='bear'){const bp=mesh(new THREE.SphereGeometry(.2,12,8),std(0xe8c89a,.7),0,.3,.18,torso);bp.scale.set(1,1.1,.5)}
- const mkArm=x=>{const a=new THREE.Group();a.position.set(x,.52,0);torso.add(a);mesh(G_CAP(.09,.26),M1,0,-.18,0,a);mesh(new THREE.SphereGeometry(.1,10,8),M3,0,-.38,0,a);return a};
- const armL=mkArm(.36),armR=mkArm(-.36);
- const head=new THREE.Group();head.position.y=.98;torso.add(head);
- mesh(new THREE.SphereGeometry(.34,20,14),M1,0,0,0,head);
- const face=mesh(new THREE.SphereGeometry(.345,20,8,PI/2-.95,1.9,PI/2-.2,.42),SK,0,0,0,head,false);
- for(const s of [1,-1]){mesh(new THREE.SphereGeometry(.05,10,8),EY,s*.12,.02,.33,head,false).scale.set(1,1.25,.6);mesh(new THREE.SphereGeometry(.016,6,4),WH,s*.12+.015,.045,.36,head,false);
-  const br=mesh(new THREE.BoxGeometry(.11,.025,.02),EY,s*.12,.105,.335,head,false);br.rotation.z=s*.25}
- const knot=mesh(new THREE.SphereGeometry(.07,8,6),M2,0,.05,-.34,head);
- if(N.id=='fox'){for(const s of [1,-1]){const e=mesh(new THREE.ConeGeometry(.12,.3,4),M1,s*.19,.32,-.02,head);e.rotation.z=-s*.3;const i=mesh(new THREE.ConeGeometry(.065,.18,4),M2,s*.19,.3,.04,head,false);i.rotation.z=-s*.3}
-  const tail=new THREE.Group();tail.position.set(0,.05,-.25);hip.add(tail);const t1=mesh(new THREE.SphereGeometry(.17,12,8),M1,0,.05,-.25,tail);t1.scale.set(1,1,2);mesh(new THREE.SphereGeometry(.12,10,8),M2,0,.1,-.55,tail);tail.rotation.x=.5;g.userData.tail=tail}
- if(N.id=='owl'){for(const s of [1,-1]){const e=mesh(new THREE.ConeGeometry(.07,.26,5),M1,s*.22,.3,0,head);e.rotation.z=-s*.75;const r=mesh(new THREE.TorusGeometry(.075,.02,6,16),M2,s*.12,.02,.33,head,false)}
-  mesh(new THREE.ConeGeometry(.04,.09,4),std(0xf3a83a,.5),0,-.05,.35,head,false).rotation.x=PI/2+.4}
- if(N.id=='crane'){mesh(new THREE.SphereGeometry(.08,10,8),std(0xd8223a,.5),0,.33,.04,head);for(let i=0;i<3;i++){const f=mesh(new THREE.ConeGeometry(.045,.5,5),M2,0,.3+i*.03,-.15-i*.06,head);f.rotation.x=-1.1-i*.25}}
- if(N.id=='bear'){for(const s of [1,-1]){mesh(new THREE.SphereGeometry(.11,10,8),M1,s*.23,.25,0,head);mesh(new THREE.SphereGeometry(.06,8,6),std(0xe8c89a,.7),s*.23,.25,.06,head,false)}}
- const scarf=[];for(const s of [1,-1]){let par=new THREE.Group();par.position.set(s*.05,.05,-.38);head.add(par);for(let i=0;i<3;i++){const seg=new THREE.Group();seg.position.z=i?-.16:0;par.add(seg);mesh(new THREE.BoxGeometry(.09,.02,.17),M2,0,0,-.08,seg);scarf.push({g:seg,s,i});par=seg}}
- const kat=new THREE.Group();kat.position.set(0,.4,-.3);kat.rotation.z=.7;torso.add(kat);mesh(new THREE.BoxGeometry(.05,.75,.03),std(0xd8dee6,.2,.9),0,.25,0,kat);mesh(new THREE.BoxGeometry(.16,.04,.06),M2,0,-.14,0,kat);mesh(new THREE.CylinderGeometry(.03,.03,.22,6),M3,0,-.28,0,kat);
+ mesh(RB(.56,.52,.32,.05),M1,0,.36,0,torso);
+ for(const s of [1,-1]){const lp=mesh(RB(.07,.36,.03,.012),M2,s*.07,.46,.16,torso,false);lp.rotation.z=s*.55}
+ const em=mesh(new THREE.CircleGeometry(.095,24),new THREE.MeshStandardMaterial({map:embTex(N),roughness:.4}),0,.3,.165,torso,false);
+ mesh(RB(.6,.1,.36,.03),M2,0,.13,0,torso);mesh(RB(.13,.12,.06,.02),M2,.12,.13,.18,torso);
+ for(const s of [1,-1]){const tl=mesh(RB(.06,.2,.03,.01),M2,.12+s*.04,.0,.19,torso,false);tl.rotation.z=s*.25}
+ for(const s of [1,-1]){const sp=mesh(RB(.24,.08,.38,.03),M2,s*.33,.6,0,torso);sp.rotation.z=-s*.28;mesh(RB(.26,.03,.4,.012),MT,s*.34,.645,0,torso,false).rotation.z=-s*.28}
+ if(N.id=='bear'){mesh(RB(.4,.08,.36,.03),M3,0,.66,0,torso)}
+ const mkArm=x=>{const a=new THREE.Group();a.position.set(x,.56,0);torso.add(a);mesh(RB(.16,.4,.18),M1,0,-.18,0,a);mesh(RB(.17,.07,.19,.02),M2,0,-.33,0,a);mesh(RB(.14,.12,.15),M3,0,-.44,0,a);return a};
+ const armL=mkArm(.37),armR=mkArm(-.37);
+ const head=new THREE.Group();head.position.y=.92;torso.add(head);
+ mesh(RB(.17,.08,.17,.02),SK,0,-.24,0,head);
+ mesh(RB(.42,.4,.4,.07),SK,0,0,0,head);
+ mesh(RB(.47,.21,.45,.07),M1,0,.155,-.005,head);
+ mesh(RB(.47,.42,.12,.04),M1,0,.005,-.18,head);
+ for(const s of [1,-1])mesh(RB(.05,.42,.44,.02),M1,s*.215,.005,-.005,head);
+ mesh(RB(.465,.17,.445,.06),M1,0,-.135,-.003,head);
+ mesh(RB(.485,.05,.465,.02),M2,0,.07,-.003,head);
+ mesh(RB(.1,.06,.02,.01),MT,0,.12,.228,head,false);
+ for(const s of [1,-1]){mesh(new THREE.BoxGeometry(.075,.055,.02),EY,s*.085,0,.202,head,false);mesh(new THREE.BoxGeometry(.02,.02,.01),WH,s*.085+.018,.012,.214,head,false)}
+ mesh(RB(.1,.09,.08,.02),M2,0,.07,-.255,head);
+ if(N.id=='fox'){for(const s of [1,-1]){const e=mesh(new THREE.ConeGeometry(.1,.2,4),M1,s*.15,.34,-.03,head);e.rotation.y=PI/4;const i=mesh(new THREE.ConeGeometry(.05,.12,4),M2,s*.15,.33,.02,head,false);i.rotation.y=PI/4}
+  const tail=new THREE.Group();tail.position.set(0,.02,-.16);hip.add(tail);mesh(RB(.2,.2,.36,.07),M1,0,0,-.2,tail);mesh(RB(.17,.17,.16,.06),M2,0,.0,-.44,tail);tail.rotation.x=.5;g.userData.tail=tail}
+ if(N.id=='owl'){for(const s of [1,-1]){const e=mesh(RB(.07,.22,.07,.02),M2,s*.19,.31,-.02,head);e.rotation.z=-s*.5}mesh(new THREE.ConeGeometry(.035,.08,4),std(0xf3a83a,.4),0,-.07,.235,head,false).rotation.x=PI/2}
+ if(N.id=='crane'){mesh(RB(.06,.16,.3,.02),std(0xd8223a,.35),0,.32,-.04,head);for(let i=0;i<3;i++){const f=mesh(RB(.07,.03,.36,.01),M2,0,.12-i*.05,-.4-i*.03,head);f.rotation.x=.35+i*.15}}
+ if(N.id=='bear'){for(const s of [1,-1]){const e=mesh(new THREE.CylinderGeometry(.08,.08,.06,14),M1,s*.17,.28,-.02,head);e.rotation.x=PI/2;mesh(new THREE.CylinderGeometry(.045,.045,.07,12),std(0xe8c89a,.5),s*.17,.28,-.01,head,false).rotation.x=PI/2}}
+ const scarf=[];for(const s of [1,-1]){let par=new THREE.Group();par.position.set(s*.04,.07,-.3);head.add(par);for(let i=0;i<3;i++){const seg=new THREE.Group();seg.position.z=i?-.16:0;par.add(seg);mesh(new THREE.BoxGeometry(.08,.02,.17),M2,0,0,-.08,seg);scarf.push({g:seg,s,i});par=seg}}
+ const kat=new THREE.Group();kat.position.set(0,.42,-.2);kat.rotation.z=.7;torso.add(kat);mesh(new THREE.BoxGeometry(.05,.75,.03),std(0xd8dee6,.2,.9),0,.25,0,kat);mesh(new THREE.BoxGeometry(.16,.04,.06),M2,0,-.14,0,kat);mesh(new THREE.CylinderGeometry(.03,.03,.22,6),M3,0,-.28,0,kat);
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.42,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));shadow.rotation.x=-PI/2;shadow.renderOrder=1;
  return {g,hip,torso,head,legL,legR,armL,armR,scarf,shadow,t:0,N}}
 function animNinja(m,s,dt){
@@ -338,7 +367,7 @@ function addScroll(x,y,z){const g=new THREE.Group();g.position.set(x,y,z);W.grou
  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.glow,color:0xffd26a,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.set(2,2,1);g.add(gl);
  W.scrolls.push({g,p:new V3(x,y,z),got:false})}
 function addEnemy(type,p,o={}){const m=type=='mist'?makeMist():type=='bat'?makeBat():makeGolem();W.group.add(m.g);m.g.traverse(x=>{if(x.isMesh)x.castShadow=true});
- const e={type,m,p:new V3(o.x??p.cx,o.y??p.top,o.z??p.cz),plat:p,hp:type=='golem'?3:1,ax:o.ax||'z',a:o.a??-3,b:o.b??3,dir:1,spd:type=='golem'?2.1:type=='bat'?1.5:1.7,t:Math.random()*6,base:new V3(o.x??p.cx,o.y??p.top,o.z??p.cz),dead:false,hitT:0,chase:!!o.chase,vy:0};
+ const e={type,m,p:new V3(o.x??p.cx,o.y??p.top,o.z??p.cz),plat:p,hp:type=='golem'?3:1,ax:o.ax||'z',a:o.a??-3,b:o.b??3,dir:1,spd:(type=='golem'?2.1:type=='bat'?1.5:1.7)*(W.espd||1),t:Math.random()*6,base:new V3(o.x??p.cx,o.y??p.top,o.z??p.cz),dead:false,hitT:0,chase:!!o.chase,vy:0};
  m.g.position.copy(e.p);W.enem.push(e);return e}
 function addGoal(p,x,z){const g=new THREE.Group();g.position.set(x,p.top,z);W.group.add(g);const red=std(0xc8322a,.55),blk=std(0x24161a,.6);
  for(const s of [1,-1])mesh(new THREE.CylinderGeometry(.2,.24,4.6,10),red,s*2,2.3,0,g);
@@ -353,7 +382,7 @@ function addSpikes(p,cx,cz,w,d){const n=Math.max(2,Math.round((p.h?d:w)/.45));co
 
 function buildLevel(li){
  const L=LEVELS[li],T=THEMES[L.theme];newWorld(T,{li,L});MATC={};
- const r=rng(L.seed),rr=(a,b)=>a+(b-a)*r();
+ const r=rng(L.seed),rr=(a,b)=>a+(b-a)*r(),HD=L.hard||0,HC=HD*(T.slip?.4:.8);W.fallD=.75-HD*.25;W.espd=1+HD*.45;
  let h=0,last=null;const yawOf=h=>h==0?0:h==1?PI/2:-PI/2;
  W.deathY0=-14;
  function place(along,cross,gap,dy,o={}){const dx=h==0?0:h,dz=h==0?1:0;let cx=0,cz=0,top=0;
@@ -363,23 +392,24 @@ function buildLevel(li){
  const along=(p,t,lat=0)=>p.h?[p.cx+t*p.h,p.cz-lat*p.h]:[p.cx+lat,p.cz+t];
  const toks=L.seq.split(' ');
  for(const tk of toks){const [ty,tip]=tk.split('!');let p=null;const pr=last;
-  if((ty=='M'||ty=='L'||ty=='BOSS')&&last&&(last.fall||last.mover)){const q=place(4.5,4.2,1.6,0);gemRow(q)}
+  if((ty=='M'||ty=='L'||ty=='BOSS'||ty=='NA')&&last&&(last.fall||last.mover)){const q=place(4.5,4.2,1.6,0);gemRow(q)}
   switch(ty){
-   case 'P':p=place(rr(6,9),4.2,last?rr(1.3,2):0,last?rr(-.3,.6):0);gemRow(p);break;
-   case 'G':p=place(rr(3.6,5),3.6,rr(2.4,3.3),rr(-.8,1.05));arc(pr,p);gemRow(p);break;
+   case 'P':p=place(rr(6,9),4.2-HC*.6,last?rr(1.3,2):0,last?rr(-.3,.6):0);gemRow(p);break;
+   case 'G':p=place(rr(3.6,5)-HD*.6,3.6-HC,rr(2.4,3.3)+HD*.35,rr(-.8,1.05));arc(pr,p);gemRow(p);break;
    case 'H':p=place(4.6,4,rr(1.3,1.7),2.6);addGem(p.cx,p.top+2.2,p.cz);break;
    case 'ST':for(let i=0;i<3;i++){p=place(2.3,2.8,1.3,.95);addGem(p.cx,p.top+.9,p.cz)}break;
-   case 'PI':for(let i=0;i<4;i++){p=place(2.4,2.4,rr(1.6,2.1),rr(-.4,.5),{kind:'pillar',th:rr(7,11)});addGem(p.cx,p.top+1,p.cz)}break;
-   case 'M':{const m=place(3,3,3.25,0,{mover:{amp:3.05,ax:h==0?'z':'x',w:1.25,ph:rr(0,6)},th:.6});addGem(m.cx,m.top+1,m.cz);p=place(5,4.2,3.25,0);gemRow(p);break}
+   case 'PI':for(let i=0;i<4;i++){p=place(2.4-HD*.3,2.4-HD*.3,rr(1.6,2.1)+HD*.3,rr(-.4,.5),{kind:'pillar',th:rr(7,11)});addGem(p.cx,p.top+1,p.cz)}break;
+   case 'M':{const m=place(3,3,3.25,0,{mover:{amp:3.05,ax:h==0?'z':'x',w:1.25+HD*.5,ph:rr(0,6)},th:.6});addGem(m.cx,m.top+1,m.cz);p=place(5,4.2,3.25,0);gemRow(p);break}
    case 'L':{place(2.7,2.7,1.0,0,{mover:{ay:4.6,w:1.1,ph:0},th:.6});p=place(5,4.2,.9,4.6);gemRow(p);break}
    case 'E':case 'E2':case 'E3':{p=place(11,9,rr(1.8,2.3),rr(-.3,.4));const axn=p.h?'x':'z';
     const sp=(lat,t0)=>{const [x,z]=along(p,t0,lat);return {x,z,ax:axn,a:-3.5,b:3.5}};
     if(ty=='E3'){addEnemy('golem',p,sp(0,1));addEnemy('mist',p,sp(2.4,-1))}else{addEnemy('mist',p,sp(-2.3,-1));addEnemy('mist',p,sp(2.3,1.5))}
-    if(ty=='E2'){const [x,z]=along(p,0,0);addEnemy('bat',p,{x,z,y:p.top+2.3,ax:p.h?'z':'x',a:-3.5,b:3.5})}
+    if(ty=='E2'||(HD>=.5&&ty=='E')){const [x,z]=along(p,0,0);addEnemy('bat',p,{x,z,y:p.top+2.3,ax:p.h?'z':'x',a:-3.5,b:3.5})}
     for(let i=0;i<5;i++){const [x,z]=along(p,-4+i*2,0);addGem(x,p.top+.9,z)}break}
    case 'SP':{p=place(13,4.2,1.8,0);for(const t of [-2.6,2.6]){const [x,z]=along(p,t,0);addSpikes(p,x,z,p.h?.9:4.2,p.h?4.2:.9);addGem(x,p.top+1.9,z)}break}
+   case 'NA':for(let i=0;i<3;i++){p=place(rr(3.2,4),1.5,rr(1.4,1.9),rr(-.3,.4));gemRow(p)}break;
    case 'C':p=place(5,5,rr(1.6,2.1),rr(-.2,.4));{const [x,z]=along(p,0,1.4);addLantern(p,x,z)}break;
-   case 'F':for(let i=0;i<3;i++){p=place(2.3,2.3,1.5,rr(-.2,.3),{fall:true,th:.8});addGem(p.cx,p.top+.9,p.cz)}break;
+   case 'F':for(let i=0;i<3+Math.round(HD*2);i++){p=place(2.3-HD*.3,2.3-HD*.3,1.5+HD*.2,rr(-.2,.3),{fall:true,th:.8});addGem(p.cx,p.top+.9,p.cz)}break;
    case 'B':{p=place(12,1.4,1.8,0,{kind:'bridge',th:.4});gemRow(p);for(const t of [-3,3]){const [x,z]=along(p,t,0);addEnemy('bat',p,{x,z,y:p.top+1.5,ax:p.h?'z':'x',a:-3,b:3})}break}
    case 'T':h=h==0?1:0;break;
    case 'U':h=h==0?-1:0;break;
@@ -387,7 +417,7 @@ function buildLevel(li){
    case 'BOSS':{p=place(26,26,2.6,0,{circle:13,th:4});W.arena=p;const [x,z]=along(p,10.5,0);addGoal(p,x,z);W.goal.active=false;W.goal.g.visible=false;
     const bm=makeBoss();W.group.add(bm.g);bm.g.traverse(x=>{if(x.isMesh)x.castShadow=true});
     {const L=new THREE.PointLight(0xff7ad8,60,40,1.5);L.position.set(p.cx,p.top+9,p.cz);W.group.add(L)}
-    W.boss={m:bm,p:new V3(p.cx,p.top+3.2,p.cz),hp:6,max:6,st:'idle',t:0,ph:1,hitCD:0,stunHits:0,tgt:new V3(),floor:p.top,cx:p.cx,cz:p.cz,minions:0};bm.g.position.copy(W.boss.p);
+    W.boss={m:bm,p:new V3(p.cx,p.top+3.2,p.cz),hp:L.boss||6,max:L.boss||6,hd:HD,st:'idle',t:0,ph:1,hitCD:0,stunHits:0,tgt:new V3(),floor:p.top,cx:p.cx,cz:p.cz,minions:0};bm.g.position.copy(W.boss.p);
     for(let i=0;i<10;i++){const a=i/10*PI*2;const pl=mesh(new THREE.CylinderGeometry(.6,.8,9,6),std(0x3a3036,.9),p.cx+Math.cos(a)*15.5,p.top-1,p.cz+Math.sin(a)*15.5,W.group);
      const cr=mesh(new THREE.OctahedronGeometry(.6),std(0xff5fe0,.2,.2,0xff3fd0,2),p.cx+Math.cos(a)*15.5,p.top+4.2,p.cz+Math.sin(a)*15.5,W.group,false)}break}}
   if(p&&tip)p.tip=tip}
@@ -539,9 +569,9 @@ function throwStar(){SFX.star();const m=mesh(GEO.star,std(0xcfd6de,.25,.9),0,0,0
 /* ================= עדכון עולם ================= */
 function updPlats(dt,t){for(const p of W.plats){const ox=p.cx,oy=p.top,oz=p.cz;
  if(p.mover){const m=p.mover;if(m.ay){const u=((t+m.ph)%6)/6,e=x=>x*x*(3-2*x);p.liftU=u;p.top=p.btop+(u<.2?0:u<.5?e((u-.2)/.3):u<.7?1:1-e((u-.7)/.3))*m.ay}else{const o=Math.sin(t*m.w+m.ph)*m.amp;if(m.ax=='z')p.cz=p.bz+o;else p.cx=p.bx+o}}
- if(p.fall&&p.ft>=0){p.ft+=dt;if(p.ft>.75){p.fv+=GR*.6*dt;p.top+=p.fv*dt;if(p.ft>2.4){p.active=false;p.mesh.visible=false}}if(p.ft>4.5){p.ft=-1;p.fv=0;p.top=p.btop;p.active=true;p.mesh.visible=true}}
+ if(p.fall&&p.ft>=0){p.ft+=dt;if(p.ft>W.fallD){p.fv+=GR*.6*dt;p.top+=p.fv*dt;if(p.ft>2.4){p.active=false;p.mesh.visible=false}}if(p.ft>4.5){p.ft=-1;p.fv=0;p.top=p.btop;p.active=true;p.mesh.visible=true}}
  p.dx=p.cx-ox;p.dy=p.top-oy;p.dz=p.cz-oz;
- if(p.mover||p.fall){const sh=p.fall&&p.ft>=0&&p.ft<.75?(Math.random()-.5)*.08:0;p.mesh.position.set(p.cx+sh,p.top,p.cz+sh)}}}
+ if(p.mover||p.fall){const sh=p.fall&&p.ft>=0&&p.ft<W.fallD?(Math.random()-.5)*.08:0;p.mesh.position.set(p.cx+sh,p.top,p.cz+sh)}}}
 function clampEnemy(e){const p=e.plat;if(!p)return;if(p.circle){const dx=e.p.x-p.cx,dz=e.p.z-p.cz,d=Math.hypot(dx,dz),m=p.circle-1;if(d>m){e.p.x=p.cx+dx/d*m;e.p.z=p.cz+dz/d*m}return}
  e.p.x=clamp(e.p.x,p.cx-p.w/2+.6,p.cx+p.w/2-.6);e.p.z=clamp(e.p.z,p.cz-p.d/2+.6,p.cz+p.d/2-.6)}
 function updEnemies(dt,t){
@@ -550,7 +580,7 @@ function updEnemies(dt,t){
   e.t+=dt;e.hitT-=dt;
   const toP=new V3(P.pos.x-e.p.x,0,P.pos.z-e.p.z),dP=toP.length();
   if(e.type=='mist'){
-   if(e.chase){if(dP>.5){toP.normalize();e.p.addScaledVector(toP,dt*2.3)}clampEnemy(e);m.g.rotation.y=Math.atan2(toP.x,toP.z)}
+   if(e.chase){if(dP>.5){toP.normalize();e.p.addScaledVector(toP,dt*2.3*(W.espd||1))}clampEnemy(e);m.g.rotation.y=Math.atan2(toP.x,toP.z)}
    else{const c=e.ax=='z'?'z':'x';e.p[c]+=e.dir*e.spd*dt;const rel=e.p[c]-e.base[c];if(rel>e.b){e.dir=-1}else if(rel<e.a){e.dir=1}m.g.rotation.y=e.ax=='z'?(e.dir>0?0:PI):(e.dir>0?PI/2:-PI/2)}
    m.b.position.y=.15+Math.sin(e.t*3)*.12;m.b.scale.set(1+Math.sin(e.t*6)*.04,1-Math.sin(e.t*6)*.04,1)}
   if(e.type=='bat'){const c=e.ax;e.p[c]=e.base[c]+Math.sin(e.t*e.spd)*e.b;e.p.y=e.base.y+Math.sin(e.t*3)*.4;const fl=Math.sin(e.t*22)*.8;m.wl.rotation.z=fl;m.wr.rotation.z=-fl;m.g.rotation.y=Math.atan2(toP.x,toP.z)}
@@ -582,11 +612,11 @@ function updFx(dt){for(const f of W.fx){f.t-=dt;const k=Math.max(0,f.t/f.max);f.
 
 /* ================= בוס ================= */
 function bossHit(){const B=W.boss;B.hp--;B.hitCD=.45;B.stunHits++;SFX.bossHit();burst(B.p.clone().add(new V3(0,1.4,0)),0xffe25a,26,5,.7,.35);toast(B.hp>0?'💥 פגיעה!':'');hud();
- if(B.hp<=3&&B.ph==1){B.ph=2}
+ if(B.hp<=Math.floor(B.max/2)&&B.ph==1){B.ph=2}
  if(B.hp<=0){B.st='dead';B.t=0;SFX.boom()}else if(B.stunHits>=2){B.st='up';B.t=0}}
 const RINGG=new THREE.CylinderGeometry(1,1,.55,64,1,true);RINGG.userData={};
 function ringMesh(col){const m=new THREE.Mesh(RINGG,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));m.userData.keep=true;return m}
-function bossRing(){const B=W.boss;const m=ringMesh(0xff4fd8);m.position.set(B.cx,B.floor+.28,B.cz);W.group.add(m);W.rings.push({m,r:1.5,spd:B.ph==2?7.5:6});SFX.wave()}
+function bossRing(){const B=W.boss;const m=ringMesh(0xff4fd8);m.position.set(B.cx,B.floor+.28,B.cz);W.group.add(m);W.rings.push({m,r:1.5,spd:(B.ph==2?7.5:6)*(1+B.hd*.25)});SFX.wave()}
 function bossOrb(){const B=W.boss;const m=new THREE.Mesh(new THREE.SphereGeometry(.38,14,10),new THREE.MeshBasicMaterial({color:0xd06aff}));const p=B.p.clone().add(new V3((Math.random()-.5)*3,1,(Math.random()-.5)*3));m.position.copy(p);W.group.add(m);W.orbs.push({m,p,v:new V3(0,2,0),t:B.ph==2?6:5,dead:false});SFX.orb()}
 function updBoss(dt,t){const B=W.boss;if(!B)return;const m=B.m;B.t+=dt;B.hitCD-=dt;
  const fl=B.floor,ph2=B.ph==2;
@@ -600,7 +630,7 @@ function updBoss(dt,t){const B=W.boss;if(!B)return;const m=B.m;B.t+=dt;B.hitCD-=
   case 'idle':B.p.y=hover;if(P.ground===W.arena){B.st='intro';B.t=0;$('#bossUI').hidden=false;toast('👹 אדון הערפל!');hud()}break;
   case 'intro':B.p.y=hover;if(B.t>2){B.st='wave';B.t=0;B.n=0}break;
   case 'wave':{B.p.x=lerp(B.p.x,B.cx,dt*2);B.p.z=lerp(B.p.z,B.cz,dt*2);B.p.y=hover;const iv=ph2?.95:1.2,cnt=ph2?4:3;if(B.n<cnt&&B.t>B.n*iv+.4){bossRing();B.n++;m.hands.forEach(h=>burst(h.getWorldPosition(new V3()),0xff4fd8,8,2,.4,.25))}if(B.t>cnt*iv+1.6){B.st='orbs';B.t=0;B.n=0}break}
-  case 'orbs':{B.p.y=hover;const cnt=ph2?5:3;if(B.n<cnt&&B.t>B.n*.45+.3){bossOrb();B.n++}if(ph2&&B.n==1&&B.minions<2&&!B.spawned){B.spawned=true;for(const s of [1,-1]){const e=addEnemy('mist',W.arena,{x:B.cx+s*5,z:B.cz-4,chase:true});B.minions++;burst(e.p.clone().add(new V3(0,1,0)),0x6a3ab0,20,3,.6,.4)}}
+  case 'orbs':{B.p.y=hover;const cnt=(ph2?5:3)+(B.hd>.5?1:0);if(B.n<cnt&&B.t>B.n*.45+.3){bossOrb();B.n++}if(ph2&&B.n==1&&B.minions<2&&!B.spawned){B.spawned=true;for(const s of [1,-1]){const e=addEnemy('mist',W.arena,{x:B.cx+s*5,z:B.cz-4,chase:true});B.minions++;burst(e.p.clone().add(new V3(0,1,0)),0x6a3ab0,20,3,.6,.4)}}
    if(B.t>cnt*.45+2.6){B.st='rise';B.t=0;B.spawned=false;B.minions=W.enem.filter(e=>e.chase&&!e.dead).length}break}
   case 'rise':{const tx=P.pos.x,tz=P.pos.z,d=Math.hypot(tx-B.cx,tz-B.cz),lim=10;const k=d>lim?lim/d:1;B.tgt.set(B.cx+(tx-B.cx)*k,fl+6.5,B.cz+(tz-B.cz)*k);
    B.p.lerp(B.tgt,1-Math.exp(-dt*(ph2?4:3)));if(!B.mark){B.mark=new THREE.Mesh(new THREE.RingGeometry(.3,2.3,32),new THREE.MeshBasicMaterial({color:0xff2040,transparent:true,opacity:.5,depthWrite:false}));B.mark.rotation.x=-PI/2;W.group.add(B.mark)}
@@ -609,10 +639,10 @@ function updBoss(dt,t){const B=W.boss;if(!B)return;const m=B.m;B.t+=dt;B.hitCD-=
    const d=Math.hypot(P.pos.x-B.p.x,P.pos.z-B.p.z);if(d<2.6&&P.pos.y<fl+1.2)hurt(B.p);
    {const rm=ringMesh(0xb080ff);rm.position.set(B.p.x,fl+.28,B.p.z);W.group.add(rm);W.rings.push({m:rm,r:1,spd:9,small:true,cx:B.p.x,cz:B.p.z})}
    B.st='stun';B.t=0;B.stunHits=0;toast('⭐ עכשיו! להכות!')}break;
-  case 'stun':B.p.y=fl+1.5+Math.sin(t*8)*.05;m.b.rotation.z=Math.sin(t*5)*.12;if(B.t>(ph2?2.8:3.4)){B.st='up';B.t=0}break;
+  case 'stun':B.p.y=fl+1.5+Math.sin(t*8)*.05;m.b.rotation.z=Math.sin(t*5)*.12;if(B.t>(ph2?2.8:3.4)*(1-B.hd*.15)){B.st='up';B.t=0}break;
   case 'up':m.b.rotation.z=0;B.p.lerp(new V3(B.cx,hover,B.cz),1-Math.exp(-dt*2.5));if(B.t>1.3){B.st='wave';B.t=0;B.n=0}break;
   case 'dead':{const k=B.t/2.2;m.g.scale.setScalar(Math.max(.01,1-k));m.b.rotation.y+=dt*10;if(Math.random()<.5)burst(B.p.clone().add(new V3(0,1,0)),Math.random()<.5?0xffe25a:0xff4fd8,6,6,.7,.35);
-   if(B.t>2.2&&m.g.visible){m.g.visible=false;$('#bossUI').hidden=true;W.goal.active=true;W.goal.g.visible=true;burst(W.goal.pos.clone().add(new V3(0,2,0)),0xffe0a0,60,6,1.2,.4,-1);toast('🌟 האור האחרון חזר!');for(const e of W.enem)if(e.chase&&!e.dead){e.dead=true;e.dieT=.35}}break}}
+   if(B.t>2.2&&m.g.visible){m.g.visible=false;$('#bossUI').hidden=true;W.goal.active=true;W.goal.g.visible=true;burst(W.goal.pos.clone().add(new V3(0,2,0)),0xffe0a0,60,6,1.2,.4,-1);toast(W.li==LEVELS.length-1?'🌟 האור האחרון חזר!':'🌟 האור חזר! אבל אדון הערפל ברח...');for(const e of W.enem)if(e.chase&&!e.dead){e.dead=true;e.dieT=.35}}break}}
  m.g.position.copy(B.p);
  // מגע בגוף הבוס
  if(B.st!='dead'&&B.st!='idle'){const d=Math.hypot(P.pos.x-B.p.x,P.pos.z-B.p.z),top=B.p.y+1.6;
@@ -647,13 +677,13 @@ function hud(){if(!W)return;$('#hHearts').textContent='❤️'.repeat(Math.max(0
  if(W.boss)$('#bossHp').style.width=(W.boss.hp/W.boss.max*100)+'%'}
 const starsOf=i=>SV.stars[i]||0;
 function titleUI(){leaveLevel();MODE='menu';menuScene();panel(`<h1>🥷 מסע הנינג׳ות</h1><p class="sub">אורות ההר</p>
- <div class="sensei"><div class="av">🐢</div><div><b>סבא צב, המורה הזקן:</b><p style="margin:4px 0 0">אדון הערפל גנב את חמשת אורות ההר! ארבעה נינג׳ות צעירים יוצאים למסע: דרך יער הבמבוק, נהר הדובדבן, פסגת השלג וגגות העיר, עד המבצר שלו מעל הלבה.</p></div></div>
+ <div class="sensei"><div class="av">🐢</div><div><b>סבא צב, המורה הזקן:</b><p style="margin:4px 0 0">אדון הערפל גנב את אורות ההר! ארבעה נינג׳ות צעירים יוצאים למסע של עשרה שלבים: מיער הבמבוק ועד לב ההר הבוער. חמשת השלבים האחרונים הם שבילי המאסטר, והם קשים במיוחד.</p></div></div>
  <button class="btn" id="go">▶ יוצאים למסע</button><button class="btn alt" id="hlp">❓ איך משחקים</button>`,true);
  $('#go').onclick=()=>{au();pickUI()};$('#hlp').onclick=()=>helpUI(titleUI)}
 function pickUI(){leaveLevel();MODE='menu';menuFocus(SV.ninja);panel(`<h2>בוחרים נינג׳ה</h2><p>לכל נינג׳ה יש כוח מיוחד. אפשר להחליף בכל זמן מהמפה.</p><div class="grid">${NINJAS.map((n,i)=>`<button class="card${i==SV.ninja?' sel':''}" data-i="${i}"><div class="e">${n.e}</div><b>${n.name}<span class="dot" style="background:#${n.c1.toString(16).padStart(6,'0')}"></span></b><small>${n.title}</small><small style="color:#ffcf8a;margin-top:4px">${n.abil}</small><small>${'❤️'.repeat(n.hearts)}</small></button>`).join('')}</div><button class="btn" id="ok">✔ בוחרים ב${NINJAS[SV.ninja].name}</button>`,true);
  $$('.card').forEach(b=>b.onclick=()=>{SV.ninja=+b.dataset.i;save();pickUI();SFX.jump()});$('#ok').onclick=mapUI}
 function mapUI(){leaveLevel();MODE='menu';menuScene();const n=NINJAS[SV.ninja];const lights=LEVELS.filter((l,i)=>starsOf(i)>0).length;
- panel(`<h2>🗺️ מפת המסע</h2><p>${'🌟'.repeat(lights)}${'⚫'.repeat(5-lights)} אורות שחזרו להר. כל השלבים פתוחים, ואפשר לשחק בכל סדר.</p><div class="grid">${LEVELS.map((l,i)=>`<button class="card" data-i="${i}"><div class="e">${l.e}</div><b>${i+1}. ${l.name}</b><div class="st">${'⭐'.repeat(starsOf(i))}${'☆'.repeat(3-starsOf(i))}</div><small>📜 ${SV.scr[i]||0}/3${SV.best[i]?' · ⏱️ '+fmt(SV.best[i]):''}</small></button>`).join('')}</div>
+ panel(`<h2>🗺️ מפת המסע</h2><p>${'🌟'.repeat(lights)}${'⚫'.repeat(LEVELS.length-lights)} אורות שחזרו להר. כל השלבים פתוחים, ואפשר לשחק בכל סדר.</p><div class="grid">${LEVELS.map((l,i)=>`<button class="card" data-i="${i}"><div class="e">${l.e}</div><b>${i+1}. ${l.name}</b><div class="st">${'⭐'.repeat(starsOf(i))}${'☆'.repeat(3-starsOf(i))}</div><small>📜 ${SV.scr[i]||0}/3${SV.best[i]?' · ⏱️ '+fmt(SV.best[i]):''}</small></button>`).join('')}</div>
  <button class="btn alt" id="ch">${n.e} ${n.name} · החלפה</button><button class="btn alt" id="hlp">❓ איך משחקים</button>`);
  $$('.card').forEach(b=>b.onclick=()=>storyUI(+b.dataset.i));$('#ch').onclick=pickUI;$('#hlp').onclick=()=>helpUI(mapUI)}
 function helpUI(back){panel(`<h2>❓ איך משחקים</h2><div class="keys">${TOUCH?`<b>🕹️ ג׳ויסטיק</b><span>הולכים לכל כיוון</span><b>⤒</b><span>קפיצה. שוב באוויר: קפיצה כפולה</span><b>⚔️</b><span>מכת חרב</span><b>✴️</b><span>זריקת כוכב נינג׳ה</span><b>💨</b><span>זינוק מהיר</span><b>גרירה</b><span>סיבוב המצלמה</span>`:
@@ -673,7 +703,7 @@ function finishLevel(){if(MODE!='play')return;MODE='done';SFX.win();const i=W.li
  const last=i==LEVELS.length-1,all=LEVELS.every((l,k)=>starsOf(k)>0);
  setTimeout(()=>{panel(`<div style="font-size:54px">🌟</div><h2>האור ה־${i+1} חזר להר!</h2><div class="st" style="font-size:34px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
   <div class="res">💎 ${W.gemsGot}/${W.gemsTot} אבני חן<br>📜 ${W.scrGot}/${W.scrTot} מגילות<br>⏱️ ${fmt(W.time)}</div>
-  ${last&&all?'<p class="sub">כל חמשת האורות חזרו! ההר מתעורר, ואדון הערפל נעלם לתמיד. אתם נינג׳ות אמיתיים! 🎉</p>':''}
+  ${last&&all?'<p class="sub">כל עשרת האורות חזרו! ההר מתעורר, ואדון הערפל נעלם לתמיד. אתם מאסטרים של נינג׳וטסו! 🎉</p>':last?'<p class="sub">ניצחתם בקרב האחרון! השלימו את כל השלבים כדי להחזיר את כל האורות.</p>':i==4?'<p class="sub">אדון הערפל ברח אל לב ההר! שבילי המאסטר מחכים לכם.</p>':''}
   ${!last?'<button class="btn" id="nx">▶ לשלב הבא</button>':''}<button class="btn alt" id="ag">🔁 שוב</button><button class="btn alt" id="mp">🗺️ מפה</button>`);
   if(!last)$('#nx').onclick=()=>storyUI(i+1);$('#ag').onclick=()=>startLevel(i);$('#mp').onclick=mapUI},900)}
 $('#bPause').onclick=()=>{au();togglePause()};
@@ -718,7 +748,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&MODE=='pla
 titleUI();
 requestAnimationFrame(t=>{lastT=t;loop(t);$('#load').remove();window.READY=true});
 
-window.NJ={get W(){return W},P,K,PR,joy,NINJAS,LEVELS,SV,step,startLevel,finishLevel,mapUI,pickUI,titleUI,storyUI,togglePause,respawn,hurt,bossHit,setNinja,updCam,cam,get MODE(){return MODE},get FR(){return FR},render,buildLevel,
+window.NJ={get W(){return W},P,K,PR,joy,NINJAS,makeNinja,LEVELS,SV,step,startLevel,finishLevel,mapUI,pickUI,titleUI,storyUI,togglePause,respawn,hurt,bossHit,setNinja,updCam,cam,get MODE(){return MODE},get FR(){return FR},render,buildLevel,
  get PAUSE(){return PAUSE},get camYaw(){return camBase+camOff},set camPitch(v){camPitch=v},set camOff(v){camOff=v}};
 </script>
 </body>
