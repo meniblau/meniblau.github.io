@@ -258,6 +258,102 @@ LEVELS.push(
   story:'עיר לבנה שמרחפת מעל השמיים. הגשרים צרים והרוח חזקה. זה השלב הארוך של העונה, ובסופו הרסיס הרביעי.'},
  {season:2,name:'מבצר הצל',e:'🌑',theme:'shadow',seed:281,hard:.85,boss:10,count:true,foes:['knight','jelly'],seq:'P G E2 F C NA M PI J SP E3 T L C F G B E2 C G BOSS',
   story:'רוזן הצללים מחכה במבצר שלו עם כל ארבעת הרסיסים. הוא חזק יותר מאדון הערפל, וצריך 10 מכות כדי לנצח אותו. כשהוא נוחת ומסתחרר, זה הזמן!'});
+// ---- עונות 3–10: עולמות, נבלים ושלבים
+const TV=(b,o)=>Object.assign({},THEMES[b],o);
+Object.assign(THEMES,{
+ t3a:TV('snow',{top:0x3a6ab8,mid:0xcfe8ff,fog:0xd0e4f5}),
+ t3b:TV('ice',{top:0x041a2a,mid:0x1a6a5a,bot:0x0a2a3a,fog:0x14404a,night:true,sunI:1.2,pc:0x8affc0,part:'firefly'}),
+ t3c:TV('ice',{below:'water',belowC:0x2a5a8a,deco:'crystal',crys:0xaee8ff}),
+ t3d:TV('ice',{top:0x0a1a3a,mid:0x2a4a7a,bot:0x1a2a4a,fog:0x2a4a6a,night:true,deco:'crystal',crys:0x8ae8ff}),
+ t3e:TV('ice',{top:0x081428,mid:0x3a5a8a,fog:0x3a5070,night:true,deco:'crystal',crys:0xbff4ff,arena:true}),
+ t4a:TV('bamboo',{top:0x05101a,mid:0x1a3a3a,bot:0x0a1a14,fog:0x10282a,night:true,sunI:1,part:'firefly',pc:0xd8ff8a}),
+ t4b:TV('moon',{blc:0xff6ad8,topc:0x3a7a5a}),
+ t4c:TV('jungle',{top:0x1a2a2a,mid:0x5a7a5a,bot:0x2a3a2a,fog:0x4a5a4a,fogD:.022,belowC:0x2a4a2a,topc:0x4a6a3a}),
+ t4d:TV('dusk',{top:0x1a1a4a,mid:0x6a5a8a,fog:0x6a5a7a,night:true,part:'firefly',pc:0xd8ff8a}),
+ t4e:TV('lair',{mid:0x1a3a1a,fog:0x1a2a1a,belowC:0x6aff3a,crys:0x9aff6a,pc:0x9aff6a,arena:true}),
+ t5a:TV('desert',{top:0x5a5a60,mid:0xa09a90,bot:0x7a7270,fog:0x8a8480,topc:0x8a8480,pc:0x3a3a3a,part:'snow',deco:'crystal',crys:0xff7a2a}),
+ t5b:TV('core',{mid:0x8a2a10}),
+ t5c:TV('storm',{mid:0x4a1a14,below:'lava',belowC:0xff5a10,pc:0xff8a30,part:'ember'}),
+ t5d:TV('dusk',{top:0x4a0a0a,mid:0xff6a30,fog:0xd86040,deco:'roof',topT:'tile'}),
+ t5e:TV('core',{top:0x300404,mid:0xa02a10,crys:0xff7a2a,arena:true}),
+ t6a:TV('cherry',{deco:'palm',topT:'sand',topc:0xf0d8a0,mid:0xffe0b0,bot:0x8ad8e8,fog:0xd8f0f0,pc:0xffffff}),
+ t6b:TV('sea',{crys:0xff8a5a,mid:0x2a9ac8}),
+ t6c:TV('storm',{below:'water',belowC:0x1a3a5a}),
+ t6d:TV('sea',{top:0x0a2a4a,mid:0x3a6a8a,night:false,sunI:1.8,crys:0x5ad8ff}),
+ t6e:TV('storm',{below:'water',belowC:0x0a2a4a,deco:'crystal',crys:0xffd23f,arena:true}),
+ t7a:TV('desert',{top:0x6a9ae8,mid:0xffe8a0,topc:0xf8d880,pc:0xffe080}),
+ t7b:TV('desert',{mid:0xffa070,bot:0xc05a3a,fog:0xe0906a,topc:0xc8603a,body:0x9a4a2a,deco:'crystal',crys:0xffc83f}),
+ t7c:TV('jungle',{top:0x4aa0e8,mid:0xfff0c0,topT:'sand',topc:0xe8d090,fog:0xe8e0b0}),
+ t7d:TV('dusk',{mid:0xffd060,bot:0xe89a40,fog:0xf0c060,deco:'roof',topT:'tile'}),
+ t7e:TV('desert',{top:0x1a2a5a,mid:0xd89a50,fog:0xb08050,night:true,crys:0xffc83f,deco:'crystal',arena:true}),
+ t8a:TV('cloud',{mid:0xffd0f0,bot:0xfff0ff,fog:0xffe0f4,topc:0xffc0e8,blc:0xff9ad8}),
+ t8b:TV('sky',{mid:0xe0d0ff,topc:0xa0e0ff}),
+ t8c:TV('moon',{top:0x2a0a4a,mid:0x8a4ab8,fog:0x6a3a8a,blc:0x9affff,topc:0x6a4a9a}),
+ t8d:TV('cloud',{top:0x3a3a6a,mid:0xc0c8ff,deco:'crystal',crys:0xff7ae0}),
+ t8e:TV('shadow',{mid:0x2a0a34,belowC:0xff3ad8,crys:0xff7ae0,pc:0xff7ae0,fog:0x200a28,arena:true}),
+ t9a:TV('snow',{top:0x02040e,mid:0x1a1e3a,bot:0x0a0c18,fog:0x14182a,night:true,topc:0xb0b4c0,topT:'stone',deco:'crystal',crys:0x9ab8ff,sunI:1.3,slip:false}),
+ t9b:TV('core',{top:0x020414,mid:0x2a1a4a,fog:0x1a1430,crys:0xffa050}),
+ t9c:TV('moon',{top:0x1a0430,mid:0x6a2a8a,fog:0x3a1a5a,deco:'crystal',crys:0xff9aff}),
+ t9d:TV('storm',{top:0x000412,mid:0x1a2a5a,below:'mist',belowC:0x1a1a3a,pc:0xffffff}),
+ t9e:TV('shadow',{mid:0x1a2a5a,belowC:0x6a8aff,crys:0x9ab8ff,pc:0xbfd0ff,fog:0x0a1028,arena:true}),
+ t10a:TV('bamboo',{top:0x2a1a4a,mid:0xd08aa0,fog:0xc090a0}),
+ t10b:TV('cherry',{top:0x1a1a3a,mid:0x7a4a8a,fog:0x5a3a6a,night:true}),
+ t10c:TV('storm',{topT:'snow',topc:0xdfe8f0,deco:'pine'}),
+ t10d:TV('lair',{mid:0x3a1a5a,belowC:0xc04aff,crys:0xc04aff}),
+ t10e:TV('core',{top:0x0a0418,mid:0x3a1a5a,belowC:0xc04aff,crys:0xc04aff,pc:0xd08aff,arena:true})});
+const SEASONS=[null,
+ {name:'אורות ההר',ic:'🌟',got:'אורות שחזרו להר',tv:'רון, מאיה, אורי, שירה ואלון, חמשת הנינג׳ות של סבא צב, יוצאים להציל את אורות ההר מאדון הערפל.'},
+ {name:'צל הצפון',ic:'💠',got:'רסיסי שחר שהצלתם',tv:'שלג שחור יורד על ההר, ורוזן הצללים מחפש את ארבעת רסיסי השחר. ומה סבא צב מסתיר?'},
+ {name:'ממלכת הכפור',ic:'🔔',art:'פעמוני האביב',got:'פעמוני אביב שצלצלו',boss:'❄️ מלכת הכפור',vil:{n:'מלכת הכפור',base:'count',acc:0x8ae8ff,arm:0xdfefff,sc:1},hp:10,
+  tv:'האביב לא מגיע. מלכת הכפור לקחה את ארבעת פעמוני האביב, וכל ההר קופא. אבל למה היא כל כך עצובה?'},
+ {name:'יער הלילה',ic:'🌱',art:'זרעי הירח',got:'זרעי ירח שהצלתם',boss:'🌿 המכשף ענף',vil:{n:'המכשף ענף',base:'boss',acc:0x9aff6a,arm:0x1a3a1a,sc:1},hp:11,
+  tv:'הירח נעלם מהשמיים, והיער מתחיל לזוז בלילה. המכשף ענף אוסף את זרעי הירח כדי שהעצים שלו יגדלו עד השמיים.'},
+ {name:'הר הגעש',ic:'💧',art:'אבני הגשם',got:'אבני גשם שהחזרתם',boss:'🔥 מלכת הגחלים',vil:{n:'מלכת הגחלים',base:'count',acc:0xff7a2a,arm:0x2a1410,sc:1.05},hp:11,
+  tv:'מלכת הגחלים רוצה להעיר את הר הגעש הגדול. רק ארבע אבני הגשם יכולות לקרר אותו, ורון לומד שגם לאש יש גבולות.'},
+ {name:'איי הסערה',ic:'🥚',art:'ביצי הדרקון',got:'ביצי דרקון שהצלתם',boss:'🏴‍☠️ קפטן סנפיר',vil:{n:'קפטן סנפיר',base:'boss',acc:0xffd23f,arm:0x1a2a4a,sc:1},hp:12,
+  tv:'קפטן סנפיר גנב ארבע ביצי דרקון מאיי הסערה. הנינג׳ות ודרקוניהם טסים מעל הים כדי להחזיר אותן לאמא שלהן.'},
+ {name:'ממלכת הזהב',ic:'🗝️',art:'מפתחות השמש',got:'מפתחות שמש שמצאתם',boss:'👑 הקיסר הזהוב',vil:{n:'הקיסר הזהוב',base:'count',acc:0xffd23f,arm:0x8a6a20,sc:1.1},hp:12,
+  tv:'הקיסר הזהוב הופך כל דבר שהוא נוגע בו לזהב. עכשיו הוא רוצה את מפתחות השמש, כדי להפוך את כל העולם לזהב.'},
+ {name:'עולם החלומות',ic:'✨',art:'כוכבי החלום',got:'כוכבי חלום שהדלקתם',boss:'🌙 נסיך הסיוטים',vil:{n:'נסיך הסיוטים',base:'boss',acc:0xff7ae0,arm:0x3a1a4a,sc:.95},hp:13,
+  tv:'הנינג׳ות נרדמים ומתעוררים בעולם החלומות. נסיך הסיוטים כיבה את כוכבי החלום, ובלעדיהם אף אחד בהר לא יחלום שוב.'},
+ {name:'מסע לכוכבים',ic:'🌠',art:'הכוכבים הנופלים',got:'כוכבים שהחזרתם לשמיים',boss:'☄️ אדון הכוכבים הנופלים',vil:{n:'אדון הכוכבים הנופלים',base:'count',acc:0xbfd0ff,arm:0x101830,sc:1.15},hp:14,
+  tv:'כוכבים נופלים מהשמיים אחד אחרי השני. הנינג׳ות טסים על הדרקונים עד הירח, ומגלים שמישהו גדול יותר מתעורר.'},
+ {name:'אגדת ההר',ic:'🔮',art:'אבני הלב',got:'אבני לב שהדלקתם',boss:'🌑 הצל הקדמון',vil:{n:'הצל הקדמון',base:'boss',acc:0xc04aff,arm:0x0a0410,sc:1.3},hp:16,
+  tv:'הצל הקדמון, שממנו נולד כל החושך, מתעורר מתחת להר. כדי לנצח אותו הנינג׳ות יצטרכו את כל החברים שמצאו בתשע העונות.'}];
+function tintModel(m,acc,base){const map=new Map(),A=new THREE.Color(acc),Bc=base!=null?new THREE.Color(base):null,lum=c=>Math.max(c.r,c.g,c.b);
+ m.g.traverse(o=>{if(!(o.isMesh||o.isSprite))return;if(m.stars&&(o===m.stars||o.parent===m.stars))return;
+  const one=mt=>{if(map.has(mt))return map.get(mt);const c=mt.clone();
+   if(o.isSprite||mt.isMeshBasicMaterial)c.color.copy(A);
+   else{const hsl={};mt.color.getHSL(hsl);const em=mt.emissive&&lum(mt.emissive)*mt.emissiveIntensity>.5;
+    if(em||hsl.l>.45){c.color.copy(A);if(c.emissive)c.emissive.copy(A).multiplyScalar(em?.6:0)}else if(Bc){c.color.copy(Bc).lerp(A,.1);if(c.emissive)c.emissive.copy(Bc).multiplyScalar(.25)}}
+   map.set(mt,c);return c};
+  o.material=Array.isArray(o.material)?o.material.map(one):one(o.material)});
+ if(m.eyeM&&map.has(m.eyeM))m.eyeM=map.get(m.eyeM);m.eyeC=acc;return m}
+function makeVillain(s){const V=SEASONS[s].vil,m=V.base=='boss'?makeBoss():makeCount();tintModel(m,V.acc,V.arm);if(V.sc!=1)m.b.scale.setScalar(V.sc);return m}
+const tintOf=t=>{const [b,c]=String(t).split('#');return [b,c?parseInt(c,16):null]};
+{const CH=['E2 G','E3 G','J G','F G','M G','PI','SP G','NA','B G','H G','L G','ST G','T G','U G','E G','G F G','E2 PI','J G'];
+ const gen=(seed,n,boss)=>{const r=rng(seed);const q=['P','G','E G'];for(let i=0;i<n;i++){if(i%4==3)q.push('C');q.push(CH[Math.floor(r()*CH.length)])}
+  if(!q.some(x=>x.startsWith('J')))q.splice(4,0,'J G');q.push(boss?'C G BOSS':'C E3 G END');return q.join(' ')};
+ const NM={3:['הקרחון הגדול','הזוהר הצפוני','הים הקפוא','מערות הבדולח','ארמון הכפור'],4:['יער הלילה','קרחת הפטריות','הביצה הזוהרת','חורבות הגחליליות','מגדל הקוצים'],
+  5:['שדות האפר','נהר הלבה','גשרי האובסידיאן','מקדש האש','לוע הר הגעש'],6:['חוף הצדפים','שונית האלמוגים','סיפון הסערה','המערבולת','אי הסערה'],
+  7:['דיונות הזהב','הקניון האדום','נווה המדבר','מקדש השמש','הפירמידה הזהובה'],8:['ענני הממתקים','גשר הקשת','הגן ההפוך','ארמון המראות','ממלכת הסיוטים'],
+  9:['פני הירח','שדה המטאורים','הערפילית הסגולה','גשרי השביט','מצודת הכוכבים'],10:['יער הזיכרונות','נהר הלילה','פסגת הסערה','שורשי ההר','פסגת האגדות']};
+ const EM={3:['🏔️','🌌','🧊','💎','🏰'],4:['🌲','🍄','🐸','🏮','🌿'],5:['🌫️','🌋','🪨','🛕','🔥'],6:['🐚','🪸','⛵','🌀','⛈️'],7:['🏜️','🏞️','🌴','☀️','🔺'],8:['🍬','🌈','🙃','🪞','🌙'],9:['🌕','☄️','🌌','💫','🌟'],10:['🍃','🌊','🏔️','🌳','🔮']};
+ const FO={3:[['knight#8ae8ff','mist#dff4ff'],['mist#bfeaff','knight#8ae8ff']],4:[['clay#6aff8a','jelly#a06aff'],['scorp#6aff6a','clay#6aff8a']],5:[['scorp#ff5a2a','sand#ff8a3a'],['sand#ff8a3a','clay#ff6a2a']],
+  6:[['jelly#5ad8ff','knight#ffd23f'],['knight#ffd23f','scorp#5ad8ff']],7:[['sand#ffd23f','clay#e8b040'],['clay#e8b040','knight#ffd23f']],8:[['jelly#ff9ad8','knight#ff5ad8'],['mist#c08aff','jelly#ff9ad8']],
+  9:[['knight#bfd0ff','jelly#8a9aff'],['jelly#8a9aff','sand#bfd0ff']],10:[['knight#c04aff','scorp#c04aff'],['jelly#c04aff','clay#c04aff']]};
+ const ST={3:['הקרחון חלקלק והרוח קרה. אבירי הקרח שומרים על הדרך אל הפעמון הראשון. עוצרים מוקדם, כי הרצפה מחליקה!','בלילה השמיים זוהרים בירוק. פטריות קרח מקפיצות גבוה, ורוחות כפור מרחפות בין האיים.','הים קפא והפך לשביל. השביל ארוך, האיים קטנים, ומתחת לקרח מחכים מים קרים.','מערות של בדולח כחול. העמודים גבוהים והאבירים מהירים. הפעמון השלישי מסתתר בסוף.','מלכת הכפור מחכה בארמון שלה עם הפעמון האחרון. היא צריכה 10 מכות. כשהיא נוחתת ומסתחררת, זה הזמן!'],
+  4:['היער מתעורר בלילה. העצים זזים, וחיילי טחב ירוקים מסתובבים בין השבילים.','פטריות ענקיות וזוהרות. חלקן מקפיצות אתכם עד השמיים, וחלקן סתם יפות.','ביצה ירוקה וערפילית. האבנים הנעות איטיות, אבל המדוזות הסגולות לא.','חורבות עתיקות שרק גחליליות מאירות. הדרך ארוכה והקורות צרות.','המכשף ענף מחכה בראש מגדל הקוצים. הוא צריך 11 מכות. שימו לב לטבעות שלו!'],
+  5:['שדות אפור של אפר. עקרבי להבה מתחבאים מתחת לאבק, ואבנים נופלות מהר.','נהר של לבה זורם מתחת לאבנים. נופלים? חוזרים לפנס האחרון.','גשרים שחורים מעל אגם בוער. גשרים צרים, ועטלפים בכל מקום.','מקדש האש של מלכת הגחלים. הגגות חמים, והשומרים כבדים.','מלכת הגחלים בלוע הר הגעש. 11 מכות, ואל תעמדו במקום אחד!'],
+  6:['חוף לבן עם עצי דקל. אבירי הזהב של קפטן סנפיר מסתובבים על החול.','שונית אלמוגים צבעונית מתחת למים. המדוזות הכחולות עוקצות, אז קופצים עליהן.','סיפון רטוב בלב הסערה. הכול זז, והברקים מאירים את הדרך.','מערבולת ענקית באמצע הים. פטריות קופצות ועמודים גבוהים מעל המים.','קפטן סנפיר מחכה באי הסערה עם הביצה האחרונה. 12 מכות, ואל תתנו לו לברוח!'],
+  7:['דיונות של חול זהוב. רוחות חול זהובות מסתובבות, וכל אבן נוצצת.','קניון אדום ועמוק. הקפיצות ארוכות, והחיילים מזהב קשים.','נווה מדבר ירוק באמצע החול. מנוחה קצרה, ואז הדרך ממשיכה.','מקדש השמש. הגגות בוהקים והשומרים חזקים. מפתח השמש הרביעי מחכה בסוף.','הקיסר הזהוב בפירמידה שלו. הוא צריך 12 מכות. כשהוא מסתחרר, מכים!'],
+  8:['עננים ורודים שמריחים כמו סוכריות. הכול רך, חוץ מהקפיצות.','גשר בצבעי הקשת מעל השמיים. אסור להסתכל למטה!','גן הפוך, עם עצים בצבעים מוזרים. המדוזות הוורודות מרחפות בכל מקום.','ארמון של מראות ובדולח. כל דבר נראה פעמיים, כולל האויבים.','נסיך הסיוטים מחכה בממלכה החשוכה שלו. 13 מכות כדי להעיר את כולם!'],
+  9:['פני הירח האפורים. הכוכבים קרובים מאוד, והאבנים הנופלות מהירות.','שדה של מטאורים בוערים. כל קפיצה חשובה.','ערפילית סגולה ונוצצת. מדוזות חלל מרחפות בין האיים.','גשרים דקים על זנב של שביט. זה השלב הארוך של העונה.','אדון הכוכבים הנופלים במצודה שלו. הוא צריך 14 מכות!'],
+  10:['היער שבו הכול התחיל, אבל הצל הקדמון צבע אותו בסגול. השבילים מוכרים, והאויבים חדשים.','הנהר מהעונה הראשונה זורם עכשיו בלילה. האבנים הנעות מהירות מתמיד.','פסגת הסערה, הכי גבוהה שהגעתם אליה. סערה, שלג ואבירי צל.','עמוק בשורשי ההר, שם הצל הקדמון ישן אלפי שנים. זה השלב הארוך ביותר במשחק.','הקרב האחרון של כל המסע. הצל הקדמון צריך 16 מכות. כל מה שלמדתם, עכשיו!']};
+ for(let s=3;s<=10;s++)for(let i=0;i<5;i++){const boss=i==4,h=Math.min(.9,.45+(s-3)*.04+i*.035);
+  LEVELS.push({season:s,name:NM[s][i],e:EM[s][i],theme:'t'+s+'abcde'[i],seed:300+s*40+i*7,hard:+h.toFixed(2),foes:FO[s][i%2],...(boss?{boss:SEASONS[s].hp,villain:s}:{}),
+   seq:gen(300+s*40+i*7,boss?7+Math.floor(s/3):11+i+Math.floor((s-3)/2),boss),story:(i==0?'עונה '+s+': '+SEASONS[s].name+'! ':'')+ST[s][i]})}}
+
 LEVELS.forEach(l=>l.season=l.season||1);
 const LASTMAIN=LEVELS.findLastIndex(l=>!l.bonus&&l.season==1),LAST2=LEVELS.findLastIndex(l=>l.season==2);
 const KEYTXT=TOUCH?{jump:'⤒',atk:'⚔️',star:'✴️',dash:'💨',pow:'⚡',spin:'🌪️',move:'הג׳ויסטיק משמאל'}:{jump:'רווח',atk:'J',star:'K',dash:'Shift',pow:'E',spin:'F',move:'החצים או W A S D'};
@@ -267,7 +363,7 @@ const TIPS={move:`זזים עם ${KEYTXT.move}. ${TOUCH?'גוררים על המ�
  mover:'מחכים שהאבן הנעה תתקרב, וקופצים עליה. היא תיקח אתכם לצד השני.',dash:`זינוק! לוחצים ${KEYTXT.dash} כדי לזנק קדימה, גם באוויר.`,
  spikes:'קוצים! קופצים מעליהם.',fall:'אבנים סדוקות נופלות רגע אחרי שעולים עליהן. לא לעצור!',scroll:'בכל שלב מסתתרות 3 מגילות סודיות 📜. חפשו בצדדים ובמקומות גבוהים.'};
 let SV={stars:{},scr:{},best:{},ninja:0,snd:true,goldOn:false};try{Object.assign(SV,JSON.parse(localStorage.getItem('ninjaSave'))||{})}catch(e){}
-const goldOpen=()=>LEVELS.every((l,i)=>l.bonus||l.season==2||(SV.stars[i]||0)>0);
+const goldOpen=()=>LEVELS.every((l,i)=>l.bonus||l.season!=1||(SV.stars[i]||0)>0);
 const save=()=>{try{localStorage.setItem('ninjaSave',JSON.stringify(SV))}catch(e){}};
 sndOn=SV.snd!==false;
 
@@ -437,7 +533,7 @@ function addScroll(x,y,z){const g=new THREE.Group();g.position.set(x,y,z);W.grou
  mesh(new THREE.TorusGeometry(.155,.025,6,16),red,0,0,0,g).rotation.y=PI/2;
  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.glow,color:0xffd26a,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.set(2,2,1);g.add(gl);
  W.scrolls.push({g,p:new V3(x,y,z),got:false})}
-function addEnemy(type,p,o={}){const m=type=='mist'?makeMist():type=='bat'?makeBat():type=='clay'?makeClay():type=='scorp'?makeScorp():type=='knight'?makeKnight():type=='sand'?makeSand():type=='jelly'?makeJelly():makeGolem();W.group.add(m.g);m.g.traverse(x=>{if(x.isMesh)x.castShadow=true});
+function addEnemy(type0,p,o={}){const [type,tc]=tintOf(type0);const m=type=='mist'?makeMist():type=='bat'?makeBat():type=='clay'?makeClay():type=='scorp'?makeScorp():type=='knight'?makeKnight():type=='sand'?makeSand():type=='jelly'?makeJelly():makeGolem();if(tc!=null)tintModel(m,tc,new THREE.Color(tc).multiplyScalar(.35).getHex());W.group.add(m.g);m.g.traverse(x=>{if(x.isMesh)x.castShadow=true});
  const e={type,m,p:new V3(o.x??p.cx,o.y??p.top,o.z??p.cz),plat:p,hp:type=='golem'?3:type=='clay'||type=='knight'?2:1,ax:o.ax||'z',a:o.a??-3,b:o.b??3,dir:1,spd:(type=='golem'?2.1:type=='bat'?1.5:type=='scorp'?3.4:type=='clay'||type=='knight'?1.9:type=='sand'?2.6:1.7)*(W.espd||1),t:Math.random()*6,base:new V3(o.x??p.cx,o.y??p.top,o.z??p.cz),dead:false,hitT:0,chase:!!o.chase,vy:0};
  m.g.position.copy(e.p);W.enem.push(e);return e}
 function addGoal(p,x,z){const g=new THREE.Group();g.position.set(x,p.top,z);W.group.add(g);const red=std(0xc8322a,.55),blk=std(0x24161a,.6);
@@ -488,7 +584,7 @@ function buildLevel(li){
    case 'U':h=h==0?-1:0;break;
    case 'END':{p=place(9,9,2,0);const [x,z]=along(p,2,0);addGoal(p,x,z);break}
    case 'BOSS':{p=place(26,26,2.6,0,{circle:13,th:4});W.arena=p;const [x,z]=along(p,10.5,0);addGoal(p,x,z);W.goal.active=false;W.goal.g.visible=false;
-    const bm=L.count?makeCount():makeBoss();W.bossName=L.count?'🌑 רוזן הצללים':'👹 אדון הערפל';$('#bossUI span').textContent=W.bossName;W.group.add(bm.g);bm.g.traverse(x=>{if(x.isMesh)x.castShadow=true});
+    const bm=L.villain?makeVillain(L.villain):L.count?makeCount():makeBoss();W.bossName=L.villain?SEASONS[L.villain].boss:L.count?'🌑 רוזן הצללים':'👹 אדון הערפל';$('#bossUI span').textContent=W.bossName;W.group.add(bm.g);bm.g.traverse(x=>{if(x.isMesh)x.castShadow=true});
     {const L=new THREE.PointLight(0xff7ad8,60,40,1.5);L.position.set(p.cx,p.top+9,p.cz);W.group.add(L)}
     W.boss={m:bm,p:new V3(p.cx,p.top+3.2,p.cz),hp:L.boss||6,max:L.boss||6,hd:HD,st:'idle',t:0,ph:1,hitCD:0,stunHits:0,tgt:new V3(),floor:p.top,cx:p.cx,cz:p.cz,minions:0};bm.g.position.copy(W.boss.p);
     for(let i=0;i<10;i++){const a=i/10*PI*2;const pl=mesh(new THREE.CylinderGeometry(.6,.8,9,6),std(0x3a3036,.9),p.cx+Math.cos(a)*15.5,p.top-1,p.cz+Math.sin(a)*15.5,W.group);
@@ -800,7 +896,7 @@ function updBoss(dt,t){const B=W.boss;if(!B)return;const m=B.m;B.t+=dt;B.hitCD-=
  m.wisps.forEach((w,i)=>{const a=t*1.5+i*PI/3;w.position.set(Math.cos(a)*2.3,.6+Math.sin(t*3+i)*.6,Math.sin(a)*2.3)});
  m.hands.forEach((h,i)=>{h.position.y=.5+Math.sin(t*2+i*PI)*.25});
  if(B.st!='stun'&&B.st!='dead'){const a=Math.atan2(P.pos.x-B.p.x,P.pos.z-B.p.z);m.g.rotation.y=angLerp(m.g.rotation.y,a,1-Math.exp(-dt*3))}
- m.stars.visible=B.st=='stun';m.stars.rotation.y=t*4;m.eyeM.color.set(B.st=='stun'?0xffe25a:0xff3fd8);
+ m.stars.visible=B.st=='stun';m.stars.rotation.y=t*4;m.eyeM.color.set(B.st=='stun'?0xffe25a:(m.eyeC||0xff3fd8));
  m.mask.material.emissive.set(B.st=='stun'?0xffc040:0);m.mask.material.emissiveIntensity=B.st=='stun'?.6+Math.sin(t*10)*.4:0;
  const hover=fl+3.2+Math.sin(t*1.7)*.3;
  switch(B.st){
@@ -819,7 +915,7 @@ function updBoss(dt,t){const B=W.boss;if(!B)return;const m=B.m;B.t+=dt;B.hitCD-=
   case 'stun':B.p.y=fl+1.5+Math.sin(t*8)*.05;m.b.rotation.z=Math.sin(t*5)*.12;if(B.t>(ph2?2.8:3.4)*(1-B.hd*.15)){B.st='up';B.t=0}break;
   case 'up':m.b.rotation.z=0;B.p.lerp(new V3(B.cx,hover,B.cz),1-Math.exp(-dt*2.5));if(B.t>1.3){B.st='wave';B.t=0;B.n=0}break;
   case 'dead':{const k=B.t/2.2;m.g.scale.setScalar(Math.max(.01,1-k));m.b.rotation.y+=dt*10;if(Math.random()<.5)burst(B.p.clone().add(new V3(0,1,0)),Math.random()<.5?0xffe25a:0xff4fd8,6,6,.7,.35);
-   if(B.t>2.2&&m.g.visible){m.g.visible=false;$('#bossUI').hidden=true;W.goal.active=true;W.goal.g.visible=true;burst(W.goal.pos.clone().add(new V3(0,2,0)),0xffe0a0,60,6,1.2,.4,-1);toast(W.li==LAST2?'💠 רסיסי השחר חזרו!':W.li==LASTMAIN?'🌟 האור האחרון חזר!':'🌟 האור חזר! אבל אדון הערפל ברח...');for(const e of W.enem)if(e.chase&&!e.dead){e.dead=true;e.dieT=.35}}break}}
+   if(B.t>2.2&&m.g.visible){m.g.visible=false;$('#bossUI').hidden=true;W.goal.active=true;W.goal.g.visible=true;burst(W.goal.pos.clone().add(new V3(0,2,0)),0xffe0a0,60,6,1.2,.4,-1);toast(LEVELS[W.li].villain?SEASONS[LEVELS[W.li].villain].ic+' '+SEASONS[LEVELS[W.li].villain].art+' חזרו!':W.li==LAST2?'💠 רסיסי השחר חזרו!':W.li==LASTMAIN?'🌟 האור האחרון חזר!':'🌟 האור חזר! אבל אדון הערפל ברח...');for(const e of W.enem)if(e.chase&&!e.dead){e.dead=true;e.dieT=.35}}break}}
  m.g.position.copy(B.p);
  // מגע בגוף הבוס
  if(B.st!='dead'&&B.st!='idle'){const d=Math.hypot(P.pos.x-B.p.x,P.pos.z-B.p.z),top=B.p.y+1.6;
@@ -854,23 +950,25 @@ function hud(){if(!W)return;$('#hHearts').textContent='❤️'.repeat(Math.max(0
  if(W.boss)$('#bossHp').style.width=(W.boss.hp/W.boss.max*100)+'%'}
 const starsOf=i=>SV.stars[i]||0;
 function titleUI(){leaveLevel();MODE='menu';menuScene();panel(`<h1>🥷 מסע הנינג׳ות</h1><p class="sub">אורות ההר</p>
- <div class="sensei"><div class="av">🐢</div><div><b>סבא צב, המורה הזקן:</b><p style="margin:4px 0 0">אדון הערפל גנב את אורות ההר! ארבעה נינג׳ות צעירים יוצאים למסע של עשרה שלבים: מיער הבמבוק ועד לב ההר הבוער. יש גם עונה 2, צל הצפון, עם חמישה עולמות חדשים ורוזן הצללים.</p></div></div>
+ <div class="sensei"><div class="av">🐢</div><div><b>סבא צב, המורה הזקן:</b><p style="margin:4px 0 0">אדון הערפל גנב את אורות ההר! ארבעה נינג׳ות צעירים יוצאים למסע של עשרה שלבים: מיער הבמבוק ועד לב ההר הבוער. יש גם ועכשיו יש עשר עונות, עם עולמות, אויבים ונבלים חדשים בכל אחת.</p></div></div>
  <button class="btn" id="go">▶ יוצאים למסע</button><button class="btn alt" id="hlp">❓ איך משחקים</button><button class="btn alt" id="tv">📺 צפו בסדרה</button>`,true);
  $('#tv').onclick=seriesMenu;$('#go').onclick=()=>{au();pickUI()};$('#hlp').onclick=()=>helpUI(titleUI)}
 function pickUI(){leaveLevel();MODE='menu';menuFocus(SV.ninja);panel(`<h2>בוחרים נינג׳ה</h2><p>לכל נינג׳ה יש כוח טבע משלו. אפשר להחליף בכל זמן מהמפה.</p><div class="grid g5">${NINJAS.map((n,i)=>`<button class="card${i==SV.ninja?' sel':''}" data-i="${i}"><div class="e">${n.e}</div><b>${n.name}<span class="dot" style="background:#${n.c1.toString(16).padStart(6,'0')}"></span></b><small>${n.title}</small><small style="color:#ffcf8a;margin-top:4px">${n.abil}</small><small style="color:#9fe8ff">⚡ ${n.pw}</small><small>${'❤️'.repeat(n.hearts)}</small></button>`).join('')}</div>${goldOpen()?`<button class="btn alt" id="gold">${SV.goldOn?'✨ שריון השמש: לובשים':'✨ שריון השמש: מורידים'}</button>`:'<p style="font-size:14px">🔒 שריון השמש הזהוב נפתח כשיש כוכב בכל עשרת השלבים של עונה 1.</p>'}<button class="btn" id="ok">✔ בוחרים ב${NINJAS[SV.ninja].name}</button>`,true);
  if($('#gold'))$('#gold').onclick=()=>{SV.goldOn=!SV.goldOn;save();MENU=null;menuScene();pickUI();SFX.cp()};
  $$('.card').forEach(b=>b.onclick=()=>{SV.ninja=+b.dataset.i;save();pickUI();SFX.jump()});$('#ok').onclick=mapUI}
-function mapUI(){leaveLevel();MODE='menu';menuScene();const n=NINJAS[SV.ninja];const se=SV.season||1;
+const sTabs=(cur,pre)=>`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0">${SEASONS.map((x,n)=>x?`<button class="btn ${n==cur?'':'alt'}" id="${pre}${n}" style="margin:0;padding:6px 11px;font-size:15px">${n==cur?x.ic+' ':''}עונה ${n}</button>`:'').join('')}</div><h3 style="margin:4px 0">עונה ${cur}: ${SEASONS[cur].name}</h3>`;
+const sTabsOn=(pre,f)=>SEASONS.forEach((x,n)=>{if(x)$('#'+pre+n).onclick=()=>f(n)});
+function mapUI(){leaveLevel();MODE='menu';menuScene();const n=NINJAS[SV.ninja];const se=SEASONS[SV.season]?SV.season:1,SS=SEASONS[se];
  const ids=LEVELS.map((l,i)=>i).filter(i=>LEVELS[i].season==se),main=ids.filter(i=>!LEVELS[i].bonus),lights=main.filter(i=>starsOf(i)>0).length;let k=0;
- panel(`<h2>🗺️ מפת המסע</h2><div style="display:flex;gap:8px;justify-content:center;margin:6px 0"><button class="btn ${se==1?'':'alt'}" id="s1">עונה 1: אורות ההר</button><button class="btn ${se==2?'':'alt'}" id="s2">עונה 2: צל הצפון</button></div>
- <p>${(se==1?'🌟':'💠').repeat(lights)}${'⚫'.repeat(main.length-lights)} ${se==1?'אורות שחזרו להר':'רסיסי שחר שהצלתם'}. כל השלבים פתוחים, ואפשר לשחק בכל סדר.</p><div class="grid">${ids.map(i=>{const l=LEVELS[i];if(!l.bonus)k++;return `<button class="card" data-i="${i}"><div class="e">${l.e}</div><b>${l.bonus?'בונוס':k+'.'} ${l.name}</b><div class="st">${'⭐'.repeat(starsOf(i))}${'☆'.repeat(3-starsOf(i))}</div><small>📜 ${SV.scr[i]||0}/3${SV.best[i]?' · ⏱️ '+fmt(SV.best[i]):''}</small></button>`}).join('')}</div>
+ panel(`<h2>🗺️ מפת המסע</h2>${sTabs(se,'s')}
+ <p>${SS.ic.repeat(lights)}${'⚫'.repeat(main.length-lights)} ${SS.got}. כל השלבים פתוחים, ואפשר לשחק בכל סדר.</p><div class="grid">${ids.map(i=>{const l=LEVELS[i];if(!l.bonus)k++;return `<button class="card" data-i="${i}"><div class="e">${l.e}</div><b>${l.bonus?'בונוס':k+'.'} ${l.name}</b><div class="st">${'⭐'.repeat(starsOf(i))}${'☆'.repeat(3-starsOf(i))}</div><small>📜 ${SV.scr[i]||0}/3${SV.best[i]?' · ⏱️ '+fmt(SV.best[i]):''}</small></button>`}).join('')}</div>
  <button class="btn alt" id="ch">${n.e} ${n.name} · החלפה</button><button class="btn alt" id="hlp">❓ איך משחקים</button>`);
- $('#s1').onclick=()=>{SV.season=1;save();mapUI()};$('#s2').onclick=()=>{SV.season=2;save();mapUI()};
+ sTabsOn('s',x=>{SV.season=x;save();mapUI()});
  $$('.card').forEach(b=>b.onclick=()=>storyUI(+b.dataset.i));$('#ch').onclick=pickUI;$('#hlp').onclick=()=>helpUI(mapUI)}
 function helpUI(back){panel(`<h2>❓ איך משחקים</h2><div class="keys">${TOUCH?`<b>🕹️ ג׳ויסטיק</b><span>הולכים לכל כיוון</span><b>⤒</b><span>קפיצה. שוב באוויר: קפיצה כפולה</span><b>⚔️</b><span>מכת חרב</span><b>✴️</b><span>זריקת כוכב נינג׳ה</span><b>💨</b><span>זינוק מהיר</span><b>⚡</b><span>כוח הטבע של הנינג׳ה (נטען מאבני חן)</span><b>🌪️</b><span>מכת סערה מסתובבת</span><b>גרירה</b><span>סיבוב המצלמה</span>`:
  `<kbd>W A S D</kbd><span>הולכים (גם החצים)</span><kbd>רווח</kbd><span>קפיצה. שוב באוויר: קפיצה כפולה</span><kbd>J</kbd><span>מכת חרב</span><kbd>K</kbd><span>זריקת כוכב נינג׳ה</span><kbd>Shift</kbd><span>זינוק מהיר</span><kbd>E</kbd><span>כוח הטבע של הנינג׳ה (נטען מאבני חן)</span><kbd>F</kbd><span>מכת סערה מסתובבת</span><kbd>עכבר</kbd><span>גוררים לסיבוב המצלמה, גלגלת לזום</span><kbd>Esc</kbd><span>הפסקה</span>`}</div>
  <p>💎 אוספים אבני חן · 📜 מוצאים 3 מגילות סודיות · 🏮 פנס אבן שומר את המקום · ⛩️ השער בסוף מחזיר את האור להר.</p><p>⭐ כוכב על סיום, ⭐ על 70% מאבני החן, ⭐ על כל 3 המגילות.</p><button class="btn" id="bk">הבנתי</button>`);$('#bk').onclick=back}
-function storyUI(i){const L=LEVELS[i];panel(`<div style="font-size:50px">${L.e}</div><h2>${L.bonus?'שלב בונוס':(L.season==2?'עונה 2 · שלב '+(i-LASTMAIN-1):'שלב '+(i+1))}: ${L.name}</h2><div class="sensei"><div class="av">🐢</div><div><p style="margin:0">${L.story}</p></div></div><button class="btn" id="go">▶ יוצאים!</button><button class="btn alt" id="bk">חזרה</button>`);
+function storyUI(i){const L=LEVELS[i];panel(`<div style="font-size:50px">${L.e}</div><h2>${L.bonus?'שלב בונוס':(L.season>1?'עונה '+L.season+' · שלב '+(LEVELS.filter((x,k)=>k<=i&&x.season==L.season&&!x.bonus).length):'שלב '+(i+1))}: ${L.name}</h2><div class="sensei"><div class="av">🐢</div><div><p style="margin:0">${L.story}</p></div></div><button class="btn" id="go">▶ יוצאים!</button><button class="btn alt" id="bk">חזרה</button>`);
  $('#go').onclick=()=>{au();startLevel(i)};$('#bk').onclick=mapUI}
 const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function startLevel(i){closePanel();buildLevel(i);setNinja(SV.ninja);P.hearts=P.maxH;P.jumps=0;W.cp=null;respawn(true);MODE='play';PAUSE=false;$('#hud').hidden=false;$('#touch').hidden=!TOUCH;$('#bossUI').hidden=true;$('#hLvl').textContent=LEVELS[i].e+' '+LEVELS[i].name;hud();
@@ -881,10 +979,10 @@ function leaveLevel(){MODE='menu';$('#hud').hidden=true;$('#touch').hidden=true;
 function finishLevel(){if(MODE!='play')return;MODE='done';SFX.win();const i=W.li,gp=W.gemsTot?W.gemsGot/W.gemsTot:1;let st=1+(gp>=.7?1:0)+(W.scrGot>=3?1:0);
  SV.stars[i]=Math.max(starsOf(i),st);SV.scr[i]=Math.max(SV.scr[i]||0,W.scrGot);if(!SV.best[i]||W.time<SV.best[i])SV.best[i]=Math.round(W.time);save();
  burst(P.pos.clone().add(new V3(0,2,0)),0xffe0a0,50,6,1.2,.4,-1);leaveLevel();MODE='done';
- const S2=LEVELS[i].season==2,last=i==LASTMAIN||i==LAST2,all=LEVELS.every((l,k)=>l.bonus||l.season!=LEVELS[i].season||starsOf(k)>0),hasNext=i<LEVELS.length-1;
- const W0=W;setTimeout(()=>{if(MODE!='done'||W!==W0)return;panel(`<div style="font-size:54px">🌟</div><h2>${LEVELS[i].bonus?'🐉 טיסה מושלמת!':S2?'💠 עוד צעד נגד הצל!':'האור ה־'+(i+1)+' חזר להר!'}</h2><div class="st" style="font-size:34px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
+ const SE=LEVELS[i].season,S2=SE==2,SN=SE>2?SEASONS[SE]:null,last=i==LASTMAIN||i==LAST2||i==LEVELS.findLastIndex(l=>l.season==SE&&!l.bonus),all=LEVELS.every((l,k)=>l.bonus||l.season!=LEVELS[i].season||starsOf(k)>0),hasNext=i<LEVELS.length-1;
+ const W0=W;setTimeout(()=>{if(MODE!='done'||W!==W0)return;panel(`<div style="font-size:54px">🌟</div><h2>${LEVELS[i].bonus?'🐉 טיסה מושלמת!':SN?SN.ic+' עוד צעד נגד '+SN.vil.n+'!':S2?'💠 עוד צעד נגד הצל!':'האור ה־'+(i+1)+' חזר להר!'}</h2><div class="st" style="font-size:34px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
   <div class="res">💎 ${W.gemsGot}/${W.gemsTot} אבני חן<br>📜 ${W.scrGot}/${W.scrTot} מגילות<br>⏱️ ${fmt(W.time)}</div>
-  ${S2&&last&&all?'<p class="sub">רוזן הצללים הובס ורסיסי השחר חזרו! הצפון מואר שוב. אתם גיבורי שתי העונות! 🎉</p>':S2&&last?'<p class="sub">ניצחתם את רוזן הצללים! השלימו את כל שלבי עונה 2 כדי לסיים את העונה.</p>':last&&all?'<p class="sub">כל עשרת האורות חזרו! ההר מתעורר, ואדון הערפל נעלם לתמיד. אתם מאסטרים של נינג׳וטסו! 🎉</p>':last?'<p class="sub">ניצחתם בקרב האחרון! השלימו את כל השלבים כדי להחזיר את כל האורות.</p>':i==4?'<p class="sub">אדון הערפל ברח אל לב ההר! שבילי המאסטר מחכים לכם.</p>':''}
+  ${SN&&last&&all?`<p class="sub">ניצחתם את ${SN.vil.n}, ו${SN.art} חזרו! סיימתם את עונה ${SE}: ${SN.name}! 🎉</p>`:SN&&last?`<p class="sub">ניצחתם בקרב של עונה ${SE}! השלימו את כל שלבי העונה כדי לסיים אותה.</p>`:S2&&last&&all?'<p class="sub">רוזן הצללים הובס ורסיסי השחר חזרו! הצפון מואר שוב. אתם גיבורי שתי העונות! 🎉</p>':S2&&last?'<p class="sub">ניצחתם את רוזן הצללים! השלימו את כל שלבי עונה 2 כדי לסיים את העונה.</p>':last&&all?'<p class="sub">כל עשרת האורות חזרו! ההר מתעורר, ואדון הערפל נעלם לתמיד. אתם מאסטרים של נינג׳וטסו! 🎉</p>':last?'<p class="sub">ניצחתם בקרב האחרון! השלימו את כל השלבים כדי להחזיר את כל האורות.</p>':i==4?'<p class="sub">אדון הערפל ברח אל לב ההר! שבילי המאסטר מחכים לכם.</p>':''}
   ${hasNext?`<button class="btn" id="nx">▶ ${LEVELS[i+1].bonus?'לשלב הבונוס':'לשלב הבא'}</button>`:''}<button class="btn alt" id="ag">🔁 שוב</button><button class="btn alt" id="mp">🗺️ מפה</button>`);
   if(hasNext)$('#nx').onclick=()=>storyUI(i+1);$('#ag').onclick=()=>startLevel(i);$('#mp').onclick=mapUI},900)}
 $('#bPause').onclick=()=>{au();togglePause()};
@@ -919,23 +1017,23 @@ function makePost(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);mesh(
  mesh(new THREE.CircleGeometry(.22,20),std(0xc8302a,.6),0,1.3,.105,b,false);return {g,b}}
 function makeLightOrb(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);mesh(new THREE.SphereGeometry(.35,20,14),new THREE.MeshStandardMaterial({color:0xfff2c0,emissive:0xffd060,emissiveIntensity:3}),0,0,0,b,false);
  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.glow,color:0xffd26a,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.set(2.4,2.4,1);b.add(gl);return {g,b}}
-const SPK=()=>({narr:{n:'קריין',c:'#ffd27a',p:1},sensei:{n:'סבא צב',c:'#9fe08a',p:.75},boss:{n:'אדון הערפל',c:'#ff7ae0',p:.5},all:{n:'כולם',c:'#ffffff',p:1.1},count:{n:'רוזן הצללים',c:'#5affe8',p:.55},kedem:{n:'קדם',c:'#8affc8',p:.85},
+const SPK=()=>({narr:{n:'קריין',c:'#ffd27a',p:1},sensei:{n:'סבא צב',c:'#9fe08a',p:.75},boss:{n:'אדון הערפל',c:'#ff7ae0',p:.5},all:{n:'כולם',c:'#ffffff',p:1.1},count:{n:'רוזן הצללים',c:'#5affe8',p:.55},...Object.fromEntries(SEASONS.map((x,n)=>x&&x.vil?['v'+n,{n:x.vil.n,c:'#'+x.vil.acc.toString(16).padStart(6,'0'),p:.6}]:null).filter(Boolean)),kedem:{n:'קדם',c:'#8affc8',p:.85},
  ...Object.fromEntries(NINJAS.map(n=>[n.id,{n:n.name,c:'#'+n.c1.toString(16).padStart(6,'0'),p:n.id=='rock'?.9:n.id=='light'?1.05:1.25}]))});
 let SER=null;
 function topAt(x,z){let t=0,f=false;for(const p of W.plats){if(p.active&&overXZ(p,x,z,0)&&(!f||p.top>t)){t=p.top;f=true}}return f?t:0}
 function serStage(set){const T=THEMES[set];newWorld(T,{series:true});MATC={};W.deathY0=-14;const P0=[];
  const ad=(x,y,z,w,d,o={})=>{const p=addPlat(x,y,z,w,d,o.th||3,o);P0.push(p);return p};
  if(set=='roof'){ad(0,0,0,12,12);ad(0,.6,17,10,10);ad(-3,1.2,31,10,10);const s=ad(0,1.6,46,16,14);addGoal(s,0,49);W.goal.active=false}
- else if(set=='core'||set=='shadow'){ad(0,0,0,26,26,{circle:13,th:4})}
+ else if(set=='core'||set=='shadow'||T.arena){ad(0,0,0,26,26,{circle:13,th:4})}
  else if(set=='sky'){ad(0,0,0,12,12);ad(-14,-4,40,8,8);ad(16,3,80,8,8);ad(-8,6,125,9,9);ad(0,8,170,14,14)}
- else{const g=ad(0,0,0,34,30);if(['dusk','desert','jungle','sea','cloud'].includes(set)){addGoal(g,0,11);W.goal.active=false;if(set!='dusk')W.goal.orb.visible=false}if(set=='bamboo'){addLantern(g,-6,9).on=true;addLantern(g,6,9).on=true}
+ else{const g=ad(0,0,0,34,30);if(['dusk','desert','jungle','sea','cloud'].includes(set)||/^t\d/.test(set)){addGoal(g,0,11);W.goal.active=false;if(set!='dusk')W.goal.orb.visible=false}if(set=='bamboo'){addLantern(g,-6,9).on=true;addLantern(g,6,9).on=true}
   if(set=='ice'){const wall=mesh(RB(14,6,1.2,.3),new THREE.MeshStandardMaterial({color:0xbfeaff,transparent:true,opacity:.75,roughness:.1,metalness:.2,emissive:0x2a6a9a,emissiveIntensity:.4}),0,3,12,W.group);W.iceWall=wall}}
  W.route=P0;buildDeco(rng(set.length*17+3));SER.set=set}
-function serActor(id,who,pos,yaw=0){let m,kind='enemy';const N=NINJAS.find(n=>n.id==who);
- if(who=='orb'){m=makeLightOrb();kind='light'}else if(N){m=makeNinja(N);kind='ninja'}else if(who=='sensei'){m=makeTurtle();kind='sensei'}else if(who=='boss'){m=makeBoss();kind='boss'}else if(who=='count'){m=makeCount();kind='boss'}else if(who=='shard'){m=makeShard();kind='light'}else if(who=='post'){m=makePost();kind='post'}
+function serActor(id,who,pos,yaw=0){let m,kind='enemy';const [w0,tc]=tintOf(who);who=w0;const N=NINJAS.find(n=>n.id==who);
+ if(who=='orb'){m=makeLightOrb();kind='light'}else if(N){m=makeNinja(N);kind='ninja'}else if(who=='sensei'){m=makeTurtle();kind='sensei'}else if(who=='boss'){m=makeBoss();kind='boss'}else if(who=='count'){m=makeCount();kind='boss'}else if(/^v\d+$/.test(who)){m=makeVillain(+who.slice(1));kind='boss'}else if(who=='shard'){m=makeShard();kind='light'}else if(who=='post'){m=makePost();kind='post'}
  else if(who.startsWith('dragon:')){m=makeDragon(NINJAS.find(n=>n.id==who.slice(7)));kind='dragon'}
  else m=who=='mist'?makeMist():who=='bat'?makeBat():who=='golem'?makeGolem():who=='clay'?makeClay():who=='knight'?makeKnight():who=='sand'?makeSand():who=='jelly'?makeJelly():makeScorp();
- W.group.add(m.g);m.g.traverse(o=>{if(o.isMesh)o.castShadow=true});if(m.shadow)W.group.add(m.shadow);
+ if(tc!=null)tintModel(m,tc,kind=='enemy'?new THREE.Color(tc).multiplyScalar(.35).getHex():null);W.group.add(m.g);m.g.traverse(o=>{if(o.isMesh)o.castShadow=true});if(m.shadow)W.group.add(m.shadow);
  const y=pos[1]??topAt(pos[0],pos[2]);const a={id,who,kind,m,N,pos:new V3(pos[0],y,pos[2]),yaw,yawT:yaw,mv:null,atkT:0,spinT:0,flip:0,cheerT:0,hurtT:0,talkT:0,dead:false,dieT:0,ride:null,tor:null,ice:null,speed:0,air:false,t:Math.random()*6};
  m.g.position.copy(a.pos);m.g.rotation.y=yaw;SER.A[id]=a;return a}
 function serSay(who,text,dur){const S=SPK()[who]||{n:who,c:'#fff'};const el=$('#sub');el.innerHTML=`<b style="color:${S.c}">${S.n}:</b> ${text}`;el.classList.add('on');SER.subT=dur;
@@ -995,7 +1093,7 @@ function serUpdA(a,dt){const m=a.m;a.t+=dt;a.atkT=Math.max(0,a.atkT-dt);a.cheerT
  else if(a.kind=='dragon'){const fl=Math.sin(SER.t*6+a.t);for(const w of m.wings){w.w.rotation.z=w.s*fl*.55;w.w2.rotation.z=w.s*fl*.35}m.tail.forEach((t,i)=>t.rotation.y=Math.sin(SER.t*3-i*.7)*.18);m.b.position.y=Math.sin(SER.t*6+1)*.08;
   const dy=a.mv?(a.mv.y1-a.mv.y0)/a.mv.dur:0;m.g.rotation.set(-dy*.04,a.yaw,0,'YXZ')}
  else if(a.kind=='boss'){m.wisps.forEach((w,i)=>{const q=SER.t*1.5+i*PI/3;w.position.set(Math.cos(q)*2.3,.6+Math.sin(SER.t*3+i)*.6,Math.sin(q)*2.3)});m.hands.forEach((h,i)=>{h.position.y=.5+Math.sin(SER.t*2+i*PI)*.25+(a.cheerT>0?1.2:0)});
-  if(a.hurtT>0){m.b.position.x=Math.sin(SER.t*60)*.08;m.eyeM.color.set(0xffe25a)}else{m.b.position.x=0;m.eyeM.color.set(a.good?0xffd86a:a.who=='count'?0x5affe8:0xff3fd8)}}
+  if(a.hurtT>0){m.b.position.x=Math.sin(SER.t*60)*.08;m.eyeM.color.set(0xffe25a)}else{m.b.position.x=0;m.eyeM.color.set(a.good?0xffd86a:a.who=='count'?0x5affe8:(m.eyeC||0xff3fd8))}}
  else if(a.kind=='light'){m.b.position.y=Math.sin(SER.t*2+a.t)*.15;if(a.who=='shard')m.b.rotation.y+=dt*1.5}
  else if(!a.frozen){if(a.who=='mist'){m.b.position.y=.15+Math.sin(a.t*3)*.12}else if(a.who=='bat'){const fl=Math.sin(a.t*22)*.8;m.wl.rotation.z=fl;m.wr.rotation.z=-fl;m.b.position.y=Math.sin(a.t*3)*.3}
   else if(a.who=='scorp'){m.tail.rotation.x=Math.sin(a.t*4)*.2}else if(a.who=='clay'||a.who=='knight'){m.b.position.y=a.speed>.5?Math.abs(Math.sin(a.t*9))*.06:0}else if(a.who=='sand'){m.b.rotation.y+=dt*6}else if(a.who=='jelly'){m.b.position.y=.3+Math.sin(a.t*2)*.3;m.ts.forEach((t,i)=>t.rotation.x=Math.sin(a.t*4+i)*.3)}}}
@@ -1016,16 +1114,16 @@ function serPlay(ep){au();closePanel();MODE='series';if(!SER)SER={A:{},proj:[],e
  const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];SER.voice=vs.find(v=>/^he/i.test(v.lang))||null;$('#sTts').hidden=!SER.voice;$('#sTts').textContent=SER.tts?'🗣️':'🤐';
  $('#sctl').hidden=false;$('#sPlay').textContent='⏸';serBuild();const E=EPIS[ep];$('#ttl').innerHTML=`<small>אגדות ההר · עונה ${E.season} · פרק ${E.n}</small>${E.e} ${E.name}`;$('#ttl').classList.add('on');SER.ttlT=3.2}
 function serEnd(){SER.pause=true;try{speechSynthesis.cancel()}catch(e){}$('#sub').classList.remove('on');SV.seen=SV.seen||{};SV.seen[SER.ep]=1;save();const ep=SER.ep,last=ep==EPIS.length-1;
- const fin=last||EPIS[ep+1].season!=EPIS[ep].season;panel(`<div style="font-size:50px">${EPIS[ep].e}</div><h2>סוף פרק ${EPIS[ep].n}: ${EPIS[ep].name}</h2>${fin?`<p class="sub">סוף עונה ${EPIS[ep].season}! ${last?'תודה שצפיתם באגדות ההר 🎉':'עונה 2, צל הצפון, כבר מחכה לכם.'}</p>`:''}${last?'':`<p>בפרק הבא: ${EPIS[ep+1].e} ${EPIS[ep+1].name}</p>`}
+ const fin=last||EPIS[ep+1].season!=EPIS[ep].season;panel(`<div style="font-size:50px">${EPIS[ep].e}</div><h2>סוף פרק ${EPIS[ep].n}: ${EPIS[ep].name}</h2>${fin?`<p class="sub">סוף עונה ${EPIS[ep].season}! ${last?'תודה שצפיתם באגדות ההר 🎉':`עונה ${EPIS[ep+1].season}, ${SEASONS[EPIS[ep+1].season].name}, כבר מחכה לכם.`}</p>`:''}${last?'':`<p>בפרק הבא: ${EPIS[ep+1].e} ${EPIS[ep+1].name}</p>`}
  ${last?'':'<button class="btn" id="nx">▶ לפרק הבא</button>'}<button class="btn alt" id="ag">🔁 שוב</button><button class="btn alt" id="ls">📺 כל הפרקים</button><a class="btn alt" href="./" style="text-decoration:none">🎮 למשחק</a>`,true);
  if(!last)$('#nx').onclick=()=>serPlay(ep+1);$('#ag').onclick=()=>serPlay(ep);$('#ls').onclick=seriesMenu}
-function seriesMenu(){if(SER){SER.pause=true;try{speechSynthesis.cancel()}catch(e){}}$('#sctl').hidden=true;$('#sub').classList.remove('on');$('#ttl').classList.remove('on');MODE='menu';menuScene();SV.seen=SV.seen||{};const se=SV.tvSeason||1;
+function seriesMenu(){if(SER){SER.pause=true;try{speechSynthesis.cancel()}catch(e){}}$('#sctl').hidden=true;$('#sub').classList.remove('on');$('#ttl').classList.remove('on');MODE='menu';menuScene();SV.seen=SV.seen||{};const se=SEASONS[SV.tvSeason]?SV.tvSeason:1;
  const L=EPIS.map((e,i)=>[e,i]).filter(([e])=>e.season==se),mins=x=>Math.round(x.shots.reduce((s,y)=>s+y.d,0)/60*10)/10;
- panel(`<h1>📺 אגדות ההר</h1><p class="sub">הסדרה של מסע הנינג׳ות</p><div style="display:flex;gap:8px;justify-content:center;margin:6px 0"><button class="btn ${se==1?'':'alt'}" id="t1">עונה 1: אורות ההר</button><button class="btn ${se==2?'':'alt'}" id="t2">עונה 2: צל הצפון</button></div>
- <p>${se==1?'רון, מאיה, אורי, שירה ואלון, חמשת הנינג׳ות של סבא צב, יוצאים להציל את אורות ההר מאדון הערפל.':'שלג שחור יורד על ההר, ורוזן הצללים מחפש את ארבעת רסיסי השחר. ומה סבא צב מסתיר?'}</p>
+ panel(`<h1>📺 אגדות ההר</h1><p class="sub">הסדרה של מסע הנינג׳ות</p>${sTabs(se,'t')}
+ <p>${SEASONS[se].tv}</p>
  <div class="grid">${L.map(([e,i])=>`<button class="card" data-i="${i}"><div class="e">${e.e}</div><b>${e.n}. ${e.name}</b><small>${e.desc}</small><small style="color:#9fe8ff;margin-top:4px">${SV.seen[i]?'✔ נצפה · ':''}⏱️ ${mins(e)} דקות</small></button>`).join('')}</div>
  <button class="btn" id="p1">▶ מתחילים לצפות</button><a class="btn alt" href="./" style="text-decoration:none">🎮 למשחק</a>`,true);
- $('#t1').onclick=()=>{SV.tvSeason=1;save();seriesMenu()};$('#t2').onclick=()=>{SV.tvSeason=2;save();seriesMenu()};
+ sTabsOn('t',x=>{SV.tvSeason=x;save();seriesMenu()});
  $$('.card').forEach(b=>b.onclick=()=>serPlay(+b.dataset.i));$('#p1').onclick=()=>serPlay(L[0][1])}
 $('#sPlay').onclick=()=>{if(!SER)return;SER.pause=!SER.pause;$('#sPlay').textContent=SER.pause?'▶':'⏸';if(SER.pause)try{speechSynthesis.pause()}catch(e){}else try{speechSynthesis.resume()}catch(e){}};
 $('#sPrev').onclick=()=>{if(SER){SER.pause=false;$('#sPlay').textContent='⏸';if(SER.t>1.5)serBuild();else serNext(-1)}};$('#sNext').onclick=()=>{if(SER){SER.pause=false;$('#sPlay').textContent='⏸';serNext(1)}};
@@ -1341,6 +1439,306 @@ EPIS[1].shots.splice(5,0,XS.s1e2);EPIS[2].shots.push(XS.s1e3);EPIS[3].shots.push
 const S2i=EPIS.findIndex(e=>e.season==2),ins=(k,pos,x)=>EPIS[S2i+k].shots.splice(pos,0,x);
 ins(0,5,XS.a1);ins(0,8,XS.a2);ins(1,1,XS.b1);ins(1,6,XS.b2);ins(1,7,XS.b3);ins(2,1,XS.c1);ins(2,3,XS.c2);ins(2,8,XS.c3);ins(3,2,XS.d1);ins(3,6,XS.d2);ins(3,7,XS.d3);
 ins(4,0,XS.e1);ins(4,6,XS.e2);ins(4,7,XS.e3);ins(5,0,XS.f1);ins(5,3,XS.f2);
+// ---- סדרה: עונות 3–10 (בנויות מקטעים)
+{const du=x=>Math.max(2.2,1.1+x.length*.062),P=L=>L.map(x=>{const k=x.indexOf(':');return [x.slice(0,k),x.slice(k+1)]}),tl=L=>L.reduce((s,[w,x])=>s+du(x)+.3,0);
+ const hx=n=>n.toString(16).padStart(6,'0');
+ const beat=(S,set0,b)=>{let [ty,...a]=b;let set=set0;if(ty.includes('@'))[ty,set]=ty.split('@');const V='v'+S,acc=SEASONS[S].vil.acc,good=c=>c.at(0,()=>{const x=SER.A[V];if(x)x.good=true});
+  if(ty=='walk'){const L=P(a[0]),d=Math.max(12,.6+tl(L)+1);return {set,d,f:c=>{NJS.forEach((id,i)=>c.add(id,id,NX[i]*1.1,-12,0));c.cam([0,[12,7,-18],[0,1,-5]],[d,[4,3,-12],[0,1.4,-4]]);NJS.forEach((id,i)=>c.move(.4,id,NX[i]*1.1,-3,Math.min(10,d-1)));talk(c,.6,L)}}}
+  if(ty=='talk'||ty=='sensei'){if(ty=='sensei'&&set==set0&&!b[0].includes('@'))set='bamboo';const L=P(a[0]),d=.4+tl(L)+1;return {set,d,f:c=>{if(L.some(x=>x[0]=='sensei')||ty=='sensei')c.add('sensei','sensei',0,6,PI);lineUp(c,2);ty=='sensei'?camSensei(c,d):camGroup(c,d);talk(c,.4,L)}}}
+  if(ty=='duo'){const [x,y,l]=a,L=P(l),d=.3+tl(L)+1;return {set,d,f:c=>{c.add(x,x,0,0,PI/2);c.add(y,y,1.2,0,-PI/2);c.cam([0,[0,1.8,-3.4],[0,1.2,.5]],[d,[-.6,1.6,-2.6],[.4,1.2,0]]);talk(c,.3,L)}}}
+  if(ty=='fight'){const [fo,l]=a,L=P(l),d=9.4+tl(L)+1;return {set,d,f:c=>{lineUp(c,-1);[-6,-2,2,6].forEach((x,i)=>c.add('f'+i,fo[i%fo.length],x,9,PI));c.cam([0,[0,3,-8],[0,1.6,5]],[d,[-4,3,-7],[0,1.4,4]]);
+   [-4,-1.5,1.5,4].forEach((x,i)=>c.move(1,'f'+i,x,2,2));brawl(c,3.2,[['lava','f0','s'],['rock','f1','w'],['storm','f2','p'],['snow','f3','p'],['light','f3','s']]);talk(c,9.4,L)}}}
+  if(ty=='art'){const [g,l]=a,L=P(l),T=2.6+tl(L),d=T+3.5;return {set,d,f:c=>{lineUp(c,4);c.add('art','shard#'+hx(acc),0,11.5,0,2.4);c.cam([0,[5,2.4,2],[0,2,11]],[d,[2,2.2,4],[0,2,11]]);NJS.forEach((id,i)=>c.move(1,id,NX[i]*.8,8,1.5));
+   talk(c,2.6,L);c.hop(T,g,0,11,.7,2);c.hide(T+.8,'art');NJS.forEach(id=>c.cheer(T+1.2,id,2))}}}
+  if(ty=='vill'){const L=P(a[0]),T=.8+tl(L),d=T+2.2;return {set,d,f:c=>{lineUp(c,5);c.add(V,V,7.5,13,PI-.5,3.2);c.cam([0,[-5,3,0],[3.5,2.8,11]],[d,[2,3,-1],[4.5,3,11]]);c.boom(.3,7.5,3.2,13,acc,50);talk(c,.8,L);c.move(T,V,12,50,1.5,{y:26})}}}
+  if(ty=='fly'){if(set==set0&&!b[0].includes('@'))set='sky';const L=P(a[0]),d=.4+tl(L)+1.5;return {set,d,f:c=>{NJS.forEach((id,i)=>{c.add('d'+id,'dragon:'+id,NX[i]*2.2,9,0,1.6);c.add(id,id,NX[i]*2.2,9,0,1.93);c.ride(0,id,'d'+id)});
+   c.cam([0,[0,4,2],[0,2,9]],[d,[8,4,4],[0,2,9]]);NJS.forEach((id,i)=>c.move(.5+i*.2,'d'+id,NX[i]*2.2,9+d*1.1,d-1,{y:3.5}));talk(c,.4,L)}}}
+  if(ty=='final'){const L=P(a[0]),T=.5+tl(L),d=T+6;return {set,d,f:c=>{c.add(V,V,0,3,PI,4.5);NJS.forEach((id,i)=>c.add(id,id,NX[i]*1.4,-8,0));c.cam([0,[0,4,-17],[0,4,2]],[T,[-6,3,-14],[0,3.5,1]],[d,[7,6,-12],[0,2,-2]]);
+   talk(c,.5,L);c.move(T,V,0,-3,.8,{y:1.5});NJS.forEach((id,i)=>{c.spin(T+.6,id,3.4);const q=i/5*PI*2-PI/2;c.move(T+.8,id,Math.cos(q)*2.6,-3+Math.sin(q)*2.6,1.4)});c.at(T+1.2,()=>{const x=SER.A[V];if(x)x.hurtT=2.6});c.boom(T+3.8,0,1.5,-3,0xffffff,140)}}}
+  if(ty=='good'||ty=='flee'||ty=='gone'){const L=P(a[0]),T=.4+tl(L),d=T+(ty=='good'?2.6:2.4);return {set,d,f:c=>{c.add(V,V,0,-3,PI,1.5);if(ty=='good')good(c);else c.at(0,()=>{const x=SER.A[V];if(x)x.hurtT=T});NJS.forEach((id,i)=>c.add(id,id,NX[i]*1.6,-8.5,0));
+   c.cam([0,[3,2.6,-11],[0,2.4,-3]],[d,[1.5,2.2,-9],[0,2.6,-3]]);talk(c,.4,L);if(ty=='good')NJS.forEach(id=>c.cheer(T,id,2.4));else if(ty=='flee')c.move(T,V,0,40,1.6,{y:26});else{c.boom(T,0,2,-3,acc,120);c.hide(T+.2,V)}}}}
+  if(ty=='allies'){const L=P(a[0]),d=.4+tl(L)+1.2;return {set,d,f:c=>{lineUp(c,2);c.add('count','count',-6,8,PI,1.5);c.at(0,()=>{SER.A.count.good=true});a[1].forEach((v,i)=>{c.add(v,v,-2+i*4,8.5,PI,1.5);c.at(0,()=>{SER.A[v].good=true})});
+   c.cam([0,[0,4,-6],[0,2,6]],[d,[0,3,-3],[0,2,6]]);talk(c,.4,L)}}}
+  if(ty=='cheer'){const L=P(a[0]),d=Math.max(8,.5+tl(L)+1);return {set,d,f:c=>{if(L.some(x=>x[0]=='sensei'))c.add('sensei','sensei',0,1.5,PI);lineUp(c,4,PI);c.cam([0,[0,3,14],[0,1.5,4]],[d,[0,5,20],[0,1,4]]);NJS.forEach(id=>c.cheer(.6,id,2.2));talk(c,.5,L)}}}
+  throw new Error('beat '+ty)};
+ const EP=(S,name,e,desc,set,beats)=>{const shots=beats.map(b=>beat(S,set,b));shots[0].fresh=true;EPIS.push({season:S,name,e,desc,shots})};
+ const K3=['knight#8ae8ff','mist#dff4ff','golem#bfeaff'],K4=['clay#6aff8a','jelly#a06aff','scorp#6aff6a'],K5=['scorp#ff5a2a','sand#ff8a3a','golem#ff7a2a'],K6=['knight#ffd23f','jelly#5ad8ff','scorp#5ad8ff'],
+  K7=['sand#ffd23f','clay#e8b040','golem#ffd86a'],K8=['jelly#ff9ad8','knight#ff5ad8','mist#c08aff'],K9=['knight#bfd0ff','jelly#8a9aff','golem#9ab8ff'],K10=['knight#c04aff','scorp#c04aff','jelly#c04aff','golem#c04aff'];
+ // עונה 3
+ EP(3,'חורף שלא נגמר','❄️','האביב לא מגיע, ומלכת הכפור מגלה שהיא לא מתכוונת לוותר.','t3a',[
+  ['sensei',['narr:אחרי שקדם חזר להר, כולם חיכו לאביב. אבל האביב לא הגיע.','sensei:ארבעה פעמוני אביב מעירים את העולם כל שנה. מישהו לקח אותם.','snow:קר פה אפילו בשבילי. וזה אומר משהו.','sensei:לכו צפונה, אל הקרחון הגדול. ותשמרו אחד על השני.']],
+  ['walk',['narr:הנינג׳ות טיפסו אל הקרחון הגדול.','lava:אני אחמם את כולם. מי רוצה להתקרב?','storm:אני! אני קופא!']],
+  ['fight',K3,['rock:אבירי קרח! הם קשים כמו סלעים.','snow:אבל הם לא מכירים את הקרח כמוני.']],
+  ['vill',['v3:מי מעז להיכנס לממלכה שלי?','light:אנחנו הנינג׳ות של ההר. תחזירי את פעמוני האביב!','v3:אביב? האביב תמיד נגמר. רק החורף נשאר. לנצח.']],
+  ['cheer',['narr:מלכת הכפור החביאה את הפעמונים בארבע פינות הממלכה.','rock:אז נמצא את כולם. אחד אחד.']]]);
+ EP(3,'הפעמון בזוהר','🌌','בשמיים זוהר צפוני, ושירה מגלה שהכוח של המלכה דומה לשלה.','t3b',[
+  ['walk',['narr:בלילה, השמיים בצפון זהרו בירוק ובסגול.','storm:וואו. זה יפה יותר מכל ברק שראיתי.','snow:זה הזוהר הצפוני. סבתא שלי הייתה מספרת עליו.']],
+  ['duo','snow','lava',['lava:שירה, את בסדר? את שקטה מהרגיל.','snow:מלכת הכפור... הכוח שלה דומה לשלי. זה מפחיד אותי.','lava:הכוח שלך מגן עלינו. זה ההבדל.']],
+  ['fight',K3,['storm:הם לא נגמרים?','light:ביחד, כמו שתרגלנו!']],
+  ['art','snow',['rock:שם, על העמוד! משהו מצלצל.','snow:הפעמון הראשון. אני שומעת אותו.']],
+  ['cheer',['narr:פעמון אחד חזר, והשלג סביב ההר נמס קצת.','lava:קצת? אני עדיין לא מרגיש את האף.']]]);
+ EP(3,'הים הקפוא','🧊','הים קפא כולו, ומאיה צריכה להחזיק את הקרח בכוח האדמה.','t3c',[
+  ['walk',['narr:הים בצפון קפא כולו והפך לשביל ארוך ומבריק.','rock:אני לא אוהבת קרח. אין לי על מה לעמוד חזק.','storm:פשוט תחליקי! ככה!']],
+  ['fight',K3,['rock:הקרח נסדק! אני אחזיק אותו עם כוח האדמה. תמשיכו!']],
+  ['duo','rock','light',['light:מאיה, החזקת את כל הים לבד.','rock:לא לבד. ידעתי שתסיימו את הקרב בשבילי.']],
+  ['art','rock',['snow:הפעמון השני! בתוך קוביית קרח.','rock:אני אשבור אותה. בעדינות.']],
+  ['vill',['v3:אתם עקשנים, נינג׳ות.','light:למה את רוצה חורף לנצח?','v3:כי כשמגיע האביב... כולם הולכים.']],
+  ['cheer',['snow:היא נשמעה עצובה, לא רעה.','light:אולי היא פשוט לבד.']]]);
+ EP(3,'מערות הבדולח','💎','אלון מוביל את הצוות במערות החשוכות, עם האור שלו.','t3d',[
+  ['walk',['narr:עמוק בתוך ההר, המערות זהרו בכחול.','light:אני אוביל. האור שלי יראה לנו את הדרך.','lava:אלון מוביל? מה קרה לעולם?']],
+  ['fight',K3,['storm:אלון, הקרן הזאת הייתה מדהימה!']],
+  ['duo','light','storm',['storm:זוכר בג׳ונגל? פחדת.','light:אני עדיין מפחד לפעמים. פשוט לא נותן לפחד להחליט בשבילי.']],
+  ['art','light',['rock:הפעמון השלישי!','light:אני כבר מטפס!']],
+  ['vill',['v3:מספיק! הפעמון האחרון אצלי בארמון.','v3:בואו, אם אתם מעזים.']],
+  ['cheer',['narr:שלושה פעמונים צלצלו, והאביב התחיל לחזור לכפרים.']]]);
+ EP(3,'סוד המלכה','👑','סבא צב מספר מי הייתה מלכת הכפור לפני שהפכה לקרה.','t3c',[
+  ['sensei',['sensei:הכרתי את מלכת הכפור פעם. קראו לה אז ליבנה.','sensei:היא שמרה על החורף ונתנה לאביב לבוא בזמן. אבל כל אביב, היא נשארה לבד.','snow:אז היא לא רוצה חורף. היא רוצה חברים.']],
+  ['walk',['narr:הנינג׳ות יצאו אל ארמון הכפור.','snow:הפעם אני מדברת איתה ראשונה.']],
+  ['fight',K3,['rock:הם שומרים על הדרך לארמון!','lava:אז נעבור דרכם!']],
+  ['duo','snow','rock',['rock:את בטוחה?','snow:לא. אבל אם מישהו יכול להבין אותה, זו אני.']],
+  ['cheer',['narr:בפרק הבא: הקרב בארמון הכפור.']]]);
+ EP(3,'ארמון הכפור','🏰','הקרב בארמון, ושירה מגלה שהכוח הכי חזק הוא חברות.','t3e',[
+  ['final',['v3:הגעתם עד לכאן. אבל את הפעמון האחרון לא תקבלו!','snow:ליבנה. לא באנו לקחת. באנו להיות חברות.','v3:שקרים! כולם עוזבים כשהשלג נמס!','all:ביחד!']],
+  ['good',['v3:הפעמון מצלצל... ואני לא מרגישה לבד.','snow:את לא לבד. תבואי לבקר אותנו כל חורף.','v3:ואתם תבואו אליי כל קיץ?','lava:רק אם יש גלידה.']],
+  ['cheer@bamboo',['narr:האביב חזר להר, והחורף חזר להיות עונה, לא לנצח.','narr:ומלכת הכפור שולחת לנינג׳ות פתית שלג אחד, כל בוקר.','narr:סוף עונה 3.']]]);
+ // עונה 4
+ EP(4,'הירח שנעלם','🌑','הירח נעלם מהשמיים, ובלילה העצים מתחילים ללכת.','t4a',[
+  ['sensei',['narr:לילה אחד, הירח פשוט לא עלה.','sensei:ארבעה זרעי ירח מחזיקים את הירח בשמיים. מישהו קוטף אותם.','storm:קוטף את הירח? זה בכלל אפשרי?','sensei:ביער הלילה, הכול אפשרי.']],
+  ['walk',['narr:ביער הלילה, העצים זזו כשאף אחד לא הסתכל.','lava:העץ הזה היה פה לפני רגע?','rock:לא. והוא מסתכל עלינו.']],
+  ['fight',K4,['storm:חיילי טחב! הם מריחים כמו גשם.','light:וגם מכים כמו גשם. חזק!']],
+  ['vill',['v4:אורחים ביער שלי? באמצע הלילה?','rock:תחזיר את הירח!','v4:הירח יגדל את העצים שלי עד השמיים. ואז היער יהיה כל העולם.']],
+  ['cheer',['narr:המכשף ענף החביא את זרעי הירח עמוק ביער.','storm:אז ניכנס עמוק. ביחד.']]]);
+ EP(4,'קרחת הפטריות','🍄','אורי קופץ על פטריות ענק, ומגלה שלא תמיד צריך להיות הכי מהיר.','t4b',[
+  ['walk',['narr:בקרחת היער גדלו פטריות ענק שזהרו בוורוד.','storm:פטריות קופצות! אני ראשון!','snow:אורי, חכה! אנחנו לא יודעים מה יש שם!']],
+  ['fight',K4,['storm:טוב... אולי הייתי צריך לחכות.']],
+  ['duo','storm','snow',['snow:רצת לבד, והם הקיפו אותך.','storm:אני תמיד רוצה להגיע ראשון.','snow:ראשון זה לא חשוב. ביחד זה חשוב.']],
+  ['art','storm',['rock:זרע הירח הראשון! על הפטרייה הגבוהה.','storm:הפעם אני קופץ... אחרי שכולם מוכנים.']],
+  ['cheer',['narr:זרע אחד חזר, והירח הופיע בשמיים כמו ציפורן דקה.']]]);
+ EP(4,'הביצה הזוהרת','🐸','בביצה הערפילית רון נתקע בבוץ, וכולם צריכים לחלץ אותו.','t4c',[
+  ['walk',['narr:הביצה הייתה ירוקה, רטובה ומלאה בצפרדעים זוהרות.','lava:איכס. הנעליים שלי.','rock:רון, זה רק בוץ.','lava:בוץ זה אויב של אש!']],
+  ['fight',K4,['lava:אני תקוע! מישהו?','rock:תחזיק, אני מוציאה אותך!']],
+  ['duo','lava','rock',['lava:תודה, מאיה. הבוץ כמעט ניצח אותי.','rock:גם לגיבורים מותר להיתקע לפעמים.']],
+  ['art','lava',['snow:זרע הירח השני, על אי באמצע הביצה!','lava:הפעם אני קופץ מעל הבוץ!']],
+  ['vill',['v4:שוב אתם? היער שלי רק רוצה לגדול!','light:אבל בלי ירח, כל היצורים של הלילה הולכים לאיבוד.','v4:היצורים של הלילה? אף אחד לא חשב עליהם...']],
+  ['cheer',['light:ראיתם? הוא היסס.','rock:אולי הוא שכח בשביל מי היער קיים.']]]);
+ EP(4,'חורבות הגחליליות','🏮','מאיה ואלון מוצאים ציור עתיק שמספר מי היה המכשף ענף.','t4d',[
+  ['walk',['narr:בין העצים עמדו חורבות עתיקות, ורק גחליליות האירו אותן.','light:תראו, ציור על הקיר. מישהו שומר על היער.','rock:זה ענף. לפני הרבה שנים. הוא מחייך.']],
+  ['fight',K4,['snow:השומרים שלו חזקים יותר פה.','storm:אז אנחנו נהיה חזקים יותר מהם!']],
+  ['duo','rock','light',['light:הוא היה שומר היער. מה קרה לו?','rock:אולי הוא פחד שהיער ייעלם. ופחד גורם לנו לעשות דברים מוזרים.']],
+  ['art','rock',['storm:זרע הירח השלישי!','rock:הוא מתחת לאבן. רגע, אני מזיזה אותה.']],
+  ['cheer',['narr:שלושה זרעים חזרו. הזרע האחרון נמצא במגדל הקוצים.']]]);
+ EP(4,'הדרך למגדל','🌲','הדרך למגדל הקוצים, ושיחה עם סבא צב על פחד.','t4a',[
+  ['sensei',['sensei:כשמישהו מפחד לאבד משהו שהוא אוהב, הוא מחזיק בו חזק מדי.','light:כמו ענף והיער שלו.','sensei:בדיוק. אל תילחמו רק בו. תזכירו לו מה הוא אוהב.']],
+  ['walk',['narr:הנינג׳ות יצאו בלילה אל מגדל הקוצים.','storm:בלי לרוץ קדימה. הבנתי.']],
+  ['fight',K4,['rock:הקוצים זזים!','snow:אני אקפיא אותם. עכשיו!']],
+  ['cheer',['narr:בפרק הבא: הקרב במגדל הקוצים.']]]);
+ EP(4,'מגדל הקוצים','🌿','הקרב במגדל, וענף נזכר שהוא שומר היער.','t4e',[
+  ['final',['v4:הזרע האחרון שלי! היער יגדל עד השמיים!','rock:ענף, ראינו את הציורים. היית שומר היער.','v4:ואני עדיין שומר עליו!','light:אז תשמור גם על הלילה. ביחד!','all:ביחד!']],
+  ['good',['v4:הירח... הוא כל כך יפה. שכחתי כמה הוא יפה.','rock:היער צריך את הירח, ואת השומר שלו.','v4:אני אשמור עליו. הפעם, בלי לקטוף כלום.']],
+  ['cheer@bamboo',['narr:הירח חזר לשמיים, מלא ועגול.','narr:וביער הלילה, העצים עדיין זזים, אבל רק כדי לרקוד.','narr:סוף עונה 4.']]]);
+ // עונה 5
+ EP(5,'האדמה רועדת','🌋','הר הגעש הגדול מתעורר, ורון מרגיש את האש קוראת לו.','t5a',[
+  ['sensei',['narr:בוקר אחד, כל ההר רעד.','sensei:הר הגעש הגדול מתעורר. מלכת הגחלים רוצה שהוא יתפרץ.','sensei:רק ארבע אבני הגשם יכולות לקרר אותו.','lava:סוף סוף משימה של אש. זאת המשימה שלי!']],
+  ['walk',['narr:שדות האפר היו אפורים ושקטים.','snow:קשה לנשום פה.','lava:בשבילי זה כמו בית.']],
+  ['fight',K5,['lava:עקרבי להבה! האש שלי לא פוגעת בהם!','rock:אז נשתמש באדמה!']],
+  ['vill',['v5:נינג׳ה של אש! בוא אליי. ביחד נשרוף הכול.','lava:אני לא שורף. אני מחמם.','v5:נראה כמה זמן תחזיק.']],
+  ['cheer',['narr:בפעם הראשונה, רון לא היה בטוח בכוח שלו.']]]);
+ EP(5,'נהר הלבה','🔥','רון מגלה שהאש שלו חזקה מדי, ושירה עוזרת לו.','t5b',[
+  ['walk',['narr:נהר של לבה זרם מתחת לאבנים.','storm:לא ליפול. לא ליפול. לא ליפול.','lava:אני אוביל. לבה לא מפחידה אותי.']],
+  ['fight',K5,['lava:האש שלי יצאה חזקה מדי! כמעט פגעתי באורי!','storm:אני בסדר. רק השיער שלי קצת חם.']],
+  ['duo','lava','snow',['lava:שירה, אני מפחד מהכוח שלי.','snow:גם אני פחדתי מהקרח שלי. זוכר?','snow:כוח זה כמו נשימה. נושמים לאט.']],
+  ['art','snow',['rock:אבן הגשם הראשונה! היא קרירה!','snow:אני אתפוס אותה. היא אוהבת קרח.']],
+  ['cheer',['narr:אבן אחת חזרה, והר הגעש נרגע קצת.']]]);
+ EP(5,'גשרי האובסידיאן','🪨','גשרים שחורים מעל אגם בוער, ומאיה בונה גשר משלה.','t5c',[
+  ['walk',['narr:הגשרים היו שחורים, דקים וחמים מאוד.','rock:הגשר הזה נשבר. אני אבנה חדש.','lava:מאבן? מעל לבה?','rock:תסמוך עליי.']],
+  ['fight',K5,['rock:הגשר מחזיק! קדימה!']],
+  ['art','rock',['light:אבן הגשם השנייה!','rock:היא בסוף הגשר שבניתי. מתאים.']],
+  ['vill',['v5:אתם מקררים לי את ההר!','lava:ההר לא שלך. הוא של כולם.','v5:פעם, גם אותי אף אחד לא שאל. הם רק פחדו מהאש שלי.']],
+  ['cheer',['lava:היא מרגישה כמו שאני הרגשתי.','rock:אז אולי אתה יכול להראות לה דרך אחרת.']]]);
+ EP(5,'מקדש האש','🛕','רון לומד לשלוט בכוח שלו, ואלון לומד לסמוך עליו.','t5d',[
+  ['walk',['narr:מקדש האש עמד על צלע ההר.','light:רון, אתה בטוח שאתה בסדר?','lava:לא. אבל אני מנסה.']],
+  ['fight',K5,['lava:נשימה לאט... עכשיו!','storm:בול! רק האויבים!']],
+  ['duo','lava','light',['light:שלטת באש.','lava:כי שירה לימדה אותי. וכי אתם סומכים עליי.']],
+  ['art','lava',['snow:אבן הגשם השלישית!','lava:אני מביא אותה. בלי לשרוף כלום.']],
+  ['cheer',['narr:שלוש אבנים חזרו. האחרונה נמצאת בלוע הר הגעש.']]]);
+ EP(5,'הלילה שלפני','🌙','בלילה שלפני הקרב, רון וסבא צב מדברים על כעס.','t5a',[
+  ['sensei',['lava:סבא צב, מה אם אני אהיה כמוה?','sensei:אתה כבר שונה ממנה, רון. אתה לא לבד.','sensei:האש שלה בוערת מכעס. שלך בוערת מאהבה.']],
+  ['talk',['storm:מחר אנחנו נכנסים להר הגעש.','rock:ואנחנו יוצאים ממנו. כולנו.','lava:ועם ארוחת בוקר.']],
+  ['fight',K5,['snow:אפילו בלילה הם לא נחים.']],
+  ['cheer',['narr:בפרק הבא: לוע הר הגעש.']]]);
+ EP(5,'לוע הר הגעש','🔥','הקרב בלוע הר הגעש, ומלכת הגחלים בוחרת לברוח.','t5e',[
+  ['final',['v5:ההר יתפרץ, ואף אחד לא יעצור אותו!','lava:אני לא נלחם באש שלך. אני מקרר אותה.','v5:אף אחד לא יכול לקרר אותי!','all:ביחד!']],
+  ['flee',['v5:לא... האבנים... ההר נרדם!','lava:זה לא חייב להיגמר ככה. אפשר לחמם בלי לשרוף.','v5:עוד נתראה, נינג׳ה של אש. אולי.']],
+  ['cheer@bamboo',['narr:הר הגעש נרדם, ובכפרים ירד גשם קר ונעים.','sensei:רון, היום למדת את השיעור הכי קשה. לשלוט בעצמך.','narr:סוף עונה 5.']]]);
+ // עונה 6
+ EP(6,'הביצים שנגנבו','🥚','דרקונית ענקית נוחתת על ההר, ומבקשת עזרה.','t6a',[
+  ['sensei',['narr:בוקר אחד, דרקונית ענקית נחתה ליד המקדש.','sensei:היא אומרת שארבע הביצים שלה נגנבו. על ידי פיראט בשם קפטן סנפיר.','light:אנחנו נמצא אותן. מבטיחים.']],
+  ['fly',['storm:הדרקונים שלנו חוזרים לפעולה!','snow:פתית, את מוכנה?','rock:גוש, בבקשה אל תפיל אותי.']],
+  ['walk',['narr:הם נחתו בחוף הצדפים.','lava:חוף! חול! שמש!','rock:רון, אנחנו במשימה.']],
+  ['fight',K6,['storm:אבירי זהב! אלה המלחים של קפטן סנפיר!']],
+  ['vill',['v6:אהוי, נינג׳ות! באתם לבקר?','light:תחזיר את הביצים!','v6:הביצים שלי! כל פיראט צריך דרקון משלו!']],
+  ['cheer',['narr:קפטן סנפיר החביא את הביצים בארבעה מקומות.']]]);
+ EP(6,'שונית האלמוגים','🪸','מתחת לים, שירה ומאיה מחפשות את הביצה הראשונה.','t6b',[
+  ['walk',['narr:בעזרת הקרח של שירה, הנינג׳ות ירדו לשונית.','snow:זה כמו בעונה 2. רק עם יותר צבעים.','lava:ועם אותם מים שאני לא אוהב.']],
+  ['fight',K6,['rock:המדוזות הכחולות! אל תיגעו!']],
+  ['art','snow',['storm:ביצה! בתוך האלמוג!','snow:היא חמה. מישהו שם בפנים זז.']],
+  ['cheer',['narr:ביצה אחת חזרה לאמא שלה.','light:עוד שלוש.']]]);
+ EP(6,'סיפון הסערה','⛵','אורי נלחם על סיפון הספינה בלב הסערה.','t6c',[
+  ['fly',['narr:הדרקונים טסו לתוך הסערה.','storm:ברקים! אני בבית!']],
+  ['fight',K6,['storm:הסיפון רטוב, אבל אני מהיר יותר!']],
+  ['duo','storm','light',['light:טסת ישר לתוך הברקים.','storm:כי ידעתי שאתה מאחוריי.']],
+  ['art','storm',['rock:הביצה השנייה, על התורן!','storm:כבר עולה!']],
+  ['vill',['v6:עצרו! אלה הביצים היחידות שלי!','light:למה אתה כל כך רוצה דרקון?','v6:כי כל החיים הייתי לבד בים. דרקון היה חבר שלי לתמיד.']],
+  ['cheer',['light:הוא לא גנב. הוא פשוט בודד.']]]);
+ EP(6,'המערבולת','🌀','מערבולת ענקית שומרת על הביצה השלישית.','t6d',[
+  ['walk',['narr:באמצע הים הסתובבה מערבולת ענקית.','rock:אם ניפול לשם, לא נצא.','lava:אז לא ניפול.']],
+  ['fight',K6,['snow:הם מושכים אותנו לכיוון המים!']],
+  ['art','rock',['light:הביצה השלישית!','rock:אני אחזיק את האדמה, אתם תפסו אותה!']],
+  ['talk',['light:אולי אפשר לעזור לקפטן סנפיר בלי לתת לו את הביצים.','storm:איך?','light:יש לי רעיון.']],
+  ['cheer',['narr:בפרק הבא: אי הסערה.']]]);
+ EP(6,'הרעיון של אלון','💡','אלון מבקש מהדרקונית משהו מפתיע.','t6a',[
+  ['talk@bamboo',['light:מה אם הדרקונית תסכים שקפטן סנפיר יבקר את הגורים?','sensei:חברות לא לוקחים. מציעים.','storm:אז נציע לו.']],
+  ['fly',['narr:הנינג׳ות טסו אל אי הסערה.','rock:אני עדיין לא מסתכלת למטה.']],
+  ['fight',K6,['lava:אחרונים לפני האי!']],
+  ['cheer',['narr:בפרק הבא: הקרב באי הסערה.']]]);
+ EP(6,'אי הסערה','⛈️','הקרב באי הסערה, וקפטן סנפיר מקבל משהו שלא ציפה לו.','t6e',[
+  ['final',['v6:הביצה האחרונה שלי!','light:קפטן, הדרקונית מזמינה אותך לבקר את הגורים. כל שבוע.','v6:לבקר? אף אחד אף פעם לא הזמין אותי לשום מקום.','all:ביחד!']],
+  ['good',['v6:הביצה... היא בוקעת!','v6:דרקון קטן! והוא מחייך אליי!','light:עכשיו יש לך חברים. הוא, ואנחנו.']],
+  ['cheer@bamboo',['narr:ארבעה דרקונים קטנים בקעו על ההר.','narr:וקפטן סנפיר מגיע לבקר כל שבוע, עם דגים טריים.','narr:סוף עונה 6.']]]);
+ // עונה 7
+ EP(7,'מגע הזהב','👑','פרחים בכפר הופכים לזהב, וכולם בטוחים שזה נפלא.','t7a',[
+  ['sensei',['narr:בכפר שליד ההר, הכול התחיל להפוך לזהב.','lava:זהב? זה מעולה!','sensei:עד שגם הלחם יהפוך לזהב, רון.','lava:אוי. זה פחות מעולה.']],
+  ['walk',['narr:הדרך הובילה לדיונות של חול זהוב.','rock:אפילו החול נוצץ.']],
+  ['fight',K7,['storm:רוחות חול מזהב! הן כבדות!']],
+  ['vill',['v7:ברוכים הבאים לממלכה הזהובה שלי!','snow:אתה הופך הכול לזהב. גם פרחים, גם בתים.','v7:זהב לא נובל. זהב לא נשבר. זהב נשאר לתמיד.']],
+  ['cheer',['narr:הקיסר הזהוב מחפש את ארבעת מפתחות השמש.']]]);
+ EP(7,'הקניון האדום','🏞️','בקניון העמוק, מאיה מוצאת חבר אבן ישן.','t7b',[
+  ['walk',['narr:הקניון היה אדום ועמוק.','rock:אני מרגישה את האבנים פה. הן עתיקות מאוד.']],
+  ['fight',K7,['rock:הקירות עוזרים לי!']],
+  ['art','rock',['storm:מפתח השמש הראשון!','rock:הוא היה בתוך הסלע. הסלע נתן לי אותו.']],
+  ['cheer',['narr:מפתח אחד חזר.','lava:עוד שלושה. ואז אני רוצה ארוחה. לא מזהב.']]]);
+ EP(7,'נווה המדבר','🌴','מנוחה בנווה המדבר, ושיחה על דברים שאי אפשר לקנות.','t7c',[
+  ['walk',['narr:באמצע החול הופיע נווה מדבר ירוק.','snow:מים! סוף סוף!']],
+  ['talk',['storm:אם היה לי זהב, הייתי קונה את הדרקון הכי מהיר.','light:אבל רעם כבר הכי מהיר. והוא חבר שלך.','rock:יש דברים שזהב לא יכול לקנות.']],
+  ['fight',K7,['lava:המנוחה נגמרה!']],
+  ['art','light',['snow:המפתח השני, ליד המעיין!','light:תפסתי!']],
+  ['vill',['v7:עוד מפתח שלי נגנב!','light:למה אתה צריך את כל העולם בזהב?','v7:כי פעם הכול נשבר לי. הכול. וזהב לא נשבר.']],
+  ['cheer',['snow:הוא פוחד לאבד דברים.','light:כמו ענף. כמו ליבנה.']]]);
+ EP(7,'מקדש השמש','☀️','שירה מגלה מה קרה לקיסר הזהוב לפני שנים.','t7d',[
+  ['walk',['narr:במקדש השמש, הקירות סיפרו סיפור.','snow:תראו. ילד עם צעצוע. הצעצוע נשבר והוא בוכה.','rock:ואז... הוא הופך את הצעצוע לזהב.']],
+  ['fight',K7,['storm:השומרים פה הכי חזקים!']],
+  ['art','snow',['lava:המפתח השלישי!','snow:אני מקפיאה את השומר ולוקחת אותו.']],
+  ['cheer',['narr:שלושה מפתחות. האחרון בפירמידה הזהובה.']]]);
+ EP(7,'מה שחשוב','💛','הנינג׳ות מכינים מתנה לקיסר הזהוב.','t7a',[
+  ['talk@bamboo',['light:מה אם ניתן לו משהו שלא נשבר? אבל לא מזהב.','rock:כמו מה?','snow:כמו זיכרון. ציור של כולנו ביחד.']],
+  ['walk',['narr:הנינג׳ות יצאו אל הפירמידה.','lava:עם הציור. ועם כריך. לא מזהב.']],
+  ['fight',K7,['storm:עוד קצת!']],
+  ['cheer',['narr:בפרק הבא: הפירמידה הזהובה.']]]);
+ EP(7,'הפירמידה הזהובה','🔺','הקרב בפירמידה, והקיסר מקבל מתנה שלא נשברת.','t7e',[
+  ['final',['v7:המפתח האחרון! ואז כל העולם יהיה זהב!','snow:הבאנו לך מתנה. ציור של חברים.','v7:ציורים נקרעים!','light:אבל חברים לא. ביחד!','all:ביחד!']],
+  ['good',['v7:הזהב... הוא נמס. והפרחים חוזרים.','v7:והציור... אפשר לשמור אותו?','rock:בטח. ואם הוא ייקרע, נצייר חדש. ביחד.']],
+  ['cheer@bamboo',['narr:הכפר חזר לצבעים שלו.','narr:והקיסר הזהוב מצייר עכשיו כל יום, בכל הצבעים חוץ מזהב.','narr:סוף עונה 7.']]]);
+ // עונה 8
+ EP(8,'שינה עמוקה','😴','כל ההר נרדם, והנינג׳ות מתעוררים בעולם החלומות.','t8a',[
+  ['sensei',['narr:לילה אחד, כל ההר נרדם ולא התעורר.','sensei:אני... כל כך עייף... מצאו את כוכבי החלום...','storm:סבא צב? סבא צב!']],
+  ['walk',['narr:הנינג׳ות פתחו את העיניים בעולם ורוד ורך.','lava:העננים פה מריחים כמו סוכריות!','rock:אנחנו בתוך חלום.']],
+  ['fight',K8,['snow:האויבים פה עשויים מסיוטים!']],
+  ['vill',['v8:מי נתן לכם להיכנס לחלומות שלי?','light:תחזיר את כוכבי החלום!','v8:אם אף אחד לא יחלום, אף אחד לא יפחד.']],
+  ['cheer',['narr:נסיך הסיוטים החביא ארבעה כוכבי חלום.']]]);
+ EP(8,'גשר הקשת','🌈','על גשר הקשת, אורי מגלה ממה הוא הכי מפחד.','t8b',[
+  ['walk',['narr:גשר בכל צבעי הקשת נמתח מעל השמיים.','storm:אני לא מפחד מגבהים. אני לא מפחד מגבהים.','snow:אורי, אתה מפחד מגבהים?']],
+  ['fight',K8,['storm:טוב, אולי קצת.']],
+  ['duo','storm','rock',['rock:כולנו מפחדים ממשהו.','storm:אני מפחד שיום אחד אני לא אהיה מספיק מהיר כדי להציל אתכם.','rock:אז נציל אחד את השני.']],
+  ['art','storm',['light:כוכב החלום הראשון!','storm:בקצה הגשר. אני הולך... לאט.']],
+  ['cheer',['narr:כוכב אחד נדלק, ובהר מישהו חייך בשינה.']]]);
+ EP(8,'הגן ההפוך','🙃','בגן ההפוך הכול הפוך, ורון ושירה מחליפים כוחות.','t8c',[
+  ['walk',['narr:בגן ההפוך העצים גדלו למטה והשמיים היו סגולים.','lava:למה קר לי?','snow:ולמה חם לי?','rock:החלום החליף לכם את הכוחות!']],
+  ['fight',K8,['lava:קרח! אני זורק קרח!','snow:זה מוזר. ונחמד.']],
+  ['art','lava',['light:כוכב החלום השני!','lava:עם קרח, אני מחליק עד אליו!']],
+  ['vill',['v8:אתם צוחקים בתוך הסיוט שלי?','lava:כי גם בסיוט יש חברים.','v8:לי... אין אף אחד בחלומות. רק חושך.']],
+  ['cheer',['snow:הוא מפחד מהחושך בעצמו.']]]);
+ EP(8,'ארמון המראות','🪞','בארמון המראות, כל נינג׳ה פוגש את עצמו.','t8d',[
+  ['walk',['narr:בארמון המראות, כל מראה הראתה משהו אחר.','light:במראה שלי אני פוחד.','rock:ובשלי אני לבד.']],
+  ['fight',K8,['storm:אל תסתכלו במראות! תסתכלו אחד על השני!']],
+  ['duo','light','rock',['rock:המראה שיקרה. אני לא לבד.','light:וגם אני לא פוחד. לא כשאתם פה.']],
+  ['art','light',['snow:כוכב החלום השלישי!','light:הוא מאחורי המראה שלי. אני שובר אותה.']],
+  ['cheer',['narr:שלושה כוכבים דלקו. הרביעי בממלכת הסיוטים.']]]);
+ EP(8,'פנס קטן','🏮','הנינג׳ות מכינים לנסיך מתנה שמאירה בחושך.','t8a',[
+  ['talk',['light:הוא מפחד מהחושך. מה אם ניתן לו אור משלו?','rock:פנס קטן. כמו הפנסים של סבא צב.','lava:ואני אדליק אותו.']],
+  ['fight',K8,['snow:הם מנסים לעצור אותנו!']],
+  ['cheer',['narr:בפרק הבא: ממלכת הסיוטים.']]]);
+ EP(8,'ממלכת הסיוטים','🌙','הקרב בממלכת הסיוטים, ונסיך הסיוטים מקבל פנס.','t8e',[
+  ['final',['v8:הכוכב האחרון שלי! בלעדיו, אף אחד לא יחלום!','light:הבאנו לך פנס. כדי שגם לך לא יהיה חושך.','v8:אור... בשבילי?','all:ביחד!']],
+  ['good',['v8:הפנס דולק. והחושך... לא מפחיד יותר.','v8:אולי גם אני אחלום הלילה. חלום טוב.','light:חלומות טובים, נסיך.']],
+  ['cheer@bamboo',['narr:ההר התעורר, וכולם זכרו חלום מתוק.','sensei:חלמתי שאכלתי עוגה. רון, אכלת לי את העוגה?','lava:זה היה רק חלום! כנראה.','narr:סוף עונה 8.']]]);
+ // עונה 9
+ EP(9,'כוכבים נופלים','🌠','כוכבים נופלים מהשמיים, והנינג׳ות טסים עד הירח.','t9a',[
+  ['sensei',['narr:בכל לילה, עוד כוכב נפל מהשמיים.','sensei:אם כל הכוכבים ייפלו, הלילה יהיה שחור לתמיד.','storm:אז נטוס לשמיים ונחזיר אותם!']],
+  ['fly',['narr:הדרקונים טסו גבוה, גבוה מתמיד.','snow:אני רואה את ההר. הוא כל כך קטן.','rock:אמרתי שאני לא מסתכלת למטה!']],
+  ['walk',['narr:הם נחתו על פני הירח.','lava:אין פה אוכל. בכלל.']],
+  ['fight',K9,['light:אבירי כוכבים!']],
+  ['vill',['v9:באתם עד לכאן? אני אוסף את הכוכבים.','light:למה?','v9:כי מישהו גדול ממני מבקש אותם. מישהו שמתעורר.']],
+  ['cheer',['narr:מי מבקש את הכוכבים? ולמה?']]]);
+ EP(9,'שדה המטאורים','☄️','רון ומאיה קופצים בין מטאורים בוערים.','t9b',[
+  ['walk',['narr:בשדה המטאורים, סלעים בוערים עפו לכל עבר.','lava:סלעים ואש. זה בדיוק אנחנו, מאיה.','rock:אז בוא נראה להם.']],
+  ['fight',K9,['rock:סלע!','lava:ואש!']],
+  ['art','lava',['storm:כוכב נופל, בתוך המטאור!','lava:אני מחמם את הסלע, מאיה פותחת אותו.']],
+  ['cheer',['narr:כוכב אחד חזר לשמיים.']]]);
+ EP(9,'הערפילית הסגולה','🌌','שירה מקשיבה לשיר של הכוכבים.','t9c',[
+  ['walk',['narr:הערפילית הייתה סגולה ונוצצת.','snow:הכוכבים שרים. אתם שומעים?','lava:זה כמו הרסיס מהעונה השנייה!']],
+  ['fight',K9,['snow:מדוזות חלל! אני מקפיאה אותן!']],
+  ['art','snow',['light:עוד כוכב!','snow:הוא שר הכי חזק.']],
+  ['vill',['v9:מספיק! הצל הקדמון כבר מתעורר.','storm:מה זה הצל הקדמון?','v9:החושך הראשון. זה שממנו נולד כל צל. גם אדון הערפל. גם רוזן הצללים.']],
+  ['cheer',['rock:אם הוא מתעורר... אנחנו נצטרך עזרה.']]]);
+ EP(9,'גשרי השביט','💫','על זנב של שביט, אלון מבין מה צריך לעשות.','t9d',[
+  ['walk',['narr:שביט ענק עבר בשמיים, והזנב שלו היה גשר.','light:אני חושב שהבנתי. הצל הקדמון רוצה את האור של הכוכבים.','snow:ולכן הם נופלים.']],
+  ['fight',K9,['storm:הגשר מתפרק!']],
+  ['art','light',['rock:הכוכב השלישי!','light:אור לאור.']],
+  ['cheer',['narr:שלושה כוכבים חזרו. האחרון במצודת הכוכבים.']]]);
+ EP(9,'מכתב מההר','✉️','סבא צב שולח לנינג׳ות הודעה דחופה.','t9a',[
+  ['talk',['narr:דרקון קטן הביא מכתב מההר.','light:מסבא צב: ההר רועד. משהו מתעורר מתחתיו.','rock:אז ננצח את אדון הכוכבים ונחזור מהר.']],
+  ['fight',K9,['lava:אין זמן!']],
+  ['cheer',['narr:בפרק הבא: מצודת הכוכבים.']]]);
+ EP(9,'מצודת הכוכבים','🌟','הקרב במצודה, ואדון הכוכבים בורח אל הצל.','t9e',[
+  ['final',['v9:הכוכב האחרון שלי, והצל הקדמון יתעורר!','light:הכוכבים לא שייכים לאף אחד!','v9:הכול שייך לחושך, בסוף!','all:ביחד!']],
+  ['flee',['v9:הכוכבים... חוזרים לשמיים!','v9:זה לא משנה. הצל הקדמון כבר ער!','storm:הוא בורח אל ההר!']],
+  ['cheer@bamboo',['narr:הכוכבים חזרו לשמיים. אבל מתחת להר, משהו פקח עיניים.','sensei:העונה הבאה תהיה הקשה מכולן.','narr:סוף עונה 9.']]]);
+ // עונה 10
+ EP(10,'הצל הקדמון','🌑','הצל הקדמון מתעורר מתחת להר, וסבא צב מספר את הסיפור הכי עתיק.','t10a',[
+  ['sensei@t10a',['narr:היער שבו הכול התחיל נצבע בסגול.','sensei:לפני כל הדברים, היה צל אחד. ממנו נולדו אדון הערפל, רוזן הצללים וכל החושך.','sensei:הוא ישן מתחת להר אלפי שנים. ועכשיו הוא ער.','light:איך מנצחים את החושך הראשון?','sensei:עם האור הראשון. האור שבתוככם.']],
+  ['walk',['narr:הנינג׳ות הלכו ביער שהם מכירים, שנראה עכשיו זר.','storm:פה התאמנו ביום הראשון.','rock:ופה נגן עליו.']],
+  ['fight',K10,['lava:הצללים חזקים יותר מאי פעם!']],
+  ['vill',['v10:חמישה נינג׳ות קטנים. כמו כוכבים קטנים לפני הלילה.','light:גם כוכב קטן מאיר.','v10:לא לאורך זמן.']],
+  ['cheer',['narr:הצל הקדמון מחפש את חמש אבני הלב של ההר.']]]);
+ EP(10,'נהר הלילה','🌊','הנהר מהעונה הראשונה זורם בחושך, ושירה מוצאת את אבן הלב הראשונה.','t10b',[
+  ['walk',['narr:נהר הדובדבן זרם עכשיו בלילה.','snow:פה התחלנו. זוכרים?','lava:זוכר שנפלתי למים.']],
+  ['fight',K10,['storm:הם בכל מקום!']],
+  ['art','snow',['rock:אבן הלב הראשונה!','snow:היא פועמת. כמו לב.']],
+  ['cheer',['narr:אבן אחת הודלקה. אבל הצל רק התחזק.']]]);
+ EP(10,'חברים ישנים','🤝','כשהמצב נראה אבוד, חברים מכל העונות מגיעים לעזור.','t10c',[
+  ['walk',['narr:בפסגת הסערה, הצללים הקיפו את הנינג׳ות.','rock:הם רבים מדי.','storm:אנחנו רק חמישה.']],
+  ['fight',K10,['light:אנחנו לא נעמוד בזה לבד...']],
+  ['allies',['kedem:אתם לא לבד.','v3:אף פעם לא הייתם.','v6:קפטן סנפיר והדרקונים שלו, לשירותכם!','v7:והבאתי צבעים. לא זהב.','light:באתם... כולכם באתם!'],['v3','v6','v7']],
+  ['art','rock',['storm:אבן הלב השנייה!','rock:עכשיו, עם כולם, אפשר.']],
+  ['cheer',['narr:כל מי שהנינג׳ות עזרו לו, בא לעזור להם.']]]);
+ EP(10,'שורשי ההר','🌳','עמוק בשורשי ההר, הנינג׳ות מדליקים עוד שתי אבני לב.','t10d',[
+  ['walk',['narr:עמוק מתחת להר, השורשים זהרו בסגול.','lava:פה הוא ישן אלפי שנים?','snow:אני מרגישה אותו נושם.']],
+  ['fight',K10,['rock:כולם ביחד!']],
+  ['art','lava',['light:אבן הלב השלישית!','lava:חם, אבל טוב.']],
+  ['art','storm',['rock:והרביעית!','storm:מהר כמו ברק!']],
+  ['vill',['v10:ארבע אבנים. אבל החמישית בתוך הלב שלי.','light:אז נבוא אליך.','v10:בואו. כולכם.']],
+  ['cheer',['narr:בפרק הבא, הקרב האחרון.']]]);
+ EP(10,'הלילה הארוך','🕯️','בלילה לפני הקרב, הנינג׳ות נזכרים בכל המסע.','t10a',[
+  ['sensei',['sensei:עשר עונות. ראיתי אתכם גדלים.','storm:בעונה הראשונה לא האמנתי שאלון יהיה אמיץ.','light:ובעונה הראשונה לא האמנתי שאורי יחכה למישהו.','rock:רון למד לשלוט באש.','lava:ומאיה למדה שהיא לא לבד.','snow:ואני למדתי שקרח יכול לחבק.']],
+  ['talk',['sensei:מחר, תזכרו את זה. כל זה. זה האור שלכם.','all:ביחד!']],
+  ['cheer',['narr:בפרק הבא: פסגת האגדות.']]]);
+ EP(10,'פסגת האגדות','🔮','הקרב האחרון של כל המסע.','t10e',[
+  ['final',['v10:הגעתם עד הסוף, נינג׳ות. החושך תמיד חוזר!','light:אז גם האור. בכל פעם מחדש.','rock:ובכל פעם, נהיה פה.','all:ביחד!']],
+  ['gone',['v10:האור... הוא חזק מדי... מאיפה?','light:מכל החברים שלנו. מכל מי שלמדנו לאהוב.','v10:אז אולי... גם אני אוכל לנוח.']],
+  ['allies@t10e',['kedem:זה נגמר?','sensei:החושך הראשון סוף סוף נרדם. בשלום.','v3:אז אפשר לחגוג?','lava:רק אם יש גלידה!'],['v3','v6','v7','v8']],
+  ['cheer@bamboo',['narr:האבן החמישית נדלקה, וכל ההר זהר באור זהוב.','sensei:אתם כבר לא נינג׳ות צעירים. אתם האגדה של ההר.','narr:וחמשת החברים? הם עדיין מתאמנים כל בוקר. ורון עדיין אוכל.','narr:סוף עונה 10. תודה שצפיתם באגדות ההר!']]]);
+}
+
 EPIS.forEach(e=>e.season=e.season||1);{const cnt={};EPIS.forEach(e=>{cnt[e.season]=(cnt[e.season]||0)+1;e.n=cnt[e.season]})}
 
 /* ================= לולאה ================= */
