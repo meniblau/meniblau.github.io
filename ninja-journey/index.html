@@ -67,6 +67,7 @@ button{font:inherit;cursor:pointer}
 @media (max-width:560px){.chip,.hb{font-size:14px;padding:5px 8px}#hLvl{display:none}.pn{padding:16px 12px}.card .e{font-size:30px}.grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-height:520px){#joy{width:120px;height:120px}#btns{transform:scale(.85);transform-origin:right bottom}.pn{padding:12px}.pn h1{font-size:30px}}
 #sub{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(860px,94vw);background:#0b0812d9;border-radius:14px;padding:10px 18px;font-size:clamp(17px,2.6vw,24px);line-height:1.45;text-align:center;z-index:12;opacity:0;transition:opacity .25s;pointer-events:none;text-shadow:0 2px 3px #000}
+#lbox i{position:fixed;left:0;right:0;height:7vh;background:#000;z-index:11;pointer-events:none;transition:transform .8s}#lbox i:first-child{top:0;transform:translateY(-100%)}#lbox i:last-child{bottom:0;transform:translateY(100%)}#lbox.on i{transform:none}
 #sub.on{opacity:1}#sub b{margin-inline-end:6px}
 #ttl{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);text-align:center;font-size:clamp(30px,6vw,56px);font-weight:900;z-index:13;opacity:0;transition:all .6s;pointer-events:none;text-shadow:0 4px 0 #0008,0 0 26px #ff9a3c;white-space:nowrap}
 #ttl small{display:block;font-size:.42em;color:#ffcf8a;letter-spacing:1px}#ttl.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -91,6 +92,7 @@ button{font:inherit;cursor:pointer}
  <div id="joy"><div id="knob"></div></div>
  <div id="btns"><button data-k="jump">⤒</button><button data-k="attack">⚔️</button><button data-k="star">✴️</button><button data-k="dash">💨</button><button data-k="power" id="bPow">⚡</button><button data-k="spin">🌪️</button></div>
 </div>
+<div id="lbox"><i></i><i></i></div>
 <div id="sub"></div>
 <div id="ttl"></div>
 <div id="sctl" hidden><div class="pb"><i id="sPrg"></i></div><a class="hb" href="../" title="דף הבית">🏠</a><button class="hb" id="sList" title="כל הפרקים">📺</button><button class="hb" id="sPrev" title="סצנה קודמת">⏮</button><button class="hb" id="sPlay" title="עצירה והמשך">⏸</button><button class="hb" id="sNext" title="סצנה הבאה">⏭</button><button class="hb" id="sTts" title="קריינות" hidden>🗣️</button><button class="hb" id="sSnd" title="צלילים">🔊</button></div>
@@ -193,9 +195,13 @@ const SFX={jump:()=>tone(380,.16,'triangle',.13,700),dbl:()=>{tone(560,.18,'tria
  dash:()=>{noise(.22,.22,1800,0,.5);tone(300,.2,'sine',.06,900)},cp:()=>[0,4,7,12].forEach((n,i)=>tone(523*2**(n/12),.25,'triangle',.11,0,i*.08)),
  scroll:()=>[0,4,7,11,14].forEach((n,i)=>tone(660*2**(n/12),.3,'sine',.11,0,i*.07)),win:()=>[0,4,7,12,7,12,16].forEach((n,i)=>tone(440*2**(n/12),.4,'triangle',.13,0,i*.12)),
  boom:()=>{tone(90,.6,'sine',.3,35);noise(.5,.3,300)},bossHit:()=>{tone(150,.3,'square',.15,60);noise(.3,.3,1200)},wave:()=>tone(120,.5,'sawtooth',.08,60),orb:()=>tone(700,.25,'sine',.06,300),fall:()=>noise(.4,.15,300)};
-function music(){if(!AC||!MUS)return;const bpm=MODE=='play'?96:80,st=60/bpm/2;while(musT<AC.currentTime+.4){const i=musStep%32,base=W&&W.T?W.T.key:146.8;
+function themeSong(){if(!AC)return;const M=[[0,1],[4,1],[7,1],[9,2],[7,1],[4,1],[7,2],[12,1],[9,1],[7,1],[4,1],[2,2],[4,1],[7,1],[9,1],[12,1],[14,2],[12,1],[9,1],[12,4]],b=293.7,q=.19;let t=0;
+ for(const [n,l] of M){tone(b*2**(n/12),q*l*1.6,'triangle',.13,0,t);tone(b*2**(n/12)/2,q*l*1.2,'sine',.07,0,t);if(l>=2)noise(.12,.12,5000,t,2);t+=q*l}
+ for(let i=0;i<Math.floor(t/q/2);i++){tone(110,.2,'sine',.22,45,i*q*2);if(i%2)noise(.1,.14,1800,i*q*2+q,.8)}tone(b*4,1.4,'sine',.08,0,t-q*4);noise(.9,.18,3000,t-q*4,.5)}
+const serFight=()=>MODE=='series'&&SER&&!SER.pause&&SER.fight;
+function music(){if(!AC||!MUS)return;const bpm=MODE=='play'||serFight()?(MODE=='play'?96:112):80,st=60/bpm/2;while(musT<AC.currentTime+.4){const i=musStep%32,base=W&&W.T?W.T.key:146.8;
  if(i%8==0){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=base/2;g.gain.setValueAtTime(0,musT);g.gain.linearRampToValueAtTime(.18,musT+.05);g.gain.exponentialRampToValueAtTime(.001,musT+st*8);o.connect(g);g.connect(MUS);o.start(musT);o.stop(musT+st*8+.1)}
- if(MODE=='play'&&(i%8==0||i%8==5)){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(110,musT);o.frequency.exponentialRampToValueAtTime(45,musT+.18);g.gain.setValueAtTime(i%8==0?.35:.18,musT);g.gain.exponentialRampToValueAtTime(.001,musT+.25);o.connect(g);g.connect(MUS);o.start(musT);o.stop(musT+.3)}
+ if((MODE=='play'||serFight())&&(i%8==0||i%8==5||(serFight()&&i%4==2))){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(110,musT);o.frequency.exponentialRampToValueAtTime(45,musT+.18);g.gain.setValueAtTime(i%8==0?.35:.18,musT);g.gain.exponentialRampToValueAtTime(.001,musT+.25);o.connect(g);g.connect(MUS);o.start(musT);o.stop(musT+.3)}
  const h=Math.sin(musStep*1.7)*.5+Math.sin(musStep*.37)*.5;if((i%2==0&&Math.abs(h)>.15)||i%8==3){const deg=Math.floor((h+1)*4.99)%10,n=SCALE[deg%5]+12*Math.floor(deg/5);const f=base*2*2**(n/12),o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,musT);g.gain.linearRampToValueAtTime(.16,musT+.005);g.gain.exponentialRampToValueAtTime(.001,musT+.7);o.connect(g);g.connect(MUS);o.start(musT);o.stop(musT+.8)}
  musT+=st;musStep++}}
 
@@ -1099,7 +1105,7 @@ function serUpdA(a,dt){const m=a.m;a.t+=dt;a.atkT=Math.max(0,a.atkT-dt);a.cheerT
   else if(a.who=='scorp'){m.tail.rotation.x=Math.sin(a.t*4)*.2}else if(a.who=='clay'||a.who=='knight'){m.b.position.y=a.speed>.5?Math.abs(Math.sin(a.t*9))*.06:0}else if(a.who=='sand'){m.b.rotation.y+=dt*6}else if(a.who=='jelly'){m.b.position.y=.3+Math.sin(a.t*2)*.3;m.ts.forEach((t,i)=>t.rotation.x=Math.sin(a.t*4+i)*.3)}}}
 function serBuild(){const E=EPIS[SER.ep],sh=E.shots[SER.shot];if(SER.set!==sh.set||sh.fresh){if(W)clearWorld();serStage(sh.set)}
  else{for(const k in SER.A){const a=SER.A[k];W.group.remove(a.m.g);if(a.m.shadow)W.group.remove(a.m.shadow);if(a.tor)W.group.remove(a.tor)}SER.proj.forEach(p=>W.group.remove(p.m))}
- SER.A={};SER.proj=[];SER.t=0;SER.ei=0;SER.cut=true;SER.shake=0;const {ev,cams}=shotCtx(sh);SER.ev=ev;SER.cams=cams;SER.dur=sh.d;if(W.iceWall)W.iceWall.visible=sh.wall!==false;
+ SER.A={};SER.proj=[];SER.t=0;SER.ei=0;SER.cut=true;SER.shake=0;const {ev,cams}=shotCtx(sh);SER.ev=ev;SER.cams=cams;SER.dur=sh.d;SER.fight=sh.fight??/brawl|slash|spin\(|power\(/.test(sh.f.toString());if(W.iceWall)W.iceWall.visible=sh.wall!==false;
  while(SER.ei<SER.ev.length&&SER.ev[SER.ei][0]<=0){SER.ev[SER.ei][1]();SER.ei++}serCam(0);$('#sub').classList.remove('on');serProg()}
 function serProg(){const E=EPIS[SER.ep];const tot=E.shots.reduce((s,x)=>s+x.d,0),done=E.shots.slice(0,SER.shot).reduce((s,x)=>s+x.d,0)+SER.t;$('#sPrg').style.width=(done/tot*100)+'%'}
 function serUpdate(dt){if(!SER||SER.pause)return;SER.t+=dt;
@@ -1112,12 +1118,12 @@ function serUpdate(dt){if(!SER||SER.pause)return;SER.t+=dt;
 function serNext(d){const E=EPIS[SER.ep];const n=SER.shot+d;if(n<0)return;if(n>=E.shots.length){serEnd();return}SER.shot=n;serBuild()}
 function serPlay(ep){au();closePanel();MODE='series';if(!SER)SER={A:{},proj:[],ev:[],cams:[],set:null,tts:SV.tts!==false,voice:null};SER.ep=ep;SER.shot=0;SER.pause=false;SER.set=null;
  const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];SER.voice=vs.find(v=>/^he/i.test(v.lang))||null;$('#sTts').hidden=!SER.voice;$('#sTts').textContent=SER.tts?'🗣️':'🤐';
- $('#sctl').hidden=false;$('#sPlay').textContent='⏸';serBuild();const E=EPIS[ep];$('#ttl').innerHTML=`<small>אגדות ההר · עונה ${E.season} · פרק ${E.n}</small>${E.e} ${E.name}`;$('#ttl').classList.add('on');SER.ttlT=3.2}
+ $('#sctl').hidden=false;$('#sPlay').textContent='⏸';$('#lbox').classList.add('on');serBuild()}
 function serEnd(){SER.pause=true;try{speechSynthesis.cancel()}catch(e){}$('#sub').classList.remove('on');SV.seen=SV.seen||{};SV.seen[SER.ep]=1;save();const ep=SER.ep,last=ep==EPIS.length-1;
  const fin=last||EPIS[ep+1].season!=EPIS[ep].season;panel(`<div style="font-size:50px">${EPIS[ep].e}</div><h2>סוף פרק ${EPIS[ep].n}: ${EPIS[ep].name}</h2>${fin?`<p class="sub">סוף עונה ${EPIS[ep].season}! ${last?'תודה שצפיתם באגדות ההר 🎉':`עונה ${EPIS[ep+1].season}, ${SEASONS[EPIS[ep+1].season].name}, כבר מחכה לכם.`}</p>`:''}${last?'':`<p>בפרק הבא: ${EPIS[ep+1].e} ${EPIS[ep+1].name}</p>`}
  ${last?'':'<button class="btn" id="nx">▶ לפרק הבא</button>'}<button class="btn alt" id="ag">🔁 שוב</button><button class="btn alt" id="ls">📺 כל הפרקים</button><a class="btn alt" href="./" style="text-decoration:none">🎮 למשחק</a>`,true);
  if(!last)$('#nx').onclick=()=>serPlay(ep+1);$('#ag').onclick=()=>serPlay(ep);$('#ls').onclick=seriesMenu}
-function seriesMenu(){if(SER){SER.pause=true;try{speechSynthesis.cancel()}catch(e){}}$('#sctl').hidden=true;$('#sub').classList.remove('on');$('#ttl').classList.remove('on');MODE='menu';menuScene();SV.seen=SV.seen||{};const se=SEASONS[SV.tvSeason]?SV.tvSeason:1;
+function seriesMenu(){$('#lbox').classList.remove('on');if(SER){SER.pause=true;try{speechSynthesis.cancel()}catch(e){}}$('#sctl').hidden=true;$('#sub').classList.remove('on');$('#ttl').classList.remove('on');MODE='menu';menuScene();SV.seen=SV.seen||{};const se=SEASONS[SV.tvSeason]?SV.tvSeason:1;
  const L=EPIS.map((e,i)=>[e,i]).filter(([e])=>e.season==se),mins=x=>Math.round(x.shots.reduce((s,y)=>s+y.d,0)/60*10)/10;
  panel(`<h1>📺 אגדות ההר</h1><p class="sub">הסדרה של מסע הנינג׳ות</p>${sTabs(se,'t')}
  <p>${SEASONS[se].tv}</p>
@@ -1740,6 +1746,20 @@ ins(4,0,XS.e1);ins(4,6,XS.e2);ins(4,7,XS.e3);ins(5,0,XS.f1);ins(5,3,XS.f2);
 }
 
 EPIS.forEach(e=>e.season=e.season||1);{const cnt={};EPIS.forEach(e=>{cnt[e.season]=(cnt[e.season]||0)+1;e.n=cnt[e.season]})}
+// ---- פתיח, "בפרק הקודם" ו"בפרק הבא" לכל פרק
+{const NAMES={lava:'רון · נינג׳ת הלבה',rock:'מאיה · נינג׳ת הסלע',storm:'אורי · נינג׳ת הסערה',snow:'שירה · נינג׳ת השלג',light:'אלון · נינג׳ת האור'},ORD=['lava','rock','storm','snow','light'];
+ const TTL=(h,d)=>()=>{$('#ttl').innerHTML=h;$('#ttl').classList.add('on');SER.ttlT=d};
+ const intro=(E,set)=>({set,d:13.5,fresh:true,intro:true,fight:false,f:c=>{lineUp(c,-1,0);c.at(0,themeSong);c.at(.2,TTL(`<small>הנינג׳ות של ההר מציגים</small>⛰️ אגדות ההר`,2.6));
+  c.cam([0,[0,9,-16],[0,2,4]],[3,[0,3,-7],[0,1.5,0]],[9.6,[0,3,-7],[0,1.5,0]],[13.5,[0,2.4,-5.5],[0,1.6,0]]);
+  ORD.forEach((id,i)=>{const t=3.1+i*1.25,x=NX[NJS.indexOf(id)];c.hop(t,id,x,-3.2,.5,1.4);c.power(t+.45,id);c.at(t+.2,()=>{const el=$('#sub');el.innerHTML=`<b style="color:#ffd27a">${NAMES[id]}</b>`;el.classList.add('on');SER.subT=1.15})});
+  NJS.forEach(id=>c.cheer(9.6,id,2.4));c.boom(9.7,0,2,-1,0xffd27a,90);
+  c.at(10.2,TTL(`<small>עונה ${E.season} · פרק ${E.n}</small>${E.e} ${E.name}`,3.1))}});
+ const recap=(P,set)=>({set,d:Math.max(6,2+P.desc.length*.07),fight:false,f:c=>{lineUp(c,2);camGroup(c,9);c.say(.4,'narr','בפרק הקודם: '+P.desc,Math.max(4.5,1.2+P.desc.length*.065))}});
+ const teaser=N=>{const set=N.shots[0].set,tx='בפרק הבא: '+N.e+' '+N.name+'. '+N.desc;return {set,d:Math.max(7,2+tx.length*.07),fresh:true,fight:false,f:c=>{lineUp(c,4,0);
+  c.cam([0,[-9,6,-6],[0,1.5,4]],[30,[9,5,-4],[0,1.5,4]]);c.say(.6,'narr',tx,Math.max(5,1.2+tx.length*.065))}}};
+ EPIS.forEach((E,i)=>{const set=E.shots[0].set,P=EPIS[i-1],N=EPIS[i+1],pre=[intro(E,set)];if(P&&P.season==E.season)pre.push(recap(P,set));E.shots[0].fresh=false;E.core=E.shots;E.shots=[...pre,...E.shots]});
+ EPIS.forEach((E,i)=>{const N=EPIS[i+1];if(N)E.shots.push(teaser({...N,shots:N.core}))})}
+
 
 /* ================= לולאה ================= */
 let TIME=0,FR=0,lastT=performance.now();
