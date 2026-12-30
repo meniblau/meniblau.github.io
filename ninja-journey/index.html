@@ -68,6 +68,7 @@ button{font:inherit;cursor:pointer}
 @media (max-height:520px){#joy{width:120px;height:120px}#btns{transform:scale(.85);transform-origin:right bottom}.pn{padding:12px}.pn h1{font-size:30px}}
 #sub{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(860px,94vw);background:#0b0812d9;border-radius:14px;padding:10px 18px;font-size:clamp(17px,2.6vw,24px);line-height:1.45;text-align:center;z-index:12;opacity:0;transition:opacity .25s;pointer-events:none;text-shadow:0 2px 3px #000}
 #lbox i{position:fixed;left:0;right:0;height:7vh;background:#000;z-index:11;pointer-events:none;transition:transform .8s}#lbox i:first-child{top:0;transform:translateY(-100%)}#lbox i:last-child{bottom:0;transform:translateY(100%)}#lbox.on i{transform:none}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:12;transition:opacity .45s}#fade.on{opacity:1}
 #sub.on{opacity:1}#sub b{margin-inline-end:6px}
 #ttl{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);text-align:center;font-size:clamp(30px,6vw,56px);font-weight:900;z-index:13;opacity:0;transition:all .6s;pointer-events:none;text-shadow:0 4px 0 #0008,0 0 26px #ff9a3c;white-space:nowrap}
 #ttl small{display:block;font-size:.42em;color:#ffcf8a;letter-spacing:1px}#ttl.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -92,7 +93,7 @@ button{font:inherit;cursor:pointer}
  <div id="joy"><div id="knob"></div></div>
  <div id="btns"><button data-k="jump">⤒</button><button data-k="attack">⚔️</button><button data-k="star">✴️</button><button data-k="dash">💨</button><button data-k="power" id="bPow">⚡</button><button data-k="spin">🌪️</button></div>
 </div>
-<div id="lbox"><i></i><i></i></div>
+<div id="lbox"><i></i><i></i></div><div id="fade"></div>
 <div id="sub"></div>
 <div id="ttl"></div>
 <div id="sctl" hidden><div class="pb"><i id="sPrg"></i></div><a class="hb" href="../" title="דף הבית">🏠</a><button class="hb" id="sList" title="כל הפרקים">📺</button><button class="hb" id="sPrev" title="סצנה קודמת">⏮</button><button class="hb" id="sPlay" title="עצירה והמשך">⏸</button><button class="hb" id="sNext" title="סצנה הבאה">⏭</button><button class="hb" id="sTts" title="קריינות" hidden>🗣️</button><button class="hb" id="sSnd" title="צלילים">🔊</button></div>
@@ -200,9 +201,9 @@ const SFX={jump:()=>tone(380,.16,'triangle',.13,700),dbl:()=>{tone(560,.18,'tria
  dash:()=>{noise(.22,.22,1800,0,.5);tone(300,.2,'sine',.06,900)},cp:()=>[0,4,7,12].forEach((n,i)=>tone(523*2**(n/12),.25,'triangle',.11,0,i*.08)),
  scroll:()=>[0,4,7,11,14].forEach((n,i)=>tone(660*2**(n/12),.3,'sine',.11,0,i*.07)),win:()=>[0,4,7,12,7,12,16].forEach((n,i)=>tone(440*2**(n/12),.4,'triangle',.13,0,i*.12)),
  boom:()=>{tone(90,.6,'sine',.3,35);noise(.5,.3,300)},bossHit:()=>{tone(150,.3,'square',.15,60);noise(.3,.3,1200)},wave:()=>tone(120,.5,'sawtooth',.08,60),orb:()=>tone(700,.25,'sine',.06,300),fall:()=>noise(.4,.15,300)};
-function themeSong(){if(!AC)return;const M=[[0,1],[4,1],[7,1],[9,2],[7,1],[4,1],[7,2],[12,1],[9,1],[7,1],[4,1],[2,2],[4,1],[7,1],[9,1],[12,1],[14,2],[12,1],[9,1],[12,4]],b=293.7,q=.19;let t=0;
- for(const [n,l] of M){tone(b*2**(n/12),q*l*1.6,'triangle',.13,0,t);tone(b*2**(n/12)/2,q*l*1.2,'sine',.07,0,t);if(l>=2)noise(.12,.12,5000,t,2);t+=q*l}
- for(let i=0;i<Math.floor(t/q/2);i++){tone(110,.2,'sine',.22,45,i*q*2);if(i%2)noise(.1,.14,1800,i*q*2+q,.8)}tone(b*4,1.4,'sine',.08,0,t-q*4);noise(.9,.18,3000,t-q*4,.5)}
+function themeSong(off=0,tr=0){if(!AC)return;const M=[[0,1],[4,1],[7,1],[9,2],[7,1],[4,1],[7,2],[12,1],[9,1],[7,1],[4,1],[2,2],[4,1],[7,1],[9,1],[12,1],[14,2],[12,1],[9,1],[12,4]],b=293.7,q=.19;let t=off;const b0=b*2**(tr/12);
+ for(const [n,l] of M){const b=b0;tone(b*2**(n/12),q*l*1.6,'triangle',.13,0,t);tone(b*2**(n/12)/2,q*l*1.2,'sine',.07,0,t);if(l>=2)noise(.12,.12,5000,t,2);t+=q*l}
+ for(let i=0;i<Math.floor((t-off)/q/2);i++){tone(110,.2,'sine',.22,45,off+i*q*2);if(i%2)noise(.1,.14,1800,off+i*q*2+q,.8)}tone(b0*4,1.4,'sine',.08,0,t-q*4);noise(.9,.18,3000,t-q*4,.5)}
 const serFight=()=>MODE=='series'&&SER&&!SER.pause&&SER.fight;
 function music(){if(!AC||!MUS)return;const bpm=MODE=='play'||serFight()?(MODE=='play'?96:112):80,st=60/bpm/2;while(musT<AC.currentTime+.4){const i=musStep%32,base=W&&W.T?W.T.key:146.8;
  if(i%8==0){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=base/2;g.gain.setValueAtTime(0,musT);g.gain.linearRampToValueAtTime(.18,musT+.05);g.gain.exponentialRampToValueAtTime(.001,musT+st*8);o.connect(g);g.connect(MUS);o.start(musT);o.stop(musT+st*8+.1)}
@@ -1024,6 +1025,11 @@ function makeTurtle(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);con
  const ey=new THREE.MeshBasicMaterial({color:0x14101a});for(const s of [1,-1]){mesh(new THREE.BoxGeometry(.06,.04,.02),ey,s*.11,.04,.245,head,false);mesh(new THREE.TorusGeometry(.065,.012,6,16),std(0xd9a640,.3,.8),s*.11,.04,.25,head,false)}
  const staff=new THREE.Group();staff.position.set(-.55,.6,.25);b.add(staff);mesh(new THREE.CylinderGeometry(.04,.05,1.9,8),std(0x7a5a34,.8),0,.3,0,staff);mesh(new THREE.TorusGeometry(.12,.03,8,16),std(0xd9a640,.3,.8),0,1.3,0,staff);
  return {g,b,head,staff}}
+function makeCrate(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const w=std(0xa8743a,.8),d=std(0x6a4422,.85);
+ for(const [x,y,z,s] of [[-.32,.3,0,.6],[.32,.3,0,.6],[0,.88,0,.56]]){mesh(RB(s,s,s,.05),w,x,y,z,b);mesh(RB(s*1.02,.07,s*1.02,.02),d,x,y+s*.3,z,b);mesh(RB(s*1.02,.07,s*1.02,.02),d,x,y-s*.3,z,b)}return {g,b}}
+function makeScrollProp(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const pap=std(0xf3e6c4,.7),red=std(0xc8302a,.5);
+ const c=mesh(new THREE.CylinderGeometry(.15,.15,.62,14),pap,0,0,0,b);c.rotation.z=PI/2;for(const s of [1,-1]){const e=mesh(new THREE.CylinderGeometry(.19,.19,.07,14),red,s*.33,0,0,b);e.rotation.z=PI/2}
+ mesh(new THREE.TorusGeometry(.155,.025,6,16),red,0,0,0,b).rotation.y=PI/2;const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.glow,color:0xffd26a,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.set(2,2,1);b.add(gl);return {g,b}}
 function makePost(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);mesh(new THREE.CylinderGeometry(.14,.16,1.6,8),std(0x8a6a44,.8),0,.8,0,b);mesh(RB(.7,.7,.2,.06),std(0xe8d8a8,.8),0,1.3,0,b);
  mesh(new THREE.CircleGeometry(.22,20),std(0xc8302a,.6),0,1.3,.105,b,false);return {g,b}}
 function makeLightOrb(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);mesh(new THREE.SphereGeometry(.35,20,14),new THREE.MeshStandardMaterial({color:0xfff2c0,emissive:0xffd060,emissiveIntensity:3}),0,0,0,b,false);
@@ -1045,7 +1051,7 @@ function serStage(set){const T=THEMES[set];newWorld(T,{series:true});MATC={};W.d
   if(set=='ice'){const wall=mesh(RB(14,6,1.2,.3),new THREE.MeshStandardMaterial({color:0xbfeaff,transparent:true,opacity:.75,roughness:.1,metalness:.2,emissive:0x2a6a9a,emissiveIntensity:.4}),0,3,12,W.group);W.iceWall=wall}}
  W.route=P0;buildDeco(rng(set.length*17+3));SER.set=set}
 function serActor(id,who,pos,yaw=0){let m,kind='enemy';const [w0,tc]=tintOf(who);who=w0;const N=NINJAS.find(n=>n.id==who);
- if(who=='orb'){m=makeLightOrb();kind='light'}else if(N){m=makeNinja(N);kind='ninja'}else if(who=='sensei'){m=makeTurtle();kind='sensei'}else if(who=='boss'){m=makeBoss();kind='boss'}else if(who=='count'){m=makeCount();kind='boss'}else if(/^v\d+$/.test(who)){m=makeVillain(+who.slice(1));kind='boss'}else if(who=='shard'){m=makeShard();kind='light'}else if(who=='post'){m=makePost();kind='post'}
+ if(who=='orb'){m=makeLightOrb();kind='light'}else if(N){m=makeNinja(N);kind='ninja'}else if(who=='sensei'){m=makeTurtle();kind='sensei'}else if(who=='boss'){m=makeBoss();kind='boss'}else if(who=='count'){m=makeCount();kind='boss'}else if(/^v\d+$/.test(who)){m=makeVillain(+who.slice(1));kind='boss'}else if(who=='shard'){m=makeShard();kind='light'}else if(who=='post'){m=makePost();kind='post'}else if(who=='crate'){m=makeCrate();kind='post'}else if(who=='scroll'){m=makeScrollProp();kind='post'}
  else if(who.startsWith('dragon:')){m=makeDragon(NINJAS.find(n=>n.id==who.slice(7)));kind='dragon'}
  else m=who=='mist'?makeMist():who=='bat'?makeBat():who=='golem'?makeGolem():who=='clay'?makeClay():who=='knight'?makeKnight():who=='sand'?makeSand():who=='jelly'?makeJelly():makeScorp();
  if(tc!=null)tintModel(m,tc,kind=='enemy'?new THREE.Color(tc).multiplyScalar(.35).getHex():null);W.group.add(m.g);m.g.traverse(o=>{if(o.isMesh)o.castShadow=true});if(m.shadow)W.group.add(m.shadow);
@@ -1133,7 +1139,7 @@ function serUpdA(a,dt){const m=a.m;a.t+=dt;a.atkT=Math.max(0,a.atkT-dt);a.cheerT
   else if(a.who=='scorp'){m.tail.rotation.x=Math.sin(a.t*4)*.2}else if(a.who=='clay'||a.who=='knight'){m.b.position.y=a.speed>.5?Math.abs(Math.sin(a.t*9))*.06:0}else if(a.who=='sand'){m.b.rotation.y+=dt*6}else if(a.who=='jelly'){m.b.position.y=.3+Math.sin(a.t*2)*.3;m.ts.forEach((t,i)=>t.rotation.x=Math.sin(a.t*4+i)*.3)}}}
 function serBuild(){const E=EPIS[SER.ep],sh=E.shots[SER.shot];if(SER.set!==sh.set||sh.fresh){if(W)clearWorld();serStage(sh.set)}
  else{for(const k in SER.A){const a=SER.A[k];W.group.remove(a.m.g);if(a.m.shadow)W.group.remove(a.m.shadow);if(a.tor)W.group.remove(a.tor)}SER.proj.forEach(p=>W.group.remove(p.m))}
- voStop();voPre(sh);voPre(E.shots[SER.shot+1]);SER.A={};SER.proj=[];SER.t=0;SER.ei=0;SER.cut=true;SER.shake=0;const {ev,cams}=shotCtx(sh);SER.ev=ev;SER.cams=cams;SER.dur=sh.d;SER.fight=sh.fight??/brawl|slash|spin\(|power\(/.test(sh.f.toString());if(W.iceWall)W.iceWall.visible=sh.wall!==false;
+ voStop();voPre(sh);voPre(E.shots[SER.shot+1]);if(!sh.intro){$('#fade').classList.remove('on');if(SER.shot>0&&E.shots[SER.shot-1].intro){$('#ttl').innerHTML=`<small>עונה ${E.season} · פרק ${E.n}</small>${E.e} ${E.name}`;$('#ttl').classList.add('on');SER.ttlT=3}}SER.A={};SER.proj=[];SER.t=0;SER.ei=0;SER.cut=true;SER.shake=0;const {ev,cams}=shotCtx(sh);SER.ev=ev;SER.cams=cams;SER.dur=sh.d;SER.fight=sh.fight??/brawl|slash|spin\(|power\(/.test(sh.f.toString());if(W.iceWall)W.iceWall.visible=sh.wall!==false;
  while(SER.ei<SER.ev.length&&SER.ev[SER.ei][0]<=0){SER.ev[SER.ei][1]();SER.ei++}serCam(0);$('#sub').classList.remove('on');serProg()}
 function serProg(){const E=EPIS[SER.ep];const tot=E.shots.reduce((s,x)=>s+x.d,0),done=E.shots.slice(0,SER.shot).reduce((s,x)=>s+x.d,0)+SER.t;$('#sPrg').style.width=(done/tot*100)+'%'}
 function serUpdate(dt){if(!SER||SER.pause)return;SER.t+=dt;
@@ -1151,7 +1157,7 @@ function serEnd(){SER.pause=true;voStop();try{speechSynthesis.cancel()}catch(e){
  const fin=last||EPIS[ep+1].season!=EPIS[ep].season;panel(`<div style="font-size:50px">${EPIS[ep].e}</div><h2>סוף פרק ${EPIS[ep].n}: ${EPIS[ep].name}</h2>${fin?`<p class="sub">סוף עונה ${EPIS[ep].season}! ${last?'תודה שצפיתם באגדות ההר 🎉':`עונה ${EPIS[ep+1].season}, ${SEASONS[EPIS[ep+1].season].name}, כבר מחכה לכם.`}</p>`:''}${last?'':`<p>בפרק הבא: ${EPIS[ep+1].e} ${EPIS[ep+1].name}</p>`}
  ${last?'':'<button class="btn" id="nx">▶ לפרק הבא</button>'}<button class="btn alt" id="ag">🔁 שוב</button><button class="btn alt" id="ls">📺 כל הפרקים</button><a class="btn alt" href="./" style="text-decoration:none">🎮 למשחק</a>`,true);
  if(!last)$('#nx').onclick=()=>serPlay(ep+1);$('#ag').onclick=()=>serPlay(ep);$('#ls').onclick=seriesMenu}
-function seriesMenu(){$('#lbox').classList.remove('on');if(SER){SER.pause=true;voStop();try{speechSynthesis.cancel()}catch(e){}}$('#sctl').hidden=true;$('#sub').classList.remove('on');$('#ttl').classList.remove('on');MODE='menu';menuScene();SV.seen=SV.seen||{};const se=SEASONS[SV.tvSeason]?SV.tvSeason:1;
+function seriesMenu(){$('#lbox').classList.remove('on');$('#fade').classList.remove('on');if(SER){SER.pause=true;voStop();try{speechSynthesis.cancel()}catch(e){}}$('#sctl').hidden=true;$('#sub').classList.remove('on');$('#ttl').classList.remove('on');MODE='menu';menuScene();SV.seen=SV.seen||{};const se=SEASONS[SV.tvSeason]?SV.tvSeason:1;
  const L=EPIS.map((e,i)=>[e,i]).filter(([e])=>e.season==se),mins=x=>Math.round(x.shots.reduce((s,y)=>s+y.d,0)/60*10)/10;
  panel(`<h1>📺 אגדות ההר</h1><p class="sub">הסדרה של מסע הנינג׳ות</p>${sTabs(se,'t')}
  <p>${SEASONS[se].tv}</p>
@@ -1777,11 +1783,27 @@ EPIS.forEach(e=>e.season=e.season||1);{const cnt={};EPIS.forEach(e=>{cnt[e.seaso
 // ---- פתיח, "בפרק הקודם" ו"בפרק הבא" לכל פרק
 {const NAMES={lava:'רון · נינג׳ת הלבה',rock:'מאיה · נינג׳ת הסלע',storm:'אורי · נינג׳ת הסערה',snow:'שירה · נינג׳ת השלג',light:'אלון · נינג׳ת האור'},ORD=['lava','rock','storm','snow','light'];
  const TTL=(h,d)=>()=>{$('#ttl').innerHTML=h;$('#ttl').classList.add('on');SER.ttlT=d};
- const intro=(E,set)=>({set,d:13.5,fresh:true,intro:true,fight:false,f:c=>{lineUp(c,-1,0);c.at(0,themeSong);c.at(.2,TTL(`<small>הנינג׳ות של ההר מציגים</small>⛰️ אגדות ההר`,2.6));
-  c.cam([0,[0,9,-16],[0,2,4]],[3,[0,3,-7],[0,1.5,0]],[9.6,[0,3,-7],[0,1.5,0]],[13.5,[0,2.4,-5.5],[0,1.6,0]]);
-  ORD.forEach((id,i)=>{const t=3.1+i*1.25,x=NX[NJS.indexOf(id)];c.hop(t,id,x,-3.2,.5,1.4);c.power(t+.45,id);c.at(t+.2,()=>{const el=$('#sub');el.innerHTML=`<b style="color:#ffd27a">${NAMES[id]}</b>`;el.classList.add('on');SER.subT=1.15})});
-  NJS.forEach(id=>c.cheer(9.6,id,2.4));c.boom(9.7,0,2,-1,0xffd27a,90);
-  c.at(10.2,TTL(`<small>עונה ${E.season} · פרק ${E.n}</small>${E.e} ${E.name}`,3.1))}});
+ const intro=(E,set)=>{const S=3.6,ORD5=['lava','rock','storm','snow','light'],far=(id,k)=>[id,60+k*3,60];const TS=5*S+.3,T2=TS+2.8,T3=T2+3,d=T3+3.3;
+  return {set:'bamboo',d,fresh:true,intro:true,fight:false,f:c=>{const cut=t=>c.at(t,()=>{SER.cut=true}),K=[];
+   ORD5.forEach((id,k)=>{c.add(id,id,60+k*3,60,0);c.add('cr'+k,'crate',70+k*3,60,0)});c.add('sensei','sensei',90,60,0);c.add('scr','scroll',94,60,0,1);
+   [0,5.15,10.3,15.45,20.6].forEach((o,i)=>c.at(0,()=>themeSong(o,[0,0,5,5,7][i])));
+   ORD5.forEach((id,k)=>{const T0=k*S+.3,N=NINJAS.find(n=>n.id==id),col='#'+N.c1.toString(16).padStart(6,'0'),nm=N.name,el=N.el||'';
+    c.move(T0,id,-7,0,.01,{face:false});c.face(T0,id,PI/2);c.move(T0,'cr'+k,.2,0,.01,{face:false});cut(T0);
+    c.move(T0+.05,id,-1.4,0,.8);c.hop(T0+.85,id,-.5,0,.35,.9);c.slash(T0+1,id);c.kill(T0+1.08,'cr'+k);c.boom(T0+1.05,.2,.8,0,0xc08a50,34);
+    c.spin(T0+1.45,id,1.1);c.face(T0+2.6,id,PI);c.at(T0+1.55,()=>{$('#ttl').innerHTML=`<small>${({lava:'נינג׳ת הלבה',rock:'נינג׳ת הסלע',storm:'נינג׳ת הסערה',snow:'נינג׳ת השלג',light:'נינג׳ת האור'})[id]}</small><span style="color:${col}">${nm}</span>`;$('#ttl').classList.add('on');SER.ttlT=1.75});
+    c.move(T0+S-.05,id,60+k*3,60,.01,{face:false});
+    K.push([T0,[-3.2,1.7,-5.2],[-1.6,1.1,0]],[T0+S-.06,[1.4,1.5,-4],[-.4,1.2,0]])});
+   cut(TS);c.move(TS,'sensei',0,0,.01,{face:false});c.face(TS,'sensei',PI);c.cheer(TS+.6,'sensei',1.8);c.boom(TS+.6,0,2.2,0,0x9fe08a,40);
+   c.at(TS+.7,()=>{$('#ttl').innerHTML=`<small>המורה של הנינג׳ות</small><span style="color:#9fe08a">סבא צב</span>`;$('#ttl').classList.add('on');SER.ttlT=1.9});
+   K.push([TS,[-1.2,1.9,-5.6],[0,1.1,0]],[T2-.06,[.8,1.7,-4.8],[0,1.1,0]]);
+   cut(T2);c.move(T2,'sensei',0,2.6,.01,{face:false});c.face(T2,'sensei',PI);ORD5.forEach(id=>{c.move(T2,id,NX[NJS.indexOf(id)],0,.01,{face:false});c.face(T2,id,PI);c.cheer(T2+.5,id,2.2)});c.cheer(T2+.5,'sensei',2.2);
+   c.boom(T2+.4,0,2.5,1,0xffd27a,90);c.at(T2+.5,()=>{$('#ttl').innerHTML=`<small>כולם ביחד</small>⛰️ אגדות ההר`;$('#ttl').classList.add('on');SER.ttlT=2.3});
+   K.push([T2,[0,3.4,-11],[0,1.4,0]],[T3-.06,[0,2.6,-8.5],[0,1.4,0]]);
+   cut(T3);c.move(T3,'scr',0,-1,.01,{y:3.4,face:false});c.hop(T3+.2,'lava',0,-1.2,.75,3);c.flip(T3+.3,'lava');
+   c.move(T3+.95,'scr',0,-1.6,.25,{y:1.4,face:false});c.move(T3+1.2,'lava',0,-2.4,1.1);c.move(T3+1.25,'scr',0,-4.55,1.25,{y:1.62,face:false});c.sfx(T3+.95,'scroll');
+   c.at(T3+2.3,()=>$('#fade').classList.add('on'));
+   K.push([T3,[0,1.9,-5.2],[0,1.9,0]],[d,[0,1.62,-5.4],[0,1.6,0]]);
+   c.cam(...K)}}};
  const recap=(P,set)=>({set,d:Math.max(6,2+P.desc.length*.07),fight:false,f:c=>{lineUp(c,2);camGroup(c,9);c.say(.4,'narr','בפרק הקודם: '+P.desc,Math.max(4.5,1.2+P.desc.length*.065))}});
  const teaser=N=>{const set=N.shots[0].set,tx='בפרק הבא: '+N.e+' '+N.name+'. '+N.desc;return {set,d:Math.max(7,2+tx.length*.07),fresh:true,fight:false,f:c=>{lineUp(c,4,0);
   c.cam([0,[-9,6,-6],[0,1.5,4]],[30,[9,5,-4],[0,1.5,4]]);c.say(.6,'narr',tx,Math.max(5,1.2+tx.length*.065))}}};
