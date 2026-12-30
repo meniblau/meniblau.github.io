@@ -1042,9 +1042,18 @@ function serActor(id,who,pos,yaw=0){let m,kind='enemy';const [w0,tc]=tintOf(who)
  if(tc!=null)tintModel(m,tc,kind=='enemy'?new THREE.Color(tc).multiplyScalar(.35).getHex():null);W.group.add(m.g);m.g.traverse(o=>{if(o.isMesh)o.castShadow=true});if(m.shadow)W.group.add(m.shadow);
  const y=pos[1]??topAt(pos[0],pos[2]);const a={id,who,kind,m,N,pos:new V3(pos[0],y,pos[2]),yaw,yawT:yaw,mv:null,atkT:0,spinT:0,flip:0,cheerT:0,hurtT:0,talkT:0,dead:false,dieT:0,ride:null,tor:null,ice:null,speed:0,air:false,t:Math.random()*6};
  m.g.position.copy(a.pos);m.g.rotation.y=yaw;SER.A[id]=a;return a}
+const CAST={narr:['m',1,.98],sensei:['m',.9,.9],all:['m',1.05,1.02],kedem:['m',.97,.97],boss:['f',.9,.94],count:['m',.88,.93],lava:['m',1.04,1.08],rock:['f',.98,1],storm:['m',1.1,1.12],snow:['f',1.1,1.02],light:['m',.96,1]};
+const VM=/avri|asaf|male|זכר/i,VF=/hila|carmit|galit|female|נקבה/i;
+function voiceRank(v){const n=v.name;return (/natural|neural/i.test(n)?40:0)+(/online/i.test(n)?10:0)+(/premium/i.test(n)?30:/enhanced|משופר/i.test(n)?20:0)+(/google/i.test(n)?15:0)+(v.localService?0:2)}
+function heVoices(){const vs=((window.speechSynthesis&&speechSynthesis.getVoices())||[]).filter(v=>/^he|^iw/i.test(v.lang));return vs.sort((a,b)=>voiceRank(b)-voiceRank(a))}
+function castFor(who){const C=CAST[who]||(/^v\d/.test(who)?['m',.88,.94]:['m',1,1]),L=SER.voices||[];if(!L.length)return null;
+ const want=L.filter(v=>C[0]=='m'?VM.test(v.name):VF.test(v.name)),pool=want.length?want:L;let h=0;for(const ch of who)h=(h*31+ch.charCodeAt(0))>>>0;
+ const top=pool.filter(v=>voiceRank(v)>=voiceRank(pool[0])-5),v=top[h%top.length];
+ // כשאין קול גברי, מורידים מעט את הגובה של הקול היחיד, ונשארים בטווח טבעי
+ const pt=(!want.length&&C[0]=='m')?C[1]-.06:C[1];return {v,p:Math.min(1.15,Math.max(.84,pt)),r:C[2]}}
 function serSay(who,text,dur){const S=SPK()[who]||{n:who,c:'#fff'};const el=$('#sub');el.innerHTML=`<b style="color:${S.c}">${S.n}:</b> ${text}`;el.classList.add('on');SER.subT=dur;
  const a=SER.A[who];if(a)a.talkT=dur;
- if(SER.tts&&SER.voice&&!SER.mute){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=SER.voice;u.lang=SER.voice.lang;u.rate=1.08;u.pitch=S.p||1;u.volume=.9;speechSynthesis.speak(u)}catch(e){}}}
+ if(SER.tts&&SER.voice&&!SER.mute){try{speechSynthesis.cancel();const K=castFor(who);if(!K)return;const u=new SpeechSynthesisUtterance(text);u.voice=K.v;u.lang=K.v.lang;u.rate=K.r;u.pitch=K.p;u.volume=1;speechSynthesis.speak(u)}catch(e){}}}
 function serKill(a){if(!a||a.dead)return;a.dead=true;a.dieT=.4;SFX.hit();burst(a.pos.clone().add(new V3(0,.9,0)),0xffffff,18,4,.6,.3);burst(a.pos.clone().add(new V3(0,.8,0)),0x6a3ab0,14,3,.7,.4,1)}
 function serProj(from,to,col,onHit,dur=.45,size=.3){const m=mesh(new THREE.SphereGeometry(size,12,10),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:2.4}),from.x,from.y,from.z,W.group,false);SER.proj.push({m,from:from.clone(),to,t:0,dur,onHit,col})}
 function serPower(a,tg=[]){const N=a.N,c=a.pos.clone().add(new V3(0,.9,0)),T=tg.map(i=>SER.A[i]).filter(Boolean),tc=x=>x.pos.clone().add(new V3(0,x.kind=='boss'?1.2:.8,0));SFX.scroll();a.atkT=.24;
@@ -1117,7 +1126,7 @@ function serUpdate(dt){if(!SER||SER.pause)return;SER.t+=dt;
  if(SER.t>=SER.dur)serNext(1)}
 function serNext(d){const E=EPIS[SER.ep];const n=SER.shot+d;if(n<0)return;if(n>=E.shots.length){serEnd();return}SER.shot=n;serBuild()}
 function serPlay(ep){au();closePanel();MODE='series';if(!SER)SER={A:{},proj:[],ev:[],cams:[],set:null,tts:SV.tts!==false,voice:null};SER.ep=ep;SER.shot=0;SER.pause=false;SER.set=null;
- const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];SER.voice=vs.find(v=>/^he/i.test(v.lang))||null;$('#sTts').hidden=!SER.voice;$('#sTts').textContent=SER.tts?'🗣️':'🤐';
+ SER.voices=heVoices();SER.voice=SER.voices[0]||null;$('#sTts').hidden=!SER.voice;$('#sTts').textContent=SER.tts?'🗣️':'🤐';
  $('#sctl').hidden=false;$('#sPlay').textContent='⏸';$('#lbox').classList.add('on');serBuild()}
 function serEnd(){SER.pause=true;try{speechSynthesis.cancel()}catch(e){}$('#sub').classList.remove('on');SV.seen=SV.seen||{};SV.seen[SER.ep]=1;save();const ep=SER.ep,last=ep==EPIS.length-1;
  const fin=last||EPIS[ep+1].season!=EPIS[ep].season;panel(`<div style="font-size:50px">${EPIS[ep].e}</div><h2>סוף פרק ${EPIS[ep].n}: ${EPIS[ep].name}</h2>${fin?`<p class="sub">סוף עונה ${EPIS[ep].season}! ${last?'תודה שצפיתם באגדות ההר 🎉':`עונה ${EPIS[ep+1].season}, ${SEASONS[EPIS[ep+1].season].name}, כבר מחכה לכם.`}</p>`:''}${last?'':`<p>בפרק הבא: ${EPIS[ep+1].e} ${EPIS[ep+1].name}</p>`}
@@ -1136,7 +1145,7 @@ $('#sPrev').onclick=()=>{if(SER){SER.pause=false;$('#sPlay').textContent='⏸';i
 $('#sList').onclick=seriesMenu;$('#sTts').onclick=()=>{SER.tts=!SER.tts;SV.tts=SER.tts;save();$('#sTts').textContent=SER.tts?'🗣️':'🤐';if(!SER.tts)try{speechSynthesis.cancel()}catch(e){}};
 $('#sSnd').onclick=()=>{au();sndOn=!sndOn;SV.snd=sndOn;save();if(MAST)MAST.gain.value=sndOn?.55:0;SER&&(SER.mute=!sndOn);$('#sSnd').textContent=sndOn?'🔊':'🔇';if(!sndOn)try{speechSynthesis.cancel()}catch(e){}};$('#sSnd').textContent=sndOn?'🔊':'🔇';
 addEventListener('keydown',e=>{if(MODE!='series')return;if(e.code=='Space'){$('#sPlay').click();e.preventDefault()}if(e.code=='ArrowLeft')$('#sNext').click();if(e.code=='ArrowRight')$('#sPrev').click();if(e.code=='Escape')seriesMenu()});
-if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(SER){const vs=speechSynthesis.getVoices();SER.voice=vs.find(v=>/^he/i.test(v.lang))||null;$('#sTts').hidden=!SER.voice}};
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(SER){SER.voices=heVoices();SER.voice=SER.voices[0]||null;$('#sTts').hidden=!SER.voice}};
 const NJS=['lava','storm','light','snow','rock'],NX=[-4,-2,0,2,4];
 const lineUp=(c,z=2,yaw=0,ids=NJS)=>ids.forEach((id,i)=>c.add(id,id,NX[NJS.indexOf(id)],z,yaw));
 const EPIS=[
@@ -1786,7 +1795,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&MODE=='pla
 if(/series/.test(location.search))seriesMenu();else titleUI();
 requestAnimationFrame(t=>{lastT=t;loop(t);$('#load').remove();window.READY=true});
 
-window.NJ={get W(){return W},P,K,PR,joy,NINJAS,makeNinja,LEVELS,SV,step,startLevel,finishLevel,mapUI,pickUI,titleUI,storyUI,togglePause,respawn,hurt,bossHit,setNinja,updCam,cam,get MODE(){return MODE},get FR(){return FR},render,buildLevel,
+window.NJ={get W(){return W},serSay:(...a)=>serSay(...a),P,K,PR,joy,NINJAS,makeNinja,LEVELS,SV,step,startLevel,finishLevel,mapUI,pickUI,titleUI,storyUI,togglePause,respawn,hurt,bossHit,setNinja,updCam,cam,get MODE(){return MODE},get FR(){return FR},render,buildLevel,
  get PAUSE(){return PAUSE},get camYaw(){return camBase+camOff},set camPitch(v){camPitch=v},set camOff(v){camOff=v},get SER(){return SER},EPIS,serPlay,seriesMenu,serNext};
 </script>
 </body>
