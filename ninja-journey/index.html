@@ -103,6 +103,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -121,6 +122,10 @@ const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,600);
 const composer=new EffectComposer(R);composer.addPass(new RenderPass(scene,cam));
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.5,.45,.86);composer.addPass(bloom);composer.addPass(new OutputPass());
+// צבע קולנועי לסדרה: ניגודיות, גוונים חמים/קרירים, וינייטה וגרעין עדין
+const GRADE=new ShaderPass({uniforms:{tDiffuse:{value:null},amt:{value:0},time:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform sampler2D tDiffuse;uniform float amt,time;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 x=c.rgb;float L=dot(x,vec3(.299,.587,.114));vec3 g=mix(vec3(.93,1.,1.07),vec3(1.07,1.,.9),smoothstep(.15,.75,L))*x;g=(g-.5)*1.08+.5;g=mix(vec3(L),g,1.12);vec2 d=vUv-.5;float v=1.-dot(d,d)*1.15;g*=mix(1.,v,.9);g+=(h(vUv*vec2(1920.,1080.)+time)-.5)*.025;c.rgb=mix(x,clamp(g,0.,1.),amt);gl_FragColor=c;}'});
+composer.addPass(GRADE);
 
 const hemi=new THREE.HemisphereLight(0xffffff,0x444444,1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,2);sun.castShadow=true;sun.shadow.mapSize.set(TOUCH?1024:2048,TOUCH?1024:2048);
@@ -1027,7 +1032,11 @@ const SPK=()=>({narr:{n:'קריין',c:'#ffd27a',p:1},sensei:{n:'סבא צב',c:
  ...Object.fromEntries(NINJAS.map(n=>[n.id,{n:n.name,c:'#'+n.c1.toString(16).padStart(6,'0'),p:n.id=='rock'?.9:n.id=='light'?1.05:1.25}]))});
 let SER=null;
 function topAt(x,z){let t=0,f=false;for(const p of W.plats){if(p.active&&overXZ(p,x,z,0)&&(!f||p.top>t)){t=p.top;f=true}}return f?t:0}
-function serStage(set){const T=THEMES[set];newWorld(T,{series:true});MATC={};W.deathY0=-14;const P0=[];
+function serMotes(set){const n=TOUCH?220:420,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*50;a[i*3+1]=Math.random()*12;a[i*3+2]=(Math.random()-.5)*50+5}g.setAttribute('position',new THREE.BufferAttribute(a,3));
+ const hot=/lava|core|t5|t10/.test(set),cold=/snow|ice|t3/.test(set),col=hot?0xff8a3a:cold?0xeaf6ff:0xffe2a8;const m=new THREE.Points(g,new THREE.PointsMaterial({color:col,size:cold?.14:.08,transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending}));
+ m.userData={hot,cold};W.group.add(m);W.motes=m}
+function serMotesUpd(dt){const m=W&&W.motes;if(!m)return;const a=m.geometry.attributes.position,v=a.array,u=m.userData,vy=u.cold?-.7:u.hot?.9:.18;for(let i=0;i<v.length;i+=3){v[i+1]+=vy*dt*(.6+(i%7)*.1);v[i]+=Math.sin(SER.t*.8+i)*dt*.25;if(v[i+1]>12)v[i+1]=0;if(v[i+1]<0)v[i+1]=12}a.needsUpdate=true}
+function serStage(set){const T=THEMES[set];newWorld(T,{series:true});MATC={};W.deathY0=-14;const P0=[];serMotes(set);
  const ad=(x,y,z,w,d,o={})=>{const p=addPlat(x,y,z,w,d,o.th||3,o);P0.push(p);return p};
  if(set=='roof'){ad(0,0,0,12,12);ad(0,.6,17,10,10);ad(-3,1.2,31,10,10);const s=ad(0,1.6,46,16,14);addGoal(s,0,49);W.goal.active=false}
  else if(set=='core'||set=='shadow'||T.arena){ad(0,0,0,26,26,{circle:13,th:4})}
@@ -1051,8 +1060,16 @@ function castFor(who){const C=CAST[who]||(/^v\d/.test(who)?['m',.88,.94]:['m',1,
  const top=pool.filter(v=>voiceRank(v)>=voiceRank(pool[0])-5),v=top[h%top.length];
  // כשאין קול גברי, מורידים מעט את הגובה של הקול היחיד, ונשארים בטווח טבעי
  const pt=(!want.length&&C[0]=='m')?C[1]-.06:C[1];return {v,p:Math.min(1.15,Math.max(.84,pt)),r:C[2]}}
-function serSay(who,text,dur){const S=SPK()[who]||{n:who,c:'#fff'};const el=$('#sub');el.innerHTML=`<b style="color:${S.c}">${S.n}:</b> ${text}`;el.classList.add('on');SER.subT=dur;
+// ---- קולות מוקלטים מראש (vo/), לכל דמות קול משלה; גיבוי: הקראה של הדפדפן
+const fnv=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+let VOIX=null;const VOB={},VOP={};let voSrc=null;fetch('vo/index.json').then(r=>r.json()).then(a=>VOIX=new Set(a)).catch(()=>VOIX=new Set());
+function voLoad(k){if(VOB[k]||VOP[k]||!AC||!VOIX||!VOIX.has(k))return VOP[k];return VOP[k]=fetch('vo/'+k+'.m4a').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(x=>VOB[k]=x).catch(()=>null)}
+function voPre(sh){if(!sh)return;try{for(const [w,t] of shotCtx(sh).ln)voLoad(fnv(w+'|'+t))}catch(e){}}
+function voStop(){if(voSrc){try{voSrc.stop()}catch(e){}voSrc=null}if(MUS&&AC)MUS.gain.setTargetAtTime(.22,AC.currentTime,.3)}
+function voPlay(k,t0){const b=VOB[k];if(!b||!AC)return false;voStop();const s=AC.createBufferSource();s.buffer=b;s.connect(MAST);s.start();voSrc=s;MUS.gain.setTargetAtTime(.09,AC.currentTime,.08);s.onended=()=>{if(voSrc===s)voStop()};return true}
+function serSay(who,text,dur){if(window.SAYLOG)SAYLOG.push([who,text,dur]);if(SER.A[who]){SER.spk=who;SER.lastSpk=who;SER.spkT=dur}else SER.spkT=0;const S=SPK()[who]||{n:who,c:'#fff'};const el=$('#sub');el.innerHTML=`<b style="color:${S.c}">${S.n}:</b> ${text}`;el.classList.add('on');SER.subT=dur;
  const a=SER.A[who];if(a)a.talkT=dur;
+ const vk=fnv(who+'|'+text);if(SER.tts&&VOIX&&VOIX.has(vk)){try{speechSynthesis.cancel()}catch(e){}if(VOB[vk])voPlay(vk);else{const st=SER.ep*1000+SER.shot;Promise.resolve(voLoad(vk)).then(()=>{if(SER&&!SER.pause&&SER.ep*1000+SER.shot==st)voPlay(vk)})}return}
  if(SER.tts&&SER.voice&&!SER.mute){try{speechSynthesis.cancel();const K=castFor(who);if(!K)return;const u=new SpeechSynthesisUtterance(text);u.voice=K.v;u.lang=K.v.lang;u.rate=K.r;u.pitch=K.p;u.volume=1;speechSynthesis.speak(u)}catch(e){}}}
 function serKill(a){if(!a||a.dead)return;a.dead=true;a.dieT=.4;SFX.hit();burst(a.pos.clone().add(new V3(0,.9,0)),0xffffff,18,4,.6,.3);burst(a.pos.clone().add(new V3(0,.8,0)),0x6a3ab0,14,3,.7,.4,1)}
 function serProj(from,to,col,onHit,dur=.45,size=.3){const m=mesh(new THREE.SphereGeometry(size,12,10),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:2.4}),from.x,from.y,from.z,W.group,false);SER.proj.push({m,from:from.clone(),to,t:0,dur,onHit,col})}
@@ -1065,10 +1082,10 @@ function serPower(a,tg=[]){const N=a.N,c=a.pos.clone().add(new V3(0,.9,0)),T=tg.
  if(N.id=='light'){const L=16,g=new THREE.CylinderGeometry(.35,.35,L,12,1,true);g.rotateX(PI/2);g.translate(0,0,L/2);const m=fxMesh(g,0xfff0a0,c,.5,{});m.rotation.y=a.yaw;T.forEach(x=>{if(x.kind!='boss')serKill(x);else x.hurtT=.4})}}
 function serSpin(a,dur=1.2){a.spinT=dur;SFX.dash();const g=new THREE.CylinderGeometry(1.5,.45,2.6,24,1,true);a.tor=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(a.N.c1).lerp(new THREE.Color(0xffffff),.3),transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));W.group.add(a.tor)}
 // כלי כתיבה לשוט
-function shotCtx(sh){const ev=[],cams=[];const c={
+function shotCtx(sh){const ev=[],cams=[],ln=[];const c={
  add:(id,who,x,z,yaw=0,y)=>ev.push([0,()=>serActor(id,who,[x,y,z],yaw)]),
  at:(t,f)=>ev.push([t,f]),
- say:(t,who,text,dur)=>ev.push([t,()=>serSay(who,text,dur||Math.max(2.2,1.2+text.length*.065))]),
+ say:(t,who,text,dur)=>ln.push([who,text])&&ev.push([t,()=>serSay(who,text,dur||Math.max(2.2,1.2+text.length*.065))]),
  move:(t,id,x,z,dur=1,o={})=>ev.push([t,()=>{const a=SER.A[id];if(!a)return;const y1=o.y??topAt(x,z);a.mv={x0:a.pos.x,y0:a.pos.y,z0:a.pos.z,x1:x,y1,z1:z,t0:SER.t,dur,h:o.h||0,face:o.face!==false}}]),
  hop:(t,id,x,z,dur=.8,h=2.2,o={})=>c.move(t,id,x,z,dur,{...o,h}),
  face:(t,id,tg)=>ev.push([t,()=>{const a=SER.A[id];if(!a)return;if(typeof tg=='number')a.yawT=tg;else{const b=SER.A[tg];if(b)a.yawT=Math.atan2(b.pos.x-a.pos.x,b.pos.z-a.pos.z)}}]),
@@ -1084,11 +1101,13 @@ function shotCtx(sh){const ev=[],cams=[];const c={
  boom:(t,x,y,z,col=0xffe0a0,n=40)=>ev.push([t,()=>{burst(new V3(x,y,z),col,n,6,1,.4,-1);SFX.boom();SER.shake=.35}]),
  sfx:(t,k)=>ev.push([t,()=>SFX[k]&&SFX[k]()]),
  cam:(...keys)=>cams.push(...keys)};
- sh.f(c);ev.sort((a,b)=>a[0]-b[0]);return {ev,cams}}
+ sh.f(c);ev.sort((a,b)=>a[0]-b[0]);return {ev,cams,ln}}
 function serRes(v){if(typeof v=='string'){const a=SER.A[v];return a?a.pos.clone().add(new V3(0,a.kind=='boss'?1.6:a.kind=='dragon'?.6:1.1,0)):new V3()}
  if(v&&v.f){const a=SER.A[v.f];return a?a.pos.clone().add(new V3(...v.o)):new V3()}return new V3(...v)}
 function serCam(dt){const K=SER.cams;if(!K.length)return;let i=0;while(i<K.length-1&&SER.t>=K[i+1][0])i++;const a=K[i],b=K[Math.min(i+1,K.length-1)];
  const u=b===a?0:clamp((SER.t-a[0])/(b[0]-a[0]),0,1),e=u*u*(3-2*u);const p=serRes(a[1]).lerp(serRes(b[1]),e),l=serRes(a[2]).lerp(serRes(b[2]),e);
+ SER.spkT=(SER.spkT||0)-dt;const sa=SER.spkT>0&&SER.A[SER.spk];SER.spkW=lerp(SER.spkW||0,sa&&!SER.noFocus?1:0,1-Math.exp(-dt*2.2));if(SER.spkW>.01&&SER.lastSpk){const hd=serRes(SER.lastSpk);if(hd.lengthSq()>0){l.lerp(hd,.32*SER.spkW);p.lerp(hd,.13*SER.spkW)}}
+ p.x+=Math.sin(SER.t*.63)*.07;p.y+=Math.sin(SER.t*1.07+1)*.045;l.x+=Math.sin(SER.t*.41+2)*.05;
  if(SER.cut){cam.position.copy(p);camLook.copy(l);SER.cut=false}else{cam.position.lerp(p,1-Math.exp(-dt*10));camLook.lerp(l,1-Math.exp(-dt*10))}
  if(SER.shake>0){SER.shake-=dt;cam.position.add(new V3((Math.random()-.5)*.3,(Math.random()-.5)*.3,0))}cam.lookAt(camLook)}
 function serUpdA(a,dt){const m=a.m;a.t+=dt;a.atkT=Math.max(0,a.atkT-dt);a.cheerT-=dt;a.hurtT-=dt;a.talkT-=dt;a.flip=Math.max(0,a.flip-dt*2.6);
@@ -1114,25 +1133,25 @@ function serUpdA(a,dt){const m=a.m;a.t+=dt;a.atkT=Math.max(0,a.atkT-dt);a.cheerT
   else if(a.who=='scorp'){m.tail.rotation.x=Math.sin(a.t*4)*.2}else if(a.who=='clay'||a.who=='knight'){m.b.position.y=a.speed>.5?Math.abs(Math.sin(a.t*9))*.06:0}else if(a.who=='sand'){m.b.rotation.y+=dt*6}else if(a.who=='jelly'){m.b.position.y=.3+Math.sin(a.t*2)*.3;m.ts.forEach((t,i)=>t.rotation.x=Math.sin(a.t*4+i)*.3)}}}
 function serBuild(){const E=EPIS[SER.ep],sh=E.shots[SER.shot];if(SER.set!==sh.set||sh.fresh){if(W)clearWorld();serStage(sh.set)}
  else{for(const k in SER.A){const a=SER.A[k];W.group.remove(a.m.g);if(a.m.shadow)W.group.remove(a.m.shadow);if(a.tor)W.group.remove(a.tor)}SER.proj.forEach(p=>W.group.remove(p.m))}
- SER.A={};SER.proj=[];SER.t=0;SER.ei=0;SER.cut=true;SER.shake=0;const {ev,cams}=shotCtx(sh);SER.ev=ev;SER.cams=cams;SER.dur=sh.d;SER.fight=sh.fight??/brawl|slash|spin\(|power\(/.test(sh.f.toString());if(W.iceWall)W.iceWall.visible=sh.wall!==false;
+ voStop();voPre(sh);voPre(E.shots[SER.shot+1]);SER.A={};SER.proj=[];SER.t=0;SER.ei=0;SER.cut=true;SER.shake=0;const {ev,cams}=shotCtx(sh);SER.ev=ev;SER.cams=cams;SER.dur=sh.d;SER.fight=sh.fight??/brawl|slash|spin\(|power\(/.test(sh.f.toString());if(W.iceWall)W.iceWall.visible=sh.wall!==false;
  while(SER.ei<SER.ev.length&&SER.ev[SER.ei][0]<=0){SER.ev[SER.ei][1]();SER.ei++}serCam(0);$('#sub').classList.remove('on');serProg()}
 function serProg(){const E=EPIS[SER.ep];const tot=E.shots.reduce((s,x)=>s+x.d,0),done=E.shots.slice(0,SER.shot).reduce((s,x)=>s+x.d,0)+SER.t;$('#sPrg').style.width=(done/tot*100)+'%'}
 function serUpdate(dt){if(!SER||SER.pause)return;SER.t+=dt;
  while(SER.ei<SER.ev.length&&SER.ev[SER.ei][0]<=SER.t){SER.ev[SER.ei][1]();SER.ei++}
  for(const k in SER.A)serUpdA(SER.A[k],dt);
  for(const p of SER.proj){p.t+=dt;const u=Math.min(1,p.t/p.dur);p.m.position.copy(p.from).lerp(p.to,u);p.m.position.y+=Math.sin(u*PI)*1.2;if(Math.random()<.6)burst(p.m.position,p.col,1,1,.3,.25,0,0);if(u>=1&&!p.done){p.done=true;W.group.remove(p.m);p.onHit&&p.onHit()}}SER.proj=SER.proj.filter(p=>!p.done);
- serCam(dt);if(SER.subT>0){SER.subT-=dt;if(SER.subT<=0)$('#sub').classList.remove('on')}if(SER.ttlT>0){SER.ttlT-=dt;if(SER.ttlT<=0)$('#ttl').classList.remove('on')}
+ serCam(dt);serMotesUpd(dt);if(SER.subT>0){SER.subT-=dt;if(SER.subT<=0)$('#sub').classList.remove('on')}if(SER.ttlT>0){SER.ttlT-=dt;if(SER.ttlT<=0)$('#ttl').classList.remove('on')}
  if(W.lava)W.lava.offset.set(TIME*.01,TIME*.006);if(FR%10==0)serProg();
  if(SER.t>=SER.dur)serNext(1)}
 function serNext(d){const E=EPIS[SER.ep];const n=SER.shot+d;if(n<0)return;if(n>=E.shots.length){serEnd();return}SER.shot=n;serBuild()}
 function serPlay(ep){au();closePanel();MODE='series';if(!SER)SER={A:{},proj:[],ev:[],cams:[],set:null,tts:SV.tts!==false,voice:null};SER.ep=ep;SER.shot=0;SER.pause=false;SER.set=null;
- SER.voices=heVoices();SER.voice=SER.voices[0]||null;$('#sTts').hidden=!SER.voice;$('#sTts').textContent=SER.tts?'🗣️':'🤐';
+ SER.voices=heVoices();SER.voice=SER.voices[0]||null;$('#sTts').hidden=false;$('#sTts').textContent=SER.tts?'🗣️':'🤐';
  $('#sctl').hidden=false;$('#sPlay').textContent='⏸';$('#lbox').classList.add('on');serBuild()}
-function serEnd(){SER.pause=true;try{speechSynthesis.cancel()}catch(e){}$('#sub').classList.remove('on');SV.seen=SV.seen||{};SV.seen[SER.ep]=1;save();const ep=SER.ep,last=ep==EPIS.length-1;
+function serEnd(){SER.pause=true;voStop();try{speechSynthesis.cancel()}catch(e){}$('#sub').classList.remove('on');SV.seen=SV.seen||{};SV.seen[SER.ep]=1;save();const ep=SER.ep,last=ep==EPIS.length-1;
  const fin=last||EPIS[ep+1].season!=EPIS[ep].season;panel(`<div style="font-size:50px">${EPIS[ep].e}</div><h2>סוף פרק ${EPIS[ep].n}: ${EPIS[ep].name}</h2>${fin?`<p class="sub">סוף עונה ${EPIS[ep].season}! ${last?'תודה שצפיתם באגדות ההר 🎉':`עונה ${EPIS[ep+1].season}, ${SEASONS[EPIS[ep+1].season].name}, כבר מחכה לכם.`}</p>`:''}${last?'':`<p>בפרק הבא: ${EPIS[ep+1].e} ${EPIS[ep+1].name}</p>`}
  ${last?'':'<button class="btn" id="nx">▶ לפרק הבא</button>'}<button class="btn alt" id="ag">🔁 שוב</button><button class="btn alt" id="ls">📺 כל הפרקים</button><a class="btn alt" href="./" style="text-decoration:none">🎮 למשחק</a>`,true);
  if(!last)$('#nx').onclick=()=>serPlay(ep+1);$('#ag').onclick=()=>serPlay(ep);$('#ls').onclick=seriesMenu}
-function seriesMenu(){$('#lbox').classList.remove('on');if(SER){SER.pause=true;try{speechSynthesis.cancel()}catch(e){}}$('#sctl').hidden=true;$('#sub').classList.remove('on');$('#ttl').classList.remove('on');MODE='menu';menuScene();SV.seen=SV.seen||{};const se=SEASONS[SV.tvSeason]?SV.tvSeason:1;
+function seriesMenu(){$('#lbox').classList.remove('on');if(SER){SER.pause=true;voStop();try{speechSynthesis.cancel()}catch(e){}}$('#sctl').hidden=true;$('#sub').classList.remove('on');$('#ttl').classList.remove('on');MODE='menu';menuScene();SV.seen=SV.seen||{};const se=SEASONS[SV.tvSeason]?SV.tvSeason:1;
  const L=EPIS.map((e,i)=>[e,i]).filter(([e])=>e.season==se),mins=x=>Math.round(x.shots.reduce((s,y)=>s+y.d,0)/60*10)/10;
  panel(`<h1>📺 אגדות ההר</h1><p class="sub">הסדרה של מסע הנינג׳ות</p>${sTabs(se,'t')}
  <p>${SEASONS[se].tv}</p>
@@ -1140,12 +1159,12 @@ function seriesMenu(){$('#lbox').classList.remove('on');if(SER){SER.pause=true;t
  <button class="btn" id="p1">▶ מתחילים לצפות</button><a class="btn alt" href="./" style="text-decoration:none">🎮 למשחק</a>`,true);
  sTabsOn('t',x=>{SV.tvSeason=x;save();seriesMenu()});
  $$('.card').forEach(b=>b.onclick=()=>serPlay(+b.dataset.i));$('#p1').onclick=()=>serPlay(L[0][1])}
-$('#sPlay').onclick=()=>{if(!SER)return;SER.pause=!SER.pause;$('#sPlay').textContent=SER.pause?'▶':'⏸';if(SER.pause)try{speechSynthesis.pause()}catch(e){}else try{speechSynthesis.resume()}catch(e){}};
+$('#sPlay').onclick=()=>{if(!SER)return;SER.pause=!SER.pause;$('#sPlay').textContent=SER.pause?'▶':'⏸';if(SER.pause){try{speechSynthesis.pause()}catch(e){}if(AC)AC.suspend()}else{try{speechSynthesis.resume()}catch(e){}if(AC)AC.resume()}};
 $('#sPrev').onclick=()=>{if(SER){SER.pause=false;$('#sPlay').textContent='⏸';if(SER.t>1.5)serBuild();else serNext(-1)}};$('#sNext').onclick=()=>{if(SER){SER.pause=false;$('#sPlay').textContent='⏸';serNext(1)}};
-$('#sList').onclick=seriesMenu;$('#sTts').onclick=()=>{SER.tts=!SER.tts;SV.tts=SER.tts;save();$('#sTts').textContent=SER.tts?'🗣️':'🤐';if(!SER.tts)try{speechSynthesis.cancel()}catch(e){}};
+$('#sList').onclick=seriesMenu;$('#sTts').onclick=()=>{SER.tts=!SER.tts;SV.tts=SER.tts;save();$('#sTts').textContent=SER.tts?'🗣️':'🤐';if(!SER.tts){voStop();try{speechSynthesis.cancel()}catch(e){}}};
 $('#sSnd').onclick=()=>{au();sndOn=!sndOn;SV.snd=sndOn;save();if(MAST)MAST.gain.value=sndOn?.55:0;SER&&(SER.mute=!sndOn);$('#sSnd').textContent=sndOn?'🔊':'🔇';if(!sndOn)try{speechSynthesis.cancel()}catch(e){}};$('#sSnd').textContent=sndOn?'🔊':'🔇';
 addEventListener('keydown',e=>{if(MODE!='series')return;if(e.code=='Space'){$('#sPlay').click();e.preventDefault()}if(e.code=='ArrowLeft')$('#sNext').click();if(e.code=='ArrowRight')$('#sPrev').click();if(e.code=='Escape')seriesMenu()});
-if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(SER){SER.voices=heVoices();SER.voice=SER.voices[0]||null;$('#sTts').hidden=!SER.voice}};
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(SER){SER.voices=heVoices();SER.voice=SER.voices[0]||null}};
 const NJS=['lava','storm','light','snow','rock'],NX=[-4,-2,0,2,4];
 const lineUp=(c,z=2,yaw=0,ids=NJS)=>ids.forEach((id,i)=>c.add(id,id,NX[NJS.indexOf(id)],z,yaw));
 const EPIS=[
@@ -1786,7 +1805,7 @@ function step(dt){TIME+=dt;
  if(W){updFx(dt);if(W.lava)W.lava.offset.set(TIME*.01,TIME*.006);if(W.below&&W.T.below=='water')W.below.material.color.setHSL(.57,.5,.32+Math.sin(TIME)*.02)}
  updSp(dt);updAmb(dt,TIME);followSun();
  if(tipT>0){tipT-=dt;if(tipT<=0)$('#tip').classList.remove('on')}if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}}
-function render(){composer.render();FR++}
+function render(){const sr=MODE=='series';GRADE.uniforms.amt.value=sr?1:0;GRADE.uniforms.time.value=(FR%97);bloom.strength=sr?.72:.5;composer.render();FR++}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!window.HOLD){step(dt);render()}}
 function resize(){const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.fov=h>w?70:60;cam.updateProjectionMatrix();R.setSize(w,h);composer.setSize(w,h);bloom.resolution.set(w,h);PXS.value=h*R.getPixelRatio()/(2*Math.tan(cam.fov*PI/360))}
 addEventListener('resize',resize);resize();
