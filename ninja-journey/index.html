@@ -1790,10 +1790,10 @@ EPIS.forEach(e=>e.season=e.season||1);{const cnt={};EPIS.forEach(e=>{cnt[e.seaso
    ORD5.forEach((id,k)=>{const T0=k*S+.3,N=NINJAS.find(n=>n.id==id),col='#'+N.c1.toString(16).padStart(6,'0'),nm=N.name,el=N.el||'';
     c.move(T0,id,-7,0,.01,{face:false});c.face(T0,id,PI/2);c.move(T0,'cr'+k,.2,0,.01,{face:false});cut(T0);
     c.move(T0+.05,id,-1.4,0,.8);c.hop(T0+.85,id,-.5,0,.35,.9);c.slash(T0+1,id);c.kill(T0+1.08,'cr'+k);c.boom(T0+1.05,.2,.8,0,0xc08a50,34);
-    c.spin(T0+1.45,id,1.1);c.face(T0+2.6,id,PI);c.at(T0+1.55,()=>{$('#ttl').innerHTML=`<small>${({lava:'נינג׳ת הלבה',rock:'נינג׳ת הסלע',storm:'נינג׳ת הסערה',snow:'נינג׳ת השלג',light:'נינג׳ת האור'})[id]}</small><span style="color:${col}">${nm}</span>`;$('#ttl').classList.add('on');SER.ttlT=1.75});
+    c.spin(T0+1.45,id,1.1);c.face(T0+2.6,id,PI);c.say(T0+1.5,id,({lava:'אש!',rock:'אדמה!',storm:'ברק!',snow:'שלג!',light:'אור!'})[id],1.7);c.at(T0+1.55,()=>{$('#ttl').innerHTML=`<small>${({lava:'נינג׳ת הלבה',rock:'נינג׳ת הסלע',storm:'נינג׳ת הסערה',snow:'נינג׳ת השלג',light:'נינג׳ת האור'})[id]}</small><span style="color:${col}">${nm}</span>`;$('#ttl').classList.add('on');SER.ttlT=1.75});
     c.move(T0+S-.05,id,60+k*3,60,.01,{face:false});
     K.push([T0,[-3.2,1.7,-5.2],[-1.6,1.1,0]],[T0+S-.06,[1.4,1.5,-4],[-.4,1.2,0]])});
-   cut(TS);c.move(TS,'sensei',0,0,.01,{face:false});c.face(TS,'sensei',PI);c.cheer(TS+.6,'sensei',1.8);c.boom(TS+.6,0,2.2,0,0x9fe08a,40);
+   cut(TS);c.move(TS,'sensei',0,0,.01,{face:false});c.face(TS,'sensei',PI);c.cheer(TS+.6,'sensei',1.8);c.say(TS+.6,'sensei','חכמה!',1.8);c.boom(TS+.6,0,2.2,0,0x9fe08a,40);
    c.at(TS+.7,()=>{$('#ttl').innerHTML=`<small>המורה של הנינג׳ות</small><span style="color:#9fe08a">סבא צב</span>`;$('#ttl').classList.add('on');SER.ttlT=1.9});
    K.push([TS,[-1.2,1.9,-5.6],[0,1.1,0]],[T2-.06,[.8,1.7,-4.8],[0,1.1,0]]);
    cut(T2);c.move(T2,'sensei',0,2.6,.01,{face:false});c.face(T2,'sensei',PI);ORD5.forEach(id=>{c.move(T2,id,NX[NJS.indexOf(id)],0,.01,{face:false});c.face(T2,id,PI);c.cheer(T2+.5,id,2.2)});c.cheer(T2+.5,'sensei',2.2);
