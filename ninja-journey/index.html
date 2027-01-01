@@ -456,6 +456,72 @@ function makeHuman(N,o={}){
  let kat=null;if(o.sword!==false&&!o.robe){kat=new THREE.Group();kat.position.set(0,.34,-.13);kat.rotation.z=.75;torso.add(kat);mesh(new THREE.BoxGeometry(.028,.58,.014),std(0xd8dee6,.2,.9),0,.2,0,kat);mesh(new THREE.BoxGeometry(.1,.025,.04),C2,0,-.1,0,kat);mesh(new THREE.CylinderGeometry(.018,.018,.16,6),DK,0,-.2,0,kat)}
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.36,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));shadow.rotation.x=-PI/2;shadow.renderOrder=1;
  const eyeM=IR;return {g,body,hip,torso,head,legL,legR,armL,armR,scarf,shadow,t:0,N,mouth:mo,eyeM,eyeC:o.eyeCol,human:true,cape:o.capeM||null}}
+// ---- נינג׳ה אנושי מפורט: ברדס פתוח לעיניים, מסכה על האף והפה, שיער שמציץ, בגדים בשכבות
+function makeNinjaHuman(N){
+ const L=LOOK[N.id]||{sk:0xe0b090,hr:0x2a1a10,st:'short'},col=new THREE.Color(N.c1),dark=col.clone().multiplyScalar(.55).getHex(),mid=col.clone().multiplyScalar(.8).getHex(),lite=col.clone().lerp(new THREE.Color(0xffffff),.07).getHex();
+ const SK=std(L.sk,.55),HR=std(L.hr,.7),C1=std(N.c1,.62),C1l=std(lite,.6),C1m=std(mid,.66),C1d=std(dark,.72),C2=std(N.c2,.42,.15),WR=std(0xe9e1cf,.85),DK=std(0x1d1b22,.75),MT=std(0x9aa2ae,.55,.6),LE=std(0x4a3222,.7),
+  WH=new THREE.MeshBasicMaterial({color:0xffffff}),IR=new THREE.MeshBasicMaterial({color:0x2a1c14}),CAP=(r,l,s=10)=>new THREE.CapsuleGeometry(r,l,4,s),SPH=(r,a,b,c,d,e,f)=>new THREE.SphereGeometry(r,a,b,c,d,e,f);
+ const g=new THREE.Group(),body=new THREE.Group();body.scale.setScalar(1.12);g.add(body);const hip=new THREE.Group();hip.position.y=.62;body.add(hip);
+ // מכנסיים רחבים וחגורה
+ mesh(RB(.3,.16,.19,.06),C1m,0,0,0,hip);
+ const mkLeg=x=>{const l=new THREE.Group();l.position.set(x,-.02,0);hip.add(l);
+  const th=mesh(CAP(.078,.18),C1m,0,-.14,0,l);th.scale.set(1,1,1.05);mesh(CAP(.062,.18),C1m,0,-.38,0,l);
+  for(let i=0;i<4;i++)mesh(new THREE.CylinderGeometry(.066-i*.002,.066-i*.002,.026,12),WR,0,-.34-i*.045,0,l,false);
+  const bt=mesh(RB(.105,.08,.2,.035),DK,0,-.57,.035,l);mesh(RB(.035,.05,.05,.015),DK,.03,-.575,.13,l,false);mesh(new THREE.CylinderGeometry(.062,.066,.07,12),DK,0,-.52,0,l);return l};
+ const legL=mkLeg(.088),legR=mkLeg(-.088);
+ const torso=new THREE.Group();hip.add(torso);
+ // גוף הגי: בטן, חזה, דש מוצלב, אבנט עם קשר
+ const ab=mesh(new THREE.CylinderGeometry(.15,.145,.2,18),C1,0,.13,0,torso);ab.scale.z=.72;
+ const ch=mesh(new THREE.CylinderGeometry(L.f?.165:.19,.15,.26,18),C1,0,.345,0,torso);ch.scale.z=.66;
+ const fl=mesh(new THREE.CylinderGeometry(L.f?.168:.193,.153,.2,18,1,true,-.35,1.25),C1l,0,.32,0,torso);fl.scale.z=.67;fl.material=fl.material.clone();fl.material.side=THREE.DoubleSide;
+ const tr=mesh(RB(.018,.26,.018,.006),C2,-.02,.31,.112,torso,false);tr.rotation.z=-.5;
+ const tr2=mesh(RB(.018,.2,.018,.006),C1d,.07,.37,.104,torso,false);tr2.rotation.z=.55;
+ const sa=mesh(new THREE.CylinderGeometry(.158,.152,.075,18),C2,0,.045,0,torso);sa.scale.z=.75;
+ mesh(RB(.07,.06,.05,.02),C2,.1,.045,.1,torso);for(const s of [0,1]){const t=mesh(RB(.04,.16,.015,.01),C2,.11+s*.03,-.05,.105,torso,false);t.rotation.z=.15+s*.2}
+ const em=mesh(new THREE.CircleGeometry(.04,20),new THREE.MeshStandardMaterial({map:embTex(N),roughness:.4}),-.075,.4,.118,torso,false);
+ mesh(RB(.09,.11,.05,.02),LE,-.12,.05,.08,torso);
+ // שריון כתף שמאל ורצועה
+ const sp=mesh(SPH(.085,14,10,0,PI*2,0,PI/2),MT,.2,.47,0,torso);sp.scale.set(1.15,.8,1.1);sp.rotation.z=-.35;
+ for(let i=0;i<2;i++){const pl=mesh(RB(.16,.02,.17,.01),C2,.22,.42-i*.035,0,torso);pl.rotation.z=-.5}
+ const st=mesh(RB(.03,.4,.02,.008),LE,.02,.32,-.11,torso,false);st.rotation.z=.6;
+ // ידיים: שרוול, תחבושות, כפפות
+ const mkArm=x=>{const a=new THREE.Group();a.position.set(x,.44,0);torso.add(a);mesh(SPH(.062,12,10),C1,0,0,0,a);mesh(CAP(.056,.17),C1,0,-.13,0,a);
+  mesh(CAP(.046,.15),C1d,0,-.34,0,a);for(let i=0;i<5;i++)mesh(new THREE.CylinderGeometry(.05,.05,.022,10),WR,0,-.27-i*.034,0,a,false);
+  mesh(SPH(.052,12,10),DK,0,-.5,0,a).scale.set(1,1.1,.85);mesh(SPH(.02,8,6),DK,x>0?-.04:.04,-.48,.02,a,false);return a};
+ const armL=mkArm(.21),armR=mkArm(-.21);
+ mesh(new THREE.CylinderGeometry(.045,.05,.09,10),C1d,0,.5,0,torso);
+ // ראש
+ const head=new THREE.Group();head.position.y=.66;head.scale.setScalar(1.22);torso.add(head);
+ const sk=mesh(SPH(.112,22,18),SK,0,0,0,head);sk.scale.set(.93,1.1,1);
+ for(const s of [1,-1]){const e=mesh(SPH(.021,12,10),WH,s*.041,.014,.094,head,false);e.scale.set(1.25,.85,.5);mesh(SPH(.0125,10,8),IR,s*.041,.013,.103,head,false);mesh(SPH(.004,6,4),WH,s*.041+.005,.018,.109,head,false);
+  const br=mesh(RB(.046,.01,.012,.004),HR,s*.043,.046,.1,head,false);br.rotation.z=s*.12}
+ // ברדס: כיפה עליונה + צדדים ואחור, פתוח לעיניים
+ const HS=.128,hood1=mesh(SPH(HS,26,12,0,PI*2,0,.98),C1d,0,.004,0,head);hood1.scale.set(.9,1.12,1.04);
+ const hood2=mesh(SPH(HS,26,14,PI/2+.78,PI*2-1.56,.9,1.55),C1d,0,.004,0,head);hood2.scale.set(.9,1.12,1.04);
+ const rim=mesh(new THREE.TorusGeometry(.098,.012,6,26,PI*1.05),C1,0,.02,.02,head,false);rim.rotation.set(-1.05,0,-.03+PI*-.025);rim.rotation.z=PI*-.025;rim.position.set(0,.035,.045);
+ // מסכה: מכסה רק את האף והפה
+ const mk=mesh(SPH(.121,24,10,PI/2-1.05,2.1,1.68,.95),C1d,0,0,0,head);mk.scale.set(.96,1.1,1.06);
+ const mkl=mesh(new THREE.TorusGeometry(.116,.006,5,20,1.9),C1,0,-.012,0,head,false);mkl.rotation.set(PI/2+.12,0,PI/2-.95+PI*0);mkl.scale.set(.96,1.06,1);mkl.rotation.z=Math.PI/2-.95;
+ // שיער שמציץ מתחת לברדס
+ const hs=L.st;
+ const bang=(x,len,rz)=>{const b=mesh(new THREE.ConeGeometry(.018,len,5),HR,x,.055,.103,head,false);b.rotation.set(-.35,0,PI+rz)};
+ if(hs=='spiky'){[-.05,-.02,.015,.05].forEach((x,i)=>bang(x,.06,(i-1.5)*.35))}
+ else if(hs=='messy'){[-.055,-.025,.005,.035,.06].forEach((x,i)=>bang(x,.055+(i%2)*.02,(i-2)*.25))}
+ else if(hs=='curly'){for(let i=0;i<5;i++)mesh(SPH(.019,8,6),HR,-.05+i*.025,.062,.1,head,false)}
+ else{const fr=mesh(SPH(.116,18,6,PI/2-.8,1.6,.78,.28),HR,0,.004,.004,head,false);fr.scale.set(.96,1.1,1.04);if(hs=='long'||hs=='pony')for(const s of [1,-1]){const lk=mesh(CAP(.016,.09),HR,s*.085,-.02,.07,head,false);lk.rotation.z=s*.1}}
+ if(hs=='long'||hs=='pony'){const pt=new THREE.Group();pt.position.set(0,.02,-.125);head.add(pt);mesh(new THREE.CylinderGeometry(.022,.022,.03,10),C2,0,0,0,pt,false).rotation.x=PI/2;
+  const p=mesh(CAP(hs=='long'?.04:.03,hs=='long'?.22:.18),HR,0,-.12,-.03,pt);p.rotation.x=.25;g.userData.tail=null;g.userData.pony=pt}
+ // קשר הברדס מאחור וזנבות בד
+ mesh(RB(.05,.04,.035,.015),C2,0,.03,-.13,head);
+ const scarf=[];for(const s of [1,-1]){let par=new THREE.Group();par.position.set(s*.02,.03,-.14);head.add(par);for(let i=0;i<3;i++){const seg=new THREE.Group();seg.position.z=i?-.085:0;par.add(seg);mesh(new THREE.BoxGeometry(.03,.01,.095),C2,0,0,-.045,seg);scarf.push({g:seg,s,i});par=seg}}
+ // צעיף צוואר (כובע הברדס יורד לכתפיים)
+ const cw=mesh(new THREE.CylinderGeometry(.09,.15,.09,18,1,true),C1d,0,.52,-.005,torso);cw.material=cw.material.clone();cw.material.side=THREE.DoubleSide;cw.scale.z=.8;
+ if(N.id=='light'){const h=mesh(new THREE.TorusGeometry(.1,.01,8,28),std(0xffe27a,.3,.6,0xffc040,1.6),0,.2,0,head,false);h.rotation.x=PI/2}
+ if(N.id=='kedem'){const sg=std(0xffd84a,.25,.7,0xffa800,1.6);mesh(new THREE.OctahedronGeometry(.03),sg,0,.11,.1,head,false)}
+ // חרב על הגב
+ const kat=new THREE.Group();kat.position.set(0,.34,-.13);kat.rotation.z=.75;torso.add(kat);mesh(new THREE.BoxGeometry(.03,.56,.02),DK,0,.2,0,kat);mesh(new THREE.BoxGeometry(.11,.02,.045),C2,0,-.09,0,kat);mesh(new THREE.CylinderGeometry(.018,.018,.17,6),LE,0,-.19,0,kat);
+ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.36,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));shadow.rotation.x=-PI/2;shadow.renderOrder=1;
+ return {g,body,hip,torso,head,legL,legR,armL,armR,scarf,shadow,t:0,N,mouth:null,mask:mk,eyeM:IR,human:true,cape:null}}
 function makeVillainHuman(key,reformed=false){const s=+key||0,V=s?SEASONS[s].vil:null,acc=key=='boss'?0xb06aff:key=='count'?0x2ad0c0:V.acc,arm=key=='boss'?0x2c1a50:key=='count'?0x182028:(V.arm||0x222222),L={...VLOOK[key]};
  const N={id:'v'+key,c1:reformed?new THREE.Color(acc).lerp(new THREE.Color(0xffffff),.35).getHex():arm,c2:acc,c3:new THREE.Color(arm).multiplyScalar(.6).getHex(),spin:false};
  if(reformed){L.eye=0}const m=makeHuman(N,{look:L,robe:!reformed&&L.hat!='captain',cape:!reformed,capeCol:new THREE.Color(acc).multiplyScalar(.45).getHex(),hat:reformed?(L.hat=='hood'?null:L.hat):L.hat,crownCol:key==3?0xcfefff:undefined,
@@ -1172,7 +1238,7 @@ function serStage(set){const T=THEMES[set];newWorld(T,{series:true});MATC={};W.d
   if(set=='ice'){const wall=mesh(RB(14,6,1.2,.3),new THREE.MeshStandardMaterial({color:0xbfeaff,transparent:true,opacity:.75,roughness:.1,metalness:.2,emissive:0x2a6a9a,emissiveIntensity:.4}),0,3,12,W.group);W.iceWall=wall}}
  W.route=P0;buildDeco(rng(set.length*17+3));SER.set=set}
 function serActor(id,who,pos,yaw=0){if(id=='kedem'&&SER.A.kedem)return SER.A.kedem;let m,kind='enemy';const [w0,tc]=tintOf(who);who=w0;{const q=/^v(\d+)$/.exec(who);if(q&&BRICK.has(+q[1])){const E=EPIS[SER.ep],sh=E&&E.shots[SER.shot];if(E&&(E.season>+q[1]||(E.season==+q[1]&&sh&&sh.post)))who='brick:'+q[1]}}if(who=='kedem'||who.startsWith('brick:'))pos=[pos[0],undefined,pos[2]];let N=NINJAS.find(n=>n.id==who)||(who=='kedem'?KEDEM:null);
- if(who=='orb'){m=makeLightOrb();kind='light'}else if(N){m=makeHuman(N);kind='ninja'}else if(who.startsWith('brick:')){m=makeVillainHuman(+who.slice(6),true);kind='ninja';N=m.N}else if(who=='sensei'){m=makeTurtle();kind='sensei'}else if(who=='boss'||who=='count'||/^v\d+$/.test(who)){m=makeVillainHuman(who[0]=='v'?+who.slice(1):who);kind='villain';N=m.N}else if(who=='shard'){m=makeShard();kind='light'}else if(who=='post'){m=makePost();kind='post'}else if(who=='crate'){m=makeCrate();kind='post'}else if(who=='scroll'){m=makeScrollProp();kind='post'}
+ if(who=='orb'){m=makeLightOrb();kind='light'}else if(N){m=makeNinjaHuman(N);kind='ninja'}else if(who.startsWith('brick:')){m=makeVillainHuman(+who.slice(6),true);kind='ninja';N=m.N}else if(who=='sensei'){m=makeTurtle();kind='sensei'}else if(who=='boss'||who=='count'||/^v\d+$/.test(who)){m=makeVillainHuman(who[0]=='v'?+who.slice(1):who);kind='villain';N=m.N}else if(who=='shard'){m=makeShard();kind='light'}else if(who=='post'){m=makePost();kind='post'}else if(who=='crate'){m=makeCrate();kind='post'}else if(who=='scroll'){m=makeScrollProp();kind='post'}
  else if(who.startsWith('dragon:')){m=makeDragon(NINJAS.find(n=>n.id==who.slice(7)));kind='dragon'}
  else m=who=='mist'?makeMist():who=='bat'?makeBat():who=='golem'?makeGolem():who=='clay'?makeClay():who=='knight'?makeKnight():who=='sand'?makeSand():who=='jelly'?makeJelly():makeScorp();
  if(tc!=null)tintModel(m,tc,kind=='enemy'?new THREE.Color(tc).multiplyScalar(.35).getHex():null);W.group.add(m.g);m.g.traverse(o=>{if(o.isMesh)o.castShadow=true});if(m.shadow)W.group.add(m.shadow);
@@ -1251,6 +1317,7 @@ function serUpdA(a,dt){const m=a.m;a.t+=dt;a.atkT=Math.max(0,a.atkT-dt);a.cheerT
   if(a.sit){m.legL.rotation.set(-1.5,0,.35);m.legR.rotation.set(-1.5,0,-.35);m.hip.position.y=.16;m.armL.rotation.set(-.5,0,.15);m.armR.rotation.set(-.5,0,-.15);m.torso.rotation.x=0}
   if(a.cheerT>0){m.armL.rotation.set(-2.9,0,.3);m.armR.rotation.set(-2.9,0,-.3);m.hip.position.y=.62+Math.abs(Math.sin(SER.t*7))*.25}
   if(a.talkT>0&&a.speed<.5)m.head.rotation.x=Math.sin(SER.t*9)*.06;else m.head.rotation.x=0;
+  if(m.mask)m.mask.scale.y=1.1*(a.talkT>0?1+Math.abs(Math.sin(SER.t*15+a.t))*.035:1);if(m.g.userData.pony)m.g.userData.pony.rotation.x=.15+Math.min(.8,a.speed*.1)+Math.sin(SER.t*3+a.t)*.06;
   if(m.mouth)m.mouth.scale.y=a.talkT>0?1+Math.abs(Math.sin(SER.t*17+a.t))*3.2:1;
   if(m.cape)m.cape.rotation.x=.12+Math.min(.9,a.speed*.12)+Math.sin(SER.t*2.3+a.t)*.05;
   if(a.kind=='villain'){const fl=a.pos.y-topAt(a.pos.x,a.pos.z)>.5;if(fl||a.hurtT>0&&!a.dead){m.armL.rotation.set(-.3,0,fl?1.1:.5);m.armR.rotation.set(-.3,0,fl?-1.1:-.5);m.legL.rotation.x=.15;m.legR.rotation.x=-.05}if(a.good&&m.eyeM)m.eyeM.color.set(0x2a1c14)}
