@@ -457,37 +457,50 @@ function makeHuman(N,o={}){
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.36,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));shadow.rotation.x=-PI/2;shadow.renderOrder=1;
  const eyeM=IR;return {g,body,hip,torso,head,legL,legR,armL,armR,scarf,shadow,t:0,N,mouth:mo,eyeM,eyeC:o.eyeCol,human:true,cape:o.capeM||null}}
 // ---- נינג׳ה אנושי מפורט: ברדס פתוח לעיניים, מסכה על האף והפה, שיער שמציץ, בגדים בשכבות
+let CLTX=null;const CLM={};
+function clothTex(){if(CLTX)return CLTX;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#e6e6e6';x.fillRect(0,0,128,128);
+ for(let i=0;i<128;i+=2){x.fillStyle=`rgba(255,255,255,${.05+Math.random()*.05})`;x.fillRect(0,i,128,1);x.fillStyle=`rgba(0,0,0,${.04+Math.random()*.05})`;x.fillRect(i,0,1,128)}
+ for(let k=0;k<900;k++){x.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:255},${Math.random()<.5?0:255},.035)`;x.fillRect(Math.random()*128,Math.random()*128,2,2)}
+ CLTX=new THREE.CanvasTexture(c);CLTX.wrapS=CLTX.wrapT=THREE.RepeatWrapping;CLTX.repeat.set(3,3);CLTX.colorSpace=THREE.SRGBColorSpace;return CLTX}
+function clothM(h,r=.82){const k=h+'|'+r;return CLM[k]||(CLM[k]=new THREE.MeshStandardMaterial({color:h,map:clothTex(),roughness:r,metalness:0}))}
 function makeNinjaHuman(N){
  const L=LOOK[N.id]||{sk:0xe0b090,hr:0x2a1a10,st:'short'},col=new THREE.Color(N.c1),dark=col.clone().multiplyScalar(.55).getHex(),mid=col.clone().multiplyScalar(.8).getHex(),lite=col.clone().lerp(new THREE.Color(0xffffff),.07).getHex();
  const SK=std(L.sk,.55),HR=std(L.hr,.7),C1=std(N.c1,.62),C1l=std(lite,.6),C1m=std(mid,.66),C1d=std(dark,.72),C2=std(N.c2,.42,.15),WR=std(0xe9e1cf,.85),DK=std(0x1d1b22,.75),MT=std(0x9aa2ae,.55,.6),LE=std(0x4a3222,.7),
   WH=new THREE.MeshBasicMaterial({color:0xffffff}),IR=new THREE.MeshBasicMaterial({color:0x2a1c14}),CAP=(r,l,s=10)=>new THREE.CapsuleGeometry(r,l,4,s),SPH=(r,a,b,c,d,e,f)=>new THREE.SphereGeometry(r,a,b,c,d,e,f);
  const g=new THREE.Group(),body=new THREE.Group();body.scale.setScalar(1.12);g.add(body);const hip=new THREE.Group();hip.position.y=.62;body.add(hip);
- // מכנסיים רחבים וחגורה
- mesh(RB(.3,.16,.19,.06),C1m,0,0,0,hip);
+ // בד: מרקם אריג עדין במקום פלסטיק חלק
+ const CL=(h,r=.82)=>clothM(h,r),K1=CL(N.c1),K1d=CL(dark,.86),K1m=CL(mid,.84),K2=CL(N.c2,.7),KB=CL(0x1f1d24,.9);
+ // מכנסיים רחבים, מגני שוק ומגפיים
+ mesh(RB(.3,.15,.19,.06),K1m,0,0,0,hip);
  const mkLeg=x=>{const l=new THREE.Group();l.position.set(x,-.02,0);hip.add(l);
-  const th=mesh(CAP(.078,.18),C1m,0,-.14,0,l);th.scale.set(1,1,1.05);mesh(CAP(.062,.18),C1m,0,-.38,0,l);
-  for(let i=0;i<4;i++)mesh(new THREE.CylinderGeometry(.066-i*.002,.066-i*.002,.026,12),WR,0,-.34-i*.045,0,l,false);
-  const bt=mesh(RB(.105,.08,.2,.035),DK,0,-.57,.035,l);mesh(RB(.035,.05,.05,.015),DK,.03,-.575,.13,l,false);mesh(new THREE.CylinderGeometry(.062,.066,.07,12),DK,0,-.52,0,l);return l};
+  mesh(SPH(.082,12,10),K1m,0,-.02,0,l);mesh(new THREE.CylinderGeometry(.086,.07,.26,14),K1m,0,-.15,0,l);mesh(SPH(.068,12,10),K1m,0,-.28,0,l);
+  mesh(new THREE.CylinderGeometry(.066,.058,.22,14),K1d,0,-.4,0,l);for(const y of [-.33,-.45])mesh(new THREE.CylinderGeometry(.069-(y+.33)*.05,.069-(y+.33)*.05,.018,14),LE,0,y,0,l,false);
+  mesh(RB(.1,.075,.2,.035),KB,0,-.575,.035,l);mesh(new THREE.CylinderGeometry(.06,.062,.06,12),KB,0,-.525,0,l);mesh(RB(.004,.05,.07,.002),std(0x000000,.9),0,-.575,.12,l,false);return l};
  const legL=mkLeg(.088),legR=mkLeg(-.088);
+ // חצאית הגי: כנפי בד מלפנים, מאחור ובצדדים
+ const flap=(t0,len,h,m)=>{const f=mesh(new THREE.CylinderGeometry(.158,.2,h,16,1,true,t0,len),m,0,-.01-h/2,0,hip);f.scale.z=.78;f.material=m.clone();f.material.side=THREE.DoubleSide;return f};
+ flap(-.55,1.1,.17,K1);flap(PI-.75,1.5,.26,K1);flap(.62,.85,.2,K1d);flap(-1.47,.85,.2,K1d);
  const torso=new THREE.Group();hip.add(torso);
- // גוף הגי: בטן, חזה, דש מוצלב, אבנט עם קשר
- const ab=mesh(new THREE.CylinderGeometry(.15,.145,.2,18),C1,0,.13,0,torso);ab.scale.z=.72;
- const ch=mesh(new THREE.CylinderGeometry(L.f?.165:.19,.15,.26,18),C1,0,.345,0,torso);ch.scale.z=.66;
- const fl=mesh(new THREE.CylinderGeometry(L.f?.168:.193,.153,.2,18,1,true,-.35,1.25),C1l,0,.32,0,torso);fl.scale.z=.67;fl.material=fl.material.clone();fl.material.side=THREE.DoubleSide;
- const tr=mesh(RB(.018,.26,.018,.006),C2,-.02,.31,.112,torso,false);tr.rotation.z=-.5;
- const tr2=mesh(RB(.018,.2,.018,.006),C1d,.07,.37,.104,torso,false);tr2.rotation.z=.55;
- const sa=mesh(new THREE.CylinderGeometry(.158,.152,.075,18),C2,0,.045,0,torso);sa.scale.z=.75;
- mesh(RB(.07,.06,.05,.02),C2,.1,.045,.1,torso);for(const s of [0,1]){const t=mesh(RB(.04,.16,.015,.01),C2,.11+s*.03,-.05,.105,torso,false);t.rotation.z=.15+s*.2}
- const em=mesh(new THREE.CircleGeometry(.04,20),new THREE.MeshStandardMaterial({map:embTex(N),roughness:.4}),-.075,.4,.118,torso,false);
- mesh(RB(.09,.11,.05,.02),LE,-.12,.05,.08,torso);
- // שריון כתף שמאל ורצועה
- const sp=mesh(SPH(.085,14,10,0,PI*2,0,PI/2),MT,.2,.47,0,torso);sp.scale.set(1.15,.8,1.1);sp.rotation.z=-.35;
- for(let i=0;i<2;i++){const pl=mesh(RB(.16,.02,.17,.01),C2,.22,.42-i*.035,0,torso);pl.rotation.z=-.5}
- const st=mesh(RB(.03,.4,.02,.008),LE,.02,.32,-.11,torso,false);st.rotation.z=.6;
- // ידיים: שרוול, תחבושות, כפפות
- const mkArm=x=>{const a=new THREE.Group();a.position.set(x,.44,0);torso.add(a);mesh(SPH(.062,12,10),C1,0,0,0,a);mesh(CAP(.056,.17),C1,0,-.13,0,a);
-  mesh(CAP(.046,.15),C1d,0,-.34,0,a);for(let i=0;i<5;i++)mesh(new THREE.CylinderGeometry(.05,.05,.022,10),WR,0,-.27-i*.034,0,a,false);
-  mesh(SPH(.052,12,10),DK,0,-.5,0,a).scale.set(1,1.1,.85);mesh(SPH(.02,8,6),DK,x>0?-.04:.04,-.48,.02,a,false);return a};
+ // גוף: חולצה עם צווארון עוטף, אבנט עם קשר
+ const ab=mesh(new THREE.CylinderGeometry(.15,.148,.2,20),K1,0,.13,0,torso);ab.scale.z=.72;
+ const ch=mesh(new THREE.CylinderGeometry(L.f?.165:.188,.15,.26,20),K1,0,.345,0,torso);ch.scale.z=.66;
+ const sh=mesh(SPH(L.f?.165:.188,20,8,0,PI*2,0,PI/2),K1,0,.475,0,torso);sh.scale.set(1,.32,.66);
+ const clr=mesh(new THREE.TorusGeometry(.068,.02,8,20),K1d,0,.5,.004,torso);clr.rotation.x=PI/2;clr.scale.set(1,.8,1);
+ for(const s of [1,-1]){const v=mesh(RB(.028,.17,.016,.007),K1d,s*.035,.42,.112-(s>0?0:.003),torso,false);v.rotation.z=s*.42;v.rotation.x=-.12}
+ const sa=mesh(new THREE.CylinderGeometry(.16,.154,.085,20),K2,0,.045,0,torso);sa.scale.z=.76;
+ mesh(new THREE.TorusGeometry(.157,.006,6,24),std(new THREE.Color(N.c2).multiplyScalar(.6).getHex(),.7),0,.085,0,torso,false).rotation.x=PI/2;
+ mesh(SPH(.032,10,8),K2,.085,.045,.108,torso);for(const s of [0,1]){const t=mesh(RB(.036,.15,.012,.01),K2,.08+s*.03,-.05,.112,torso,false);t.rotation.z=.12+s*.22;t.rotation.x=-.08}
+ const em=mesh(new THREE.CircleGeometry(.034,20),new THREE.MeshStandardMaterial({map:embTex(N),roughness:.5}),-.078,.37,.118,torso,false);em.rotation.y=-.35;
+ mesh(RB(.08,.09,.045,.02),LE,-.125,.04,.085,torso);mesh(RB(.03,.03,.01,.006),MT,-.125,.06,.11,torso,false);
+ // מגן כתף מבד עם שוליים בצבע המשני
+ const sg=mesh(new THREE.CylinderGeometry(.07,.085,.085,14,1,true,-PI/2,PI),K1d,.19,.44,0,torso);sg.rotation.z=-.45;sg.material=K1d.clone();sg.material.side=THREE.DoubleSide;sg.scale.z=1.1;
+ const sgt=mesh(new THREE.TorusGeometry(.085,.007,5,16,PI),K2,.171,.405,0,torso,false);sgt.rotation.set(PI/2,0,-.5+PI);
+ const st=mesh(RB(.026,.38,.014,.006),LE,.02,.32,-.112,torso,false);st.rotation.z=.6;
+ // ידיים: שרוול רחב, תחבושת כהה על האמה, כפפה
+ const mkArm=x=>{const a=new THREE.Group();a.position.set(x,.44,0);torso.add(a);mesh(SPH(.063,12,10),K1,0,0,0,a);mesh(new THREE.CylinderGeometry(.058,.068,.2,14),K1,0,-.12,0,a);
+  mesh(new THREE.TorusGeometry(.066,.01,6,16),K1d,0,-.22,0,a,false).rotation.x=PI/2;
+  mesh(new THREE.CylinderGeometry(.05,.045,.18,14),K1d,0,-.33,0,a);for(let i=0;i<3;i++){const w=mesh(new THREE.TorusGeometry(.049-i*.0015,.004,4,14),KB,0,-.27-i*.05,0,a,false);w.rotation.set(PI/2+.25,0,0)}
+  mesh(new THREE.CylinderGeometry(.052,.05,.035,12),KB,0,-.43,0,a);mesh(SPH(.05,12,10),KB,0,-.49,0,a).scale.set(1,1.1,.85);mesh(SPH(.019,8,6),KB,x>0?-.04:.04,-.47,.02,a,false);return a};
  const armL=mkArm(.21),armR=mkArm(-.21);
  mesh(new THREE.CylinderGeometry(.045,.05,.09,10),C1d,0,.5,0,torso);
  // ראש
@@ -496,11 +509,11 @@ function makeNinjaHuman(N){
  for(const s of [1,-1]){const e=mesh(SPH(.021,12,10),WH,s*.041,.014,.094,head,false);e.scale.set(1.25,.85,.5);mesh(SPH(.0125,10,8),IR,s*.041,.013,.103,head,false);mesh(SPH(.004,6,4),WH,s*.041+.005,.018,.109,head,false);
   const br=mesh(RB(.046,.01,.012,.004),HR,s*.043,.046,.1,head,false);br.rotation.z=s*.12}
  // ברדס: כיפה עליונה + צדדים ואחור, פתוח לעיניים
- const HS=.128,hood1=mesh(SPH(HS,26,12,0,PI*2,0,.98),C1d,0,.004,0,head);hood1.scale.set(.9,1.12,1.04);
- const hood2=mesh(SPH(HS,26,14,PI/2+.78,PI*2-1.56,.9,1.55),C1d,0,.004,0,head);hood2.scale.set(.9,1.12,1.04);
+ const HS=.128,hood1=mesh(SPH(HS,26,12,0,PI*2,0,.98),K1d,0,.004,0,head);hood1.scale.set(.9,1.12,1.04);
+ const hood2=mesh(SPH(HS,26,14,PI/2+.78,PI*2-1.56,.9,1.55),K1d,0,.004,0,head);hood2.scale.set(.9,1.12,1.04);
  const rim=mesh(new THREE.TorusGeometry(.098,.012,6,26,PI*1.05),C1,0,.02,.02,head,false);rim.rotation.set(-1.05,0,-.03+PI*-.025);rim.rotation.z=PI*-.025;rim.position.set(0,.035,.045);
  // מסכה: מכסה רק את האף והפה
- const mk=mesh(SPH(.121,24,10,PI/2-1.05,2.1,1.68,.95),C1d,0,0,0,head);mk.scale.set(.96,1.1,1.06);
+ const mk=mesh(SPH(.121,24,10,PI/2-1.05,2.1,1.68,.95),K1d,0,0,0,head);mk.scale.set(.96,1.1,1.06);
  const mkl=mesh(new THREE.TorusGeometry(.116,.006,5,20,1.9),C1,0,-.012,0,head,false);mkl.rotation.set(PI/2+.12,0,PI/2-.95+PI*0);mkl.scale.set(.96,1.06,1);mkl.rotation.z=Math.PI/2-.95;
  // שיער שמציץ מתחת לברדס
  const hs=L.st;
@@ -509,11 +522,11 @@ function makeNinjaHuman(N){
  else if(hs=='messy'){[-.055,-.025,.005,.035,.06].forEach((x,i)=>bang(x,.055+(i%2)*.02,(i-2)*.25))}
  else if(hs=='curly'){for(let i=0;i<5;i++)mesh(SPH(.019,8,6),HR,-.05+i*.025,.062,.1,head,false)}
  else{const fr=mesh(SPH(.116,18,6,PI/2-.8,1.6,.78,.28),HR,0,.004,.004,head,false);fr.scale.set(.96,1.1,1.04);if(hs=='long'||hs=='pony')for(const s of [1,-1]){const lk=mesh(CAP(.016,.09),HR,s*.085,-.02,.07,head,false);lk.rotation.z=s*.1}}
- if(hs=='long'||hs=='pony'){const pt=new THREE.Group();pt.position.set(0,.02,-.125);head.add(pt);mesh(new THREE.CylinderGeometry(.022,.022,.03,10),C2,0,0,0,pt,false).rotation.x=PI/2;
-  const p=mesh(CAP(hs=='long'?.04:.03,hs=='long'?.22:.18),HR,0,-.12,-.03,pt);p.rotation.x=.25;g.userData.tail=null;g.userData.pony=pt}
+ if(hs=='pony'){const pt=new THREE.Group();pt.position.set(0,.02,-.125);head.add(pt);mesh(new THREE.CylinderGeometry(.022,.022,.03,10),C2,0,0,0,pt,false).rotation.x=PI/2;
+  const p=mesh(CAP(hs=='long'?.03:.026,hs=='long'?.2:.16),HR,0,-.12,-.03,pt);p.rotation.x=.25;g.userData.tail=null;g.userData.pony=pt}
  // קשר הברדס מאחור וזנבות בד
  mesh(RB(.05,.04,.035,.015),C2,0,.03,-.13,head);
- const scarf=[];for(const s of [1,-1]){let par=new THREE.Group();par.position.set(s*.02,.03,-.14);head.add(par);for(let i=0;i<3;i++){const seg=new THREE.Group();seg.position.z=i?-.085:0;par.add(seg);mesh(new THREE.BoxGeometry(.03,.01,.095),C2,0,0,-.045,seg);scarf.push({g:seg,s,i});par=seg}}
+ const scarf=[];for(const s of [1,-1]){let par=new THREE.Group();par.position.set(s*.02,.03,-.14);par.rotation.set(-1.15,s*.15,0);head.add(par);for(let i=0;i<3;i++){const seg=new THREE.Group();seg.position.z=i?-.085:0;par.add(seg);mesh(new THREE.BoxGeometry(.03,.01,.095),C2,0,0,-.045,seg);scarf.push({g:seg,s,i});par=seg}}
  // צעיף צוואר (כובע הברדס יורד לכתפיים)
  const cw=mesh(new THREE.CylinderGeometry(.09,.15,.09,18,1,true),C1d,0,.52,-.005,torso);cw.material=cw.material.clone();cw.material.side=THREE.DoubleSide;cw.scale.z=.8;
  if(N.id=='light'){const h=mesh(new THREE.TorusGeometry(.1,.01,8,28),std(0xffe27a,.3,.6,0xffc040,1.6),0,.2,0,head,false);h.rotation.x=PI/2}
@@ -1317,7 +1330,7 @@ function serUpdA(a,dt){const m=a.m;a.t+=dt;a.atkT=Math.max(0,a.atkT-dt);a.cheerT
   if(a.sit){m.legL.rotation.set(-1.5,0,.35);m.legR.rotation.set(-1.5,0,-.35);m.hip.position.y=.16;m.armL.rotation.set(-.5,0,.15);m.armR.rotation.set(-.5,0,-.15);m.torso.rotation.x=0}
   if(a.cheerT>0){m.armL.rotation.set(-2.9,0,.3);m.armR.rotation.set(-2.9,0,-.3);m.hip.position.y=.62+Math.abs(Math.sin(SER.t*7))*.25}
   if(a.talkT>0&&a.speed<.5)m.head.rotation.x=Math.sin(SER.t*9)*.06;else m.head.rotation.x=0;
-  if(m.mask)m.mask.scale.y=1.1*(a.talkT>0?1+Math.abs(Math.sin(SER.t*15+a.t))*.035:1);if(m.g.userData.pony)m.g.userData.pony.rotation.x=.15+Math.min(.8,a.speed*.1)+Math.sin(SER.t*3+a.t)*.06;
+  if(m.mask)m.mask.scale.y=1.1*(a.talkT>0?1+Math.abs(Math.sin(SER.t*15+a.t))*.035:1);if(m.g.userData.pony)m.g.userData.pony.rotation.x=.15+Math.min(.45,a.speed*.06)+Math.sin(SER.t*3+a.t)*.06;
   if(m.mouth)m.mouth.scale.y=a.talkT>0?1+Math.abs(Math.sin(SER.t*17+a.t))*3.2:1;
   if(m.cape)m.cape.rotation.x=.12+Math.min(.9,a.speed*.12)+Math.sin(SER.t*2.3+a.t)*.05;
   if(a.kind=='villain'){const fl=a.pos.y-topAt(a.pos.x,a.pos.z)>.5;if(fl||a.hurtT>0&&!a.dead){m.armL.rotation.set(-.3,0,fl?1.1:.5);m.armR.rotation.set(-.3,0,fl?-1.1:-.5);m.legL.rotation.x=.15;m.legR.rotation.x=-.05}if(a.good&&m.eyeM)m.eyeM.color.set(0x2a1c14)}
