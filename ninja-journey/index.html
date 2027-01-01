@@ -522,7 +522,7 @@ function makeNinjaHuman(N){
  else if(hs=='messy'){[-.055,-.025,.005,.035,.06].forEach((x,i)=>bang(x,.055+(i%2)*.02,(i-2)*.25))}
  else if(hs=='curly'){for(let i=0;i<5;i++)mesh(SPH(.019,8,6),HR,-.05+i*.025,.062,.1,head,false)}
  else{const fr=mesh(SPH(.116,18,6,PI/2-.8,1.6,.78,.28),HR,0,.004,.004,head,false);fr.scale.set(.96,1.1,1.04);if(hs=='long'||hs=='pony')for(const s of [1,-1]){const lk=mesh(CAP(.016,.09),HR,s*.085,-.02,.07,head,false);lk.rotation.z=s*.1}}
- if(hs=='long'||hs=='pony'){const pt=new THREE.Group();pt.position.set(0,.02,-.125);head.add(pt);mesh(new THREE.CylinderGeometry(.022,.022,.03,10),C2,0,0,0,pt,false).rotation.x=PI/2;
+ if(hs=='pony'){const pt=new THREE.Group();pt.position.set(0,.02,-.125);head.add(pt);mesh(new THREE.CylinderGeometry(.022,.022,.03,10),C2,0,0,0,pt,false).rotation.x=PI/2;
   const p=mesh(CAP(hs=='long'?.03:.026,hs=='long'?.2:.16),HR,0,-.12,-.03,pt);p.rotation.x=.25;g.userData.tail=null;g.userData.pony=pt}
  // קשר הברדס מאחור וזנבות בד
  mesh(RB(.05,.04,.035,.015),C2,0,.03,-.13,head);
